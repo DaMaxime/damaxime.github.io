@@ -1,0 +1,63 @@
+<!doctype html><html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Herbier · six directions</title><style>@font-face{font-family:'Murmure';src:url(../fonts/LeMurmure-Regular.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:'Germen';src:url(../fonts/FlorDeRuina-Germen.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:'Bricolage';src:url(../fonts/BricolageGrotesque.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:'Basteleur';src:url(../fonts/Basteleur-Moonlight.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:'Funnel Display';src:url(../fonts/FunnelDisplay.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:'Tanker';src:url(../fonts/Tanker-400.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:'Supreme';src:url(../fonts/Supreme-400.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:'Supreme';src:url(../fonts/Supreme-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:#FBFAF7;color:#111;font-family:'Supreme',sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+.wrap{padding:0 clamp(20px,4.4vw,64px)}
+header{display:flex;justify-content:space-between;padding-top:24px;font-size:11px;letter-spacing:.02em}
+.intro{padding-top:clamp(80px,14vw,200px);padding-bottom:clamp(60px,9vw,130px);display:grid;grid-template-columns:repeat(12,1fr);gap:0 20px;align-items:end}
+.intro h1{grid-column:1/9;font-weight:400;font-size:clamp(40px,6.4vw,104px);line-height:.98;letter-spacing:-.035em}
+.intro p{grid-column:9/13;font-size:14px;color:#555;max-width:34ch}
+.list{border-top:1px solid #111}
+.row{display:grid;grid-template-columns:repeat(12,1fr);gap:0 20px;padding:28px 0 34px;border-bottom:1px solid rgba(17,17,17,.18);align-items:start}
+.row .n{grid-column:1/2;font-size:11px;padding-top:.6em}
+.row .t{grid-column:2/7}
+.row .t h2{font-weight:400;font-size:clamp(46px,6vw,96px);line-height:.92;transition:color .5s}
+.row .t p{font-size:16px;max-width:40ch;margin-top:18px}
+.row .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:11px;color:#555}
+.row .meta i{font-style:normal;color:var(--a)}
+.row .th{grid-column:7/13;overflow:hidden;aspect-ratio:16/10;box-shadow:0 0 0 1px rgba(17,17,17,.12)}
+.row .th img{width:100%;height:100%;object-fit:cover;object-position:0 0;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.row:hover .th img{transform:scale(1.035)}
+.row:hover h2{color:var(--a)}
+.row .go{display:inline-block;margin-top:22px;font-size:12px;border-bottom:1px solid currentColor}
+.reco{display:grid;grid-template-columns:repeat(12,1fr);gap:0 20px;padding-top:clamp(80px,10vw,150px);padding-bottom:clamp(60px,8vw,110px)}
+.reco .k{grid-column:1/4;font-size:11px;color:#1F3FA0;letter-spacing:.04em}
+.reco .b{grid-column:4/12}
+.reco h2{font-family:'Murmure';text-transform:uppercase;font-weight:400;font-size:clamp(64px,10vw,160px);line-height:.85;color:#1F3FA0}
+.reco ol{list-style:none;margin-top:36px;counter-reset:r;border-top:1px solid #111}
+.reco li{counter-increment:r;display:grid;grid-template-columns:3em 1fr;padding:14px 0;border-bottom:1px solid rgba(17,17,17,.18);font-size:clamp(16px,1.4vw,20px);line-height:1.4}
+.reco li::before{content:counter(r,decimal-leading-zero);font-size:11px;padding-top:.5em}
+.reco .alt{margin-top:26px;font-size:13px;color:#555;max-width:62ch}
+footer{display:flex;justify-content:space-between;padding-bottom:28px;font-size:11px;color:#555}
+@media (max-width:760px){
+ .intro{display:block}.intro p{margin-top:24px}
+ .row{display:flex;flex-direction:column;gap:18px}
+ .row .n{padding:0}.row .th{order:-1;width:100%}
+ .reco{display:block}.reco .k{margin-bottom:18px}
+ .reco li{grid-template-columns:2.4em 1fr}
+ footer{flex-direction:column;gap:6px}
+}
+</style></head><body><header class="wrap"><span>Herbier · six directions</span><span>06.12.2026</span></header>
+<section class="wrap intro"><h1>Six matières pour un herbier de likes.</h1><p>Fond blanc, noir, un seul accent, une police non standard, beaucoup de vide. Chaque direction cherche sa matière : ce qui arrive quand une carte entre, se relie, s'ouvre.</p></section>
+<section class="wrap list"><a class="row" href="cyanotype.html" style="--a:#1F3FA0"><span class="n">01</span><div class="t"><h2 style="font-family:'Murmure';text-transform:uppercase">Cyanotype</h2><p>La lumière imprime chaque pièce : elle naît en négatif bleu, comme les algues d&#x27;Anna Atkins, et se lave en couleur quand on la regarde.</p>
+<div class="meta"><span>Le Murmure + Sligoil</span><span><i>#1F3FA0</i> · bleu de Prusse</span></div><span class="go">Ouvrir la planche</span></div>
+<div class="th"><img src="thumbs/cyanotype.webp" alt="Planche Cyanotype"></div></a><a class="row" href="specimen.html" style="--a:#D2382B"><span class="n">02</span><div class="t"><h2 style="font-family:'Germen';">Spécimen</h2><p>Chaque pièce est cousue sur sa planche d&#x27;herbier, avec étiquette et numéro ; un fil rouge la tient, puis la relie à sa voisine.</p>
+<div class="meta"><span>Germen + Compagnon</span><span><i>#D2382B</i> · rouge fil</span></div><span class="go">Ouvrir la planche</span></div>
+<div class="th"><img src="thumbs/specimen.webp" alt="Planche Spécimen"></div></a><a class="row" href="seve.html" style="--a:#E8900C"><span class="n">03</span><div class="t"><h2 style="font-family:'Bricolage';font-weight:800;letter-spacing:-.04em">Sève</h2><p>Les pièces coulent les unes des autres : une goutte d&#x27;ambre les tient ensemble, s&#x27;étire et lâche.</p>
+<div class="meta"><span>Bricolage Grotesque</span><span><i>#E8900C</i> · ambre</span></div><span class="go">Ouvrir la planche</span></div>
+<div class="th"><img src="thumbs/seve.webp" alt="Planche Sève"></div></a><a class="row" href="buvard.html" style="--a:#5A2FC2"><span class="n">04</span><div class="t"><h2 style="font-family:'Basteleur';">Buvard</h2><p>Le papier boit chaque pièce comme l&#x27;encre violette d&#x27;un cahier : une tache qui s&#x27;étend, puis sèche en couleur.</p>
+<div class="meta"><span>Basteleur + Fraunces</span><span><i>#5A2FC2</i> · violet d&#x27;écolier</span></div><span class="go">Ouvrir la planche</span></div>
+<div class="th"><img src="thumbs/buvard.webp" alt="Planche Buvard"></div></a><a class="row" href="calque.html" style="--a:#1F8F4E"><span class="n">05</span><div class="t"><h2 style="font-family:'Funnel Display';letter-spacing:-.05em">Calque</h2><p>Chaque pièce dort sous une feuille de papier calque : on la voit floue, on la soulève pour la voir nette.</p>
+<div class="meta"><span>Funnel Display + Funnel Sans</span><span><i>#1F8F4E</i> · vert d&#x27;herbier</span></div><span class="go">Ouvrir la planche</span></div>
+<div class="th"><img src="thumbs/calque.webp" alt="Planche Calque"></div></a><a class="row" href="foulage.html" style="--a:#FF48B0"><span class="n">06</span><div class="t"><h2 style="font-family:'Tanker';text-transform:uppercase">Foulage</h2><p>Chaque centre a sa voix, chaque pièce est imprimée : un coup de presse, un creux dans le papier, une plaque rose qui se cale.</p>
+<div class="meta"><span>12 voix + Supreme</span><span><i>#FF48B0</i> · rose riso</span></div><span class="go">Ouvrir la planche</span></div>
+<div class="th"><img src="thumbs/foulage.webp" alt="Planche Foulage"></div></a></section>
+<section class="wrap reco"><p class="k">Recommandation</p><div class="b"><h2>Cyanotype</h2><ol>
+<li>La matière est une règle, pas un effet : bleu veut dire « pas encore regardé », la couleur vient quand on regarde.</li>
+<li>L'accent unique porte un sens. Il ne décore pas, il compte ce qui reste à voir.</li>
+<li>Le lien avec l'herbier est historique : Anna Atkins, algues au cyanotype, 1843.</li>
+<li>L'anneau devient lisible d'un coup d'œil : un centre net, des voisines en négatif.</li>
+<li>Le Murmure et Sligoil donnent une voix rare et sobre, qui tient à 375 px.</li></ol>
+<p class="alt">Deuxième choix : Foulage, si Maxime veut une DA qui change à chaque centre. Plus vivant, plus risqué, à tenir par un texte courant strict.</p></div></section>
+<footer class="wrap"><span>Herbier · mood boards · usage privé</span><span>Polices libres : OFL et ITF Free Font License</span></footer></body></html>
