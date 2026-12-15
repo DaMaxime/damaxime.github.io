@@ -1,0 +1,8 @@
+Herbier — crédits et licences
+
+Moteur d'anneau : Viscose, licence MIT (voir LICENSE-viscose.txt).
+Polices : Geist (SIL OFL 1.1), Fraunces, Bricolage Grotesque, Funnel, Gloock, Xanh Mono (SIL OFL 1.1, Google Fonts) ;
+Satoshi, Boska, Supreme, Array, Bespoke Stencil, Melodrama, Tanker (Indian Type Foundry, licence ITF Free Font, Fontshare) ;
+Le Murmure, Basteleur, Sligoil, Compagnon, Ouroboros, Flor de Ruina (Velvetyne, SIL OFL 1.1).
+Œuvres citées : chaque pièce renvoie au post d'origine et à son auteur. Les fichiers des créateurs ne sont pas publiés ici.
+Retrait d'une pièce : ouvrir une issue sur github.com/DaMaxime/damaxime.github.io.
