@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Herbier · MCP</title>
+<style>
+:root{--ink:#0D1017;--paper:#FAFAF7;--mute:#6b6b66;--line:#e3e1da}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-sans-serif,-apple-system,"Helvetica Neue",sans-serif}
+main{max-width:680px;margin:0 auto;padding:56px 20px 80px}
+h1{font-size:clamp(40px,10vw,72px);line-height:.95;letter-spacing:-.03em;margin:0 0 16px}
+p.l{font-size:19px;margin:0 0 40px;color:var(--mute)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:40px 0 10px}
+pre{position:relative;margin:0;padding:16px 56px 16px 16px;background:#fff;border:1px solid var(--line);border-radius:10px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+button{position:absolute;top:10px;right:10px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font:12px ui-sans-serif,sans-serif;cursor:pointer;transition:background-color .16s cubic-bezier(.22,1,.36,1)}
+button:active{transform:scale(.96)}button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (hover:hover){button:hover{background:#fff}}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-family:ui-monospace,Menlo,monospace;font-size:13px;width:110px}
+small{display:block;margin-top:48px;color:var(--mute);font-size:13px}
+</style></head><body><main>
+<h1>Herbier pour Claude</h1>
+<p class="l">Une bibliothèque d'inspiration design à brancher dans Claude : des styles nommés avec leur recette, et des pièces de design démontées. Claude cherche avant de dessiner, nomme le style et applique ses règles.</p>
+<h2>Claude Code</h2>
+<pre id="a">claude mcp add herbier -- npx -y --package=https://damaxime.github.io/h-98f2f9dbae/mcp/herbier-mcp-0.1.0.tgz herbier-mcp<button data-c="a">Copier</button></pre>
+<h2>Claude Desktop</h2>
+<pre id="b">{ "mcpServers": { "herbier": { "command": "npx", "args": ["-y", "--package=https://damaxime.github.io/h-98f2f9dbae/mcp/herbier-mcp-0.1.0.tgz", "herbier-mcp"] } } }<button data-c="b">Copier</button></pre>
+<p style="font-size:14px;color:var(--mute)">À coller dans <code>claude_desktop_config.json</code> (Réglages → Développeur → Modifier la configuration). Il faut Node 18 ou plus.</p>
+<h2>Ce que Claude peut faire</h2>
+<table>
+<tr><td>chercher</td><td>Trouver un style ou une pièce pour une intention : « carte en verre dépoli », « hero brutaliste ».</td></tr>
+<tr><td>style</td><td>La fiche d'un style : signes, règles, tokens CSS, états, contraste, prompt image, moments des vidéos.</td></tr>
+<tr><td>piece</td><td>Une pièce démontée : l'essentiel, comment c'est fait, les idées à reprendre.</td></tr>
+<tr><td>selection</td><td>Ouvrir un panier partagé depuis l'Herbier (un lien <code>#/i/sel/…</code>).</td></tr>
+<tr><td>catalogue</td><td>Le plan : familles et styles.</td></tr>
+<tr><td>interdits</td><td>Les signes de design générique à ne pas reproduire.</td></tr>
+</table>
+<p style="margin-top:32px">Essaie ensuite : « Avec l'Herbier, fais-moi une carte de prix en glassmorphism. »</p>
+<small>Les analyses sont celles de l'Herbier. Les œuvres restent à leurs créateurs : le serveur renvoie des liens et des crédits, jamais leurs fichiers.</small>
+</main>
+<script>document.querySelectorAll('button[data-c]').forEach(b=>b.onclick=async()=>{const t=document.getElementById(b.dataset.c).firstChild.textContent.trim();try{await navigator.clipboard.writeText(t);b.textContent='Copié'}catch{prompt('Copie :',t)}setTimeout(()=>b.textContent='Copier',1600)})</script>
+</body></html>
