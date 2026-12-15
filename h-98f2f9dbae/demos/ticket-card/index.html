@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo · carte qu'on tient (d'après ticket-card)</title>
+<style>
+  html,body{margin:0;height:100%;background:#1a52d4;overflow:hidden;font:12px/1.4 ui-monospace,Menlo,monospace;color:#fff}
+  canvas{display:block}
+  #fx{position:fixed;inset:0;pointer-events:none}
+  #v{position:fixed;left:16px;right:16px;top:14px;opacity:.85}
+  #v b{font-weight:600}
+  #pill{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);color:#1a2744}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="fx"></canvas>
+<div id="v">Valeurs démontrées : <b>1</b> couleurs exactes + vernis · <b>2</b> inertie du lancer · <b>3</b> balancement au repos · <b>4</b> inclinaison au survol · <b>5</b> impact du tampon · <b>6</b> ombre peinte</div>
+<div id="pill">glisse pour tourner · clique sur le billet pour tamponner · espace retourne</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Valeurs relevées dans ela1ne0/ticket-card (src/scene.js, src/interactive.js, src/config.js), 15/12/2026.
+const FOV = 30, CW = 1, CH = 0.75, T = 0.016, R = 0.03;
+const C = { blue:'#1a52d4', ink:'#1a2744', stamp:'#c8001e', cream:'#f5f0e6' };
+const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+
+const gl = document.getElementById('gl'), fx = document.getElementById('fx'), fxc = fx.getContext('2d');
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.3;
+const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 30);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9bb4ff, 0.35));
+const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(-1.6, 2.2, 3.2); scene.add(key);
+const sheen = new THREE.PointLight(0xffffff, 2.2, 8, 2); scene.add(sheen);
+
+// Carte : forme à coins arrondis, deux faces + tranche.
+const shape = new THREE.Shape(); {
+  const x=-CW/2,y=-CH/2,w=CW,h=CH;
+  shape.moveTo(x+R,y); shape.lineTo(x+w-R,y); shape.absarc(x+w-R,y+R,R,-Math.PI/2,0);
+  shape.lineTo(x+w,y+h-R); shape.absarc(x+w-R,y+h-R,R,0,Math.PI/2);
+  shape.lineTo(x+R,y+h); shape.absarc(x+R,y+h-R,R,Math.PI/2,Math.PI);
+  shape.lineTo(x,y+R); shape.absarc(x+R,y+R,R,Math.PI,Math.PI*1.5);
+}
+const faceGeo = new THREE.ShapeGeometry(shape, 14);
+{ const p=faceGeo.attributes.position, uv=faceGeo.attributes.uv; for(let i=0;i<p.count;i++) uv.setXY(i,p.getX(i)/CW+.5,p.getY(i)/CH+.5); }
+const edgeGeo = new THREE.ExtrudeGeometry(shape,{depth:T,bevelEnabled:false,curveSegments:14}); edgeGeo.translate(0,0,-T/2);
+const mkTex = () => { const c=document.createElement('canvas'); c.width=2048; c.height=1536; const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return {c,x:c.getContext('2d'),t}; };
+const front = mkTex(), back = mkTex();
+// Valeur 1 : couleur presque noire + emissiveMap = la texture. Les couleurs peintes restent exactes, la lumière n'ajoute que le vernis.
+const faceMat = t => new THREE.MeshPhysicalMaterial({ map:t, color:0x1e1e1e, emissive:0xffffff, emissiveMap:t, emissiveIntensity:1,
+  roughness:.5, metalness:0, clearcoat:.55, clearcoatRoughness:.2, envMapIntensity:.7, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 });
+const card = new THREE.Group();
+const fm = new THREE.Mesh(faceGeo, faceMat(front.t)); fm.position.z = T/2+.0004;
+const bm = new THREE.Mesh(faceGeo, faceMat(back.t)); bm.rotation.y = Math.PI; bm.position.z = -T/2-.0004;
+card.add(new THREE.Mesh(edgeGeo, new THREE.MeshStandardMaterial({color:0xdfe7ff,roughness:.6})), fm, bm);
+scene.add(card);
+
+// Valeur 6 : ombre peinte (rectangle flou en canvas), pas d'ombre temps réel.
+const shC = document.createElement('canvas'); shC.width=shC.height=256;
+{ const c=shC.getContext('2d'); c.filter='blur(16px)'; c.fillStyle='rgba(5,16,70,1)'; c.beginPath(); c.roundRect(48,60,160,136,14); c.fill(); }
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shC),transparent:true,opacity:.5,depthWrite:false}));
+shadow.position.set(.05,-.09,-.4); scene.add(shadow);
+
+// Faces : billet peint en code (pas de dessin d'Elaine Yu, qui est réservé).
+const TK = { x:300, y:420, w:1448, h:560 };
+let stampP = null;
+function paintFront(){
+  const x = front.x; x.fillStyle='#fff'; x.fillRect(0,0,2048,1536);
+  x.fillStyle=C.ink; x.font='600 54px ui-monospace,Menlo,monospace'; x.fillText('PLT-01  ·  DÉMO', 120, 150);
+  x.font='500 110px "Comic Sans MS","Bradley Hand",cursive'; x.fillStyle='#8fb0f2'; x.textAlign='center'; x.fillText('CLICK  TO  STAMP', 1024, 330); x.textAlign='left';
+  x.fillStyle='#fff'; x.beginPath(); x.roundRect(TK.x,TK.y,TK.w,TK.h,28); x.fill();
+  x.strokeStyle=C.blue; x.lineWidth=10; x.stroke();
+  x.fillStyle=C.blue; for (const yy of [TK.y, TK.y+TK.h]) { x.beginPath(); x.arc(TK.x+1080, yy, 34, 0, 6.283); x.fill(); }
+  x.strokeStyle='#9db6ee'; x.lineWidth=4; x.setLineDash([14,14]); x.beginPath(); x.moveTo(TK.x+1080,TK.y+30); x.lineTo(TK.x+1080,TK.y+TK.h-30); x.stroke(); x.setLineDash([]);
+  x.fillStyle=C.blue; x.font='600 30px ui-monospace,Menlo,monospace'; x.fillText('FROM', TK.x+70, TK.y+80); x.fillText('TO', TK.x+430, TK.y+80);
+  x.font='700 80px ui-monospace,Menlo,monospace'; x.fillText('HOME →', TK.x+70, TK.y+165); x.fillText('PLAY', TK.x+430, TK.y+165);
+  x.font='600 56px ui-monospace,Menlo,monospace'; x.fillStyle=C.blue;
+  const d = new Date();
+  x.fillText('you!', TK.x+70, TK.y+330); x.fillText(d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}).toUpperCase(), TK.x+430, TK.y+330); x.fillText('• '+d.toTimeString().slice(0,5), TK.x+760, TK.y+330);
+  x.font='600 30px ui-monospace,Menlo,monospace'; x.fillText('PASSENGER', TK.x+70, TK.y+255); x.fillText('TODAY', TK.x+430, TK.y+255); x.fillText('NOW', TK.x+760, TK.y+255);
+  if (stampP){ // empreinte : rouge #c8001e, rotation −14°, 22 éclaboussures à graine fixe
+    let s = 7; const rnd = () => (s = (s*16807)%2147483647)/2147483647;
+    x.save(); x.translate(stampP.x, stampP.y); x.rotate(-14*Math.PI/180); x.globalAlpha=.88;
+    x.strokeStyle=C.stamp; x.fillStyle=C.stamp; x.lineWidth=12; x.beginPath(); x.arc(0,0,130,0,Math.PI*2); x.stroke();
+    x.font='700 60px ui-monospace,Menlo,monospace'; x.textAlign='center'; x.fillText('VALID',0,22);
+    for(let i=0;i<22;i++){ const a=rnd()*6.283, r=150+rnd()*90, z=4+rnd()*12; x.beginPath(); x.arc(Math.cos(a)*r,Math.sin(a)*r,z,0,6.283); x.fill(); }
+    x.restore();
+  }
+  front.t.needsUpdate = true;
+}
+function paintBack(){
+  const x = back.x; x.fillStyle=C.blue; x.fillRect(0,0,2048,1536);
+  x.fillStyle='#fff'; x.font='italic 500 110px Georgia,serif'; x.textAlign='center';
+  x.fillText(stampP ? "let's go somewhere good." : 'stamp your ticket to board.', 1024, 790); x.textAlign='left';
+  back.t.needsUpdate = true;
+}
+paintFront(); paintBack();
+
+// Taille : la carte remplit 84 % de la largeur ou 70 % de la hauteur.
+let D0 = 3.5, cardPx = 600;
+function resize(){
+  const w=innerWidth,h=innerHeight, dpr=Math.min(2,devicePixelRatio);
+  renderer.setPixelRatio(dpr); renderer.setSize(w,h,false); fx.width=w*dpr; fx.height=h*dpr; fx.style.width=w+'px'; fx.style.height=h+'px'; fxc.setTransform(dpr,0,0,dpr,0,0);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+  const th=Math.tan(FOV*Math.PI/360); D0=Math.max(CW/.84/2/(th*camera.aspect), CH/.7/2/th);
+  cardPx = w*.84;
+}
+addEventListener('resize', resize); resize();
+
+// Valeur 2 : rotation par quaternions, vitesse lissée, plafonnée à 14 rad/s, amortie en exp(−2,8 t).
+const q = new THREE.Quaternion(), angVel = new THREE.Vector3(), v3 = new THREE.Vector3(), tq = new THREE.Quaternion();
+let drag = null, anim = null, now = 0, idle = 0, stampAt = -9;
+const hover = { x:0, y:0, ax:0, ay:0, amt:0, inside:false };
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+gl.addEventListener('pointerdown', e => { gl.setPointerCapture(e.pointerId); drag = { lx:e.clientX, ly:e.clientY, t0:e.timeStamp, lt:e.timeStamp, moved:0 }; angVel.set(0,0,0); });
+gl.addEventListener('pointermove', e => {
+  hover.inside = true; hover.ax = (e.clientX/innerWidth-.5)*2; hover.ay = (e.clientY/innerHeight-.5)*2;
+  if (!drag) return;
+  const dx=e.clientX-drag.lx, dy=e.clientY-drag.ly; drag.lx=e.clientX; drag.ly=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
+  if (drag.moved<3) return; const len=Math.hypot(dx,dy); if(!len) return;
+  const k=Math.PI/cardPx; v3.set(dy,dx,0).normalize(); tq.setFromAxisAngle(v3,len*k); q.premultiply(tq).normalize();
+  const dt=Math.max((e.timeStamp-drag.lt)/1000,1/240), w=Math.min(len*k/dt,14);
+  angVel.multiplyScalar(.5).addScaledVector(v3,w*.5); drag.lt=e.timeStamp;
+});
+gl.addEventListener('pointerleave', () => hover.inside = false);
+gl.addEventListener('pointerup', e => {
+  if (!drag) return;
+  if (e.timeStamp-drag.lt>90) angVel.set(0,0,0);            // vitesse périmée : pas de lancer
+  if (e.timeStamp-drag.t0<500 && drag.moved<6) clickAt(e);   // clic si < 500 ms et < 6 px
+  drag = null;
+});
+function clickAt(e){
+  ndc.set(e.clientX/innerWidth*2-1, -e.clientY/innerHeight*2+1); ray.setFromCamera(ndc,camera);
+  const hit = ray.intersectObject(fm)[0]; if(!hit) return;
+  const px = hit.uv.x*2048, py = (1-hit.uv.y)*1536;
+  if (px<TK.x||px>TK.x+TK.w||py<TK.y||py>TK.y+TK.h) return;
+  stampP = { x:clamp(px,TK.x+150,TK.x+TK.w-150), y:clamp(py,TK.y+150,TK.y+TK.h-150) }; stampAt = now; stampXY = [e.clientX,e.clientY];
+  paintFront(); paintBack(); beep();
+}
+let stampXY = [0,0];
+addEventListener('keydown', e => { if (e.code==='Space'){ e.preventDefault(); const to=q.clone().premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI)); anim={from:q.clone(),to,t0:now,dur:1.25}; } });
+
+// Son synthétisé (pas de fichier) : bruit sourd filtré à 160 Hz.
+let ac; function beep(){ ac ??= new AudioContext(); const n=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate), d=n.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.04));
+  const s=ac.createBufferSource(); s.buffer=n; const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=160; const g=ac.createGain(); g.gain.value=1.6; s.connect(f).connect(g).connect(ac.destination); s.start(); }
+
+const ease = f => f<.5 ? 4*f*f*f : 1-Math.pow(-2*f+2,3)/2;
+const qd = new THREE.Quaternion(), E = new THREE.Euler();
+let last = performance.now();
+renderer.setAnimationLoop(t => {
+  const dt = Math.min(.05,(t-last)/1000); last = t; now += dt;
+  let lift = 0;
+  if (anim){ const f=clamp((now-anim.t0)/anim.dur); q.copy(anim.from).slerp(anim.to,ease(f)); lift=Math.sin(Math.PI*f); if(f>=1) anim=null; }
+  else if (!drag){ const sp=angVel.length(); if(sp>.02){ v3.copy(angVel).normalize(); tq.setFromAxisAngle(v3,sp*dt); q.premultiply(tq).normalize(); angVel.multiplyScalar(Math.exp(-dt*2.8)); } else angVel.set(0,0,0); }
+  // Valeur 3 : balancement au repos, somme de deux sinus, qui s'efface quand on manipule.
+  const calm = !drag && !anim && angVel.length()<.15 ? 1 : 0; idle += (calm-idle)*Math.min(1,dt*2);
+  const sway = (.085*Math.sin(now*.85)+.022*Math.sin(now*1.9+1))*idle, swayP = .05*Math.sin(now*.62+1.3)*idle;
+  // Valeur 4 : la carte s'incline vers la souris (0,18 et 0,12 rad au plus).
+  hover.amt += ((hover.inside&&!drag?1:0)-hover.amt)*Math.min(1,dt*5);
+  hover.x += (hover.ax-hover.x)*Math.min(1,dt*8); hover.y += (hover.ay-hover.y)*Math.min(1,dt*8);
+  // Valeur 5 : impact = recul amorti exp(−7d)·cos(26d) + tremblement caméra exp(−11d) à 55-70 Hz.
+  const d = now-stampAt; let kz=0,kx=0,sx=0,sy=0,sr=0,punch=1;
+  if (d>0 && d<2){ const env=Math.exp(-d*7), e2=Math.exp(-d*11);
+    kz=-.07*env*Math.cos(d*26); kx=.05*env*Math.cos(d*24+.5);
+    sx=.010*e2*Math.sin(d*70); sy=.013*e2*Math.cos(d*62); sr=.009*e2*Math.sin(d*55); punch=1+.05*e2; }
+  E.set(swayP+kx-hover.y*hover.amt*.12, sway+hover.x*hover.amt*.18, .014*Math.sin(now*.5)*idle, 'XYZ');
+  qd.setFromEuler(E).multiply(q); card.quaternion.copy(qd);
+  card.position.set(0,0,kz+.32*lift);
+  camera.position.set(sx,sy,D0/punch); camera.rotation.z=sr;
+  sheen.position.set(Math.sin(now*.9)*1.3,.7,1.3);           // reflet qui glisse
+  shadow.position.z = -.4-card.position.z*.4; shadow.material.opacity=.5*(1-.35*lift);
+  renderer.render(scene,camera);
+  // Lignes de vitesse « manga » : 56 rayons pendant 0,32 s autour de l'impact.
+  fxc.clearRect(0,0,innerWidth,innerHeight);
+  if (d>=0 && d<=.32){ const a=1-d/.32, [cx,cy]=stampXY; fxc.fillStyle=`rgba(255,255,255,${.55*a})`;
+    for(let i=0;i<56;i++){ const g=i/56*6.283, r0=Math.max(innerWidth,innerHeight), r1=60+120*(1-a), h=.012;
+      fxc.beginPath(); fxc.moveTo(cx+Math.cos(g)*r1,cy+Math.sin(g)*r1); fxc.lineTo(cx+Math.cos(g-h)*r0,cy+Math.sin(g-h)*r0); fxc.lineTo(cx+Math.cos(g+h)*r0,cy+Math.sin(g+h)*r0); fxc.fill(); } }
+});
+</script>
+</body>
+</html>
