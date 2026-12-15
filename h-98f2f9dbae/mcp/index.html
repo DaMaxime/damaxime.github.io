@@ -18,9 +18,9 @@ small{display:block;margin-top:48px;color:var(--mute);font-size:13px}
 <h1>Herbier pour Claude</h1>
 <p class="l">Une bibliothèque d'inspiration design à brancher dans Claude : des styles nommés avec leur recette, et des pièces de design démontées. Claude cherche avant de dessiner, nomme le style et applique ses règles.</p>
 <h2>Claude Code</h2>
-<pre id="a">claude mcp add herbier -- npx -y --package=https://damaxime.github.io/h-98f2f9dbae/mcp/herbier-mcp-0.1.0.tgz herbier-mcp<button data-c="a">Copier</button></pre>
+<pre id="a">claude mcp add herbier -- npx -y --package=https://damaxime.github.io/h-98f2f9dbae/mcp/herbier-mcp-0.1.3.tgz herbier-mcp<button data-c="a">Copier</button></pre>
 <h2>Claude Desktop</h2>
-<pre id="b">{ "mcpServers": { "herbier": { "command": "npx", "args": ["-y", "--package=https://damaxime.github.io/h-98f2f9dbae/mcp/herbier-mcp-0.1.0.tgz", "herbier-mcp"] } } }<button data-c="b">Copier</button></pre>
+<pre id="b">{ "mcpServers": { "herbier": { "command": "npx", "args": ["-y", "--package=https://damaxime.github.io/h-98f2f9dbae/mcp/herbier-mcp-0.1.3.tgz", "herbier-mcp"] } } }<button data-c="b">Copier</button></pre>
 <p style="font-size:14px;color:var(--mute)">À coller dans <code>claude_desktop_config.json</code> (Réglages → Développeur → Modifier la configuration). Il faut Node 18 ou plus.</p>
 <h2>Ce que Claude peut faire</h2>
 <table>
@@ -32,7 +32,7 @@ small{display:block;margin-top:48px;color:var(--mute);font-size:13px}
 <tr><td>interdits</td><td>Les signes de design générique à ne pas reproduire.</td></tr>
 </table>
 <p style="margin-top:32px">Essaie ensuite : « Avec l'Herbier, fais-moi une carte de prix en glassmorphism. »</p>
-<small>Les analyses sont celles de l'Herbier. Les œuvres restent à leurs créateurs : le serveur renvoie des liens et des crédits, jamais leurs fichiers.</small>
+<small>Les analyses sont celles de l'Herbier. Les œuvres restent à leurs créateurs : le serveur renvoie des liens et des crédits, jamais leurs fichiers. Vous êtes l'auteur d'une pièce et voulez la retirer ? Ouvrez une issue sur github.com/DaMaxime/damaxime.github.io : elle sort au prochain envoi.</small>
 </main>
 <script>document.querySelectorAll('button[data-c]').forEach(b=>b.onclick=async()=>{const t=document.getElementById(b.dataset.c).firstChild.textContent.trim();try{await navigator.clipboard.writeText(t);b.textContent='Copié'}catch{prompt('Copie :',t)}setTimeout(()=>b.textContent='Copier',1600)})</script>
 </body></html>
