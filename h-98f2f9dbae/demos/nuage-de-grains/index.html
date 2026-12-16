@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · une image devient des grains de lumière (d'après Gather de DAO)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#ecece8;--dim:rgba(236,236,232,.64);--faint:rgba(236,236,232,.4);--hair:rgba(236,236,232,.17)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#050506;color:var(--ink);font:300 9px/1.5 Manrope,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #hud{pointer-events:none}
+  .c{position:fixed;z-index:3}
+  #name{left:22px;top:20px;font-size:15px;font-weight:500;letter-spacing:.6em}
+  #name small{display:block;font-size:9px;font-weight:300;letter-spacing:.3em;color:var(--dim);margin-top:8px}
+  #stat{right:22px;top:20px;text-align:right;color:var(--dim)}
+  #ctl{left:22px;bottom:40px;display:flex;flex-direction:column;gap:9px}
+  #ctl .row{display:flex;gap:14px;align-items:center}
+  #ctl .row span{color:var(--faint);min-width:64px}
+  button{all:unset;cursor:pointer;color:var(--dim);padding:4px 0;border-bottom:1px solid transparent}
+  button.on{color:var(--ink);border-color:var(--ink)}
+  button:focus-visible{outline:1px solid var(--faint);outline-offset:3px}
+  #foot{left:0;right:0;bottom:0;padding:10px 22px;display:flex;justify-content:space-between;gap:12px;color:var(--faint);letter-spacing:.18em}
+  #foot a{color:var(--dim)}
+  #hint{right:22px;bottom:40px;color:var(--faint);text-align:right}
+  @media (max-width:760px){ #name{left:16px;top:16px;font-size:13px} #stat{right:16px;top:16px} #ctl{left:16px;bottom:44px} #hint{display:none} #foot{padding:10px 16px;font-size:8px} #foot .r{display:none} }
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="hud"></canvas>
+<div class="c" id="name">GRAINS<small id="sub">image A · relief calculé</small></div>
+<div class="c" id="stat">— points<br>—</div>
+<div class="c" id="ctl">
+  <div class="row"><span>vol</span><button data-m="swarm" class="on">swarm</button><button data-m="melt">melt</button></div>
+  <div class="row"><span>image</span><button id="next">suivante →</button></div>
+  <div class="row"><span>suivi</span><button data-t="8" class="on">8</button><button data-t="40">dense</button><button data-t="0">off</button></div>
+</div>
+<div class="c" id="hint">glisse pour tourner (± 30°)<br>passe la main dans la fumée</div>
+<div class="c" id="foot"><span>Mécanisme vu chez <a href="https://www.instagram.com/p/Dgk7sDFtwG3/" target="_blank" rel="noopener">@benkaluza</a> (Gather · 聚 by DAO) — refait par l'Herbier</span><span class="r">images rendues en code, relief lu dans le tampon de profondeur</span></div>
+<script type="module">
+import * as THREE from 'three';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SMALL = Math.min(innerWidth, innerHeight) < 600;
+const SQ = SMALL ? 512 : 1024;                // carré de travail : 1024 (512 sur mobile)
+let BITS = SMALL ? 17 : 19;                     // 2^19 grains, 2^17 sur mobile
+const N = 1 << BITS, TEX = Math.sqrt(N) | 0;    // 2^19 → texture 724² environ : on prend un carré qui contient N
+const TW = 1 << Math.ceil(BITS / 2), TH = Math.ceil(N / TW);
+
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x050506, 1);
+
+// ---------------- 1. Deux « photos » rendues en code, avec leur carte de profondeur ----------------
+// (L'original estime la profondeur d'une vraie photo avec FastDepth / Depth Anything dans un Worker ; ici la profondeur est exacte.)
+function makeShot(build){
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 30); cam.position.set(0, 0, 9); cam.lookAt(0, 0, 0);
+  build(sc);
+  const rt = new THREE.WebGLRenderTarget(SQ, SQ, { type: THREE.UnsignedByteType }); const prev = renderer.getPixelRatio(); renderer.setPixelRatio(1);
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.render(sc, cam);
+  const col = new Uint8Array(SQ * SQ * 4); renderer.readRenderTargetPixels(rt, 0, 0, SQ, SQ, col);
+  sc.overrideMaterial = new THREE.ShaderMaterial({ vertexShader: `varying float vz; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vz = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying float vz; void main(){ gl_FragColor = vec4(vec3(1.0 - clamp((vz - 6.0) / 6.5, 0.0, 1.0)), 1.0); }` });
+  renderer.render(sc, cam); const dep = new Uint8Array(SQ * SQ * 4); renderer.readRenderTargetPixels(rt, 0, 0, SQ, SQ, dep);
+  renderer.setRenderTarget(null); renderer.setPixelRatio(prev); renderer.setClearColor(0x050506, 1); rt.dispose();
+  return { col, dep };
+}
+const lit = (sc, key, rim) => { sc.add(new THREE.AmbientLight(0xffffff, .12)); const k = new THREE.SpotLight(key, 260, 30, .5, .7, 2); k.position.set(-5, 4, 6); sc.add(k); const r = new THREE.DirectionalLight(rim, 1.6); r.position.set(5, 2, -3); sc.add(r); };
+const wall = sc => { const w = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshStandardMaterial({ color: 0x5a5a60, roughness: 1 })); w.position.z = -2.6; sc.add(w); };
+const SHOTS = [
+  { name: 'image A · amphore sur socle', build: sc => { lit(sc, 0xfff1e0, 0x9fb7ff); wall(sc);
+      const prof = []; for (let i = 0; i <= 40; i++) { const t = i / 40, y = -1.6 + t * 3.4; const r = .35 + .95 * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 1.4 * (1 - .25 * t) + (t > .92 ? (t - .92) * 4 : 0); prof.push(new THREE.Vector2(Math.max(.18, r), y)); }
+      const g = new THREE.LatheGeometry(prof, 96); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), f = 1 + .045 * Math.cos(a * 24); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); } g.computeVertexNormals();
+      const m = new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: .55 }); const v = new THREE.Mesh(g, m); v.position.y = .35; v.rotation.x = .12; sc.add(v);
+      for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(.42, .07, 12, 40, Math.PI), m); h.position.set(s * 1.05, 1.15, 0); h.rotation.z = s > 0 ? -Math.PI / 2 : Math.PI / 2; sc.add(h); }
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, .55, 48), m); b.position.y = -1.55; sc.add(b);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, .35, 2.2), m); b2.position.y = -1.98; sc.add(b2); } },
+  { name: 'image B · phare dans la nuit', build: sc => { lit(sc, 0xcfd8ff, 0x48c9e0); wall(sc); const fl = new THREE.PointLight(0x9fb4d0, 40, 20, 2); fl.position.set(2, 3, 5); sc.add(fl);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), new THREE.MeshStandardMaterial({ color: 0x59616d, roughness: .32, metalness: .35 })); body.scale.set(3.4, 1.7, 1.15); body.position.set(-.2, -.3, -1.05); sc.add(body);
+      const glow = new THREE.MeshBasicMaterial({ color: 0x2f9db2 });
+      for (const [x, y, r] of [[-1.2, .25, .75], [.75, .05, .72]]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .09, 16, 64), glow); ring.position.set(x, y, .6); ring.rotation.y = .35; sc.add(ring);
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(r * .78, 48), new THREE.MeshStandardMaterial({ color: 0x0b0d10, roughness: .1, metalness: .9, emissive: 0x0d2a31 })); lens.position.set(x, y, .55); lens.rotation.y = .35; sc.add(lens);
+        const dot = new THREE.Mesh(new THREE.CircleGeometry(r * .22, 32), new THREE.MeshBasicMaterial({ color: 0xd9f6ff })); dot.position.set(x, y, .6); dot.rotation.y = .35; sc.add(dot); }
+      const strip = new THREE.Mesh(new THREE.TorusGeometry(2.6, .05, 8, 80, 1.1), glow); strip.position.set(-.3, -2.7, .2); strip.rotation.z = .95; sc.add(strip);
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(1.6, .5, .2), new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: .4, metalness: .5 })); grille.position.set(-.1, -1.5, .3); sc.add(grille); } },
+];
+
+// ---------------- 2. Grains tirés par importance le long d'une courbe de Hilbert ----------------
+function d2xy(n, d){ let x = 0, y = 0, t = d; for (let s = 1; s < n; s *= 2) { const rx = 1 & (t / 2), ry = 1 & (t ^ rx); if (ry === 0) { if (rx === 1) { x = s - 1 - x; y = s - 1 - y; } const k = x; x = y; y = k; } x += s * rx; y += s * ry; t = Math.floor(t / 4); } return [x, y]; }
+function sample({ col, dep }){
+  const W = SQ, lum = new Float32Array(W * W), w = new Float32Array(W * W);
+  for (let i = 0; i < W * W; i++) lum[i] = (col[i * 4] * .299 + col[i * 4 + 1] * .587 + col[i * 4 + 2] * .114) / 255;
+  let tot = 0;
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = y * W + x;
+    const xl = Math.max(0, x - 1), xr = Math.min(W - 1, x + 1), yd = Math.max(0, y - 1), yu = Math.min(W - 1, y + 1);
+    const gx = lum[y * W + xr] - lum[y * W + xl], gy = lum[yu * W + x] - lum[yd * W + x], edge = Math.min(1, Math.hypot(gx, gy) * 4);
+    const L = lum[i], D = dep[i * 4] / 255;
+    w[i] = (.03 + .85 * Math.pow(L, 1.2) + .5 * edge * (.25 + L)) * (.4 + .6 * D); tot += w[i]; }   // poids de la fiche
+  const pos = new Float32Array(TW * TH * 4), rgb = new Uint8Array(TW * TH * 4), stepW = tot / N;
+  let acc = Math.random() * stepW, k = 0, s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const order = []; // indices des grains, tirés le long de la courbe
+  for (let d = 0; d < W * W && k < N; d++) { const [x, y] = d2xy(W, d), i = y * W + x; acc += w[i];
+    while (acc >= stepW && k < N) { acc -= stepW;
+      const D = dep[i * 4] / 255, px = (x + rnd()) / W * 2 - 1, py = (y + rnd()) / W * 2 - 1;
+      pos[k * 4] = px * 1.6; pos[k * 4 + 1] = py * 1.6; pos[k * 4 + 2] = (D - .35) * 1.1; pos[k * 4 + 3] = D;
+      rgb[k * 4] = col[i * 4]; rgb[k * 4 + 1] = col[i * 4 + 1]; rgb[k * 4 + 2] = col[i * 4 + 2]; rgb[k * 4 + 3] = 255; k++; } }
+  for (; k < N; k++) { pos.copyWithin(k * 4, (k - 1) * 4, k * 4); rgb.copyWithin(k * 4, (k - 1) * 4, k * 4); }
+  // points suivis : grille 28 × 28, pixel le plus contrasté par case, puis on en espace 40
+  const cells = [], C = 28, cs = W / C;
+  for (let cy = 0; cy < C; cy++) for (let cx = 0; cx < C; cx++) { let best = 0, bi = -1;
+    for (let y = cy * cs | 0; y < (cy + 1) * cs; y += 2) for (let x = cx * cs | 0; x < (cx + 1) * cs; x += 2) { const i = y * W + x, x2 = Math.min(W - 1, x + 2), v = Math.abs(lum[y * W + x2] - lum[i]) * (.2 + dep[i * 4] / 255); if (v > best) { best = v; bi = i; } }
+    if (bi >= 0 && best > .04) cells.push({ x: bi % W, y: (bi / W) | 0, v: best, D: dep[bi * 4] / 255 }); }
+  cells.sort((a, b) => b.v - a.v); const picks = [];
+  for (const c of cells) { if (picks.every(p => Math.hypot(p.x - c.x, p.y - c.y) > W * .12)) picks.push(c); if (picks.length >= 40) break; }
+  const track = picks.map(c => new THREE.Vector3((c.x + .5) / W * 2 * 1.6 - 1.6, (c.y + .5) / W * 2 * 1.6 - 1.6, (c.D - .35) * 1.1));
+  return { pos, rgb, track };
+}
+const tex = (data, type, fmt) => { const t = new THREE.DataTexture(data, TW, TH, fmt, type); t.needsUpdate = true; t.magFilter = t.minFilter = THREE.NearestFilter; return t; };
+const sets = SHOTS.map(s => { const r = sample(makeShot(s.build)); return { ...r, tPos: tex(r.pos, THREE.FloatType, THREE.RGBAFormat), tCol: tex(r.rgb, THREE.UnsignedByteType, THREE.RGBAFormat), name: s.name }; });
+
+// ---------------- 3. Vol sans état : tout est recalculé à chaque image dans le vertex shader ----------------
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, .1, 50); camera.position.set(0, 0, 6.4);
+const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 10);
+const TRAIL = 6;
+const uni = { uA: { value: sets[0].tPos }, uB: { value: sets[0].tPos }, uCA: { value: sets[0].tCol }, uCB: { value: sets[0].tCol }, uT: { value: 1 }, uTime: { value: 0 },
+  uPerm: { value: new THREE.Vector2(1, 0) }, uMask: { value: N - 1 }, uBreath: { value: 0 }, uSize: { value: 1 }, uStride: { value: 1 }, uMotion: { value: REDUCE ? 0 : 1 },
+  uTrail: { value: Array.from({ length: TRAIL }, () => new THREE.Vector4(0, 0, 0, 0)) }, uTW: { value: TW } };
+const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: uni, transparent: true, depthTest: false, depthWrite: false,
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor,  // additif doux
+  vertexShader: `
+    precision highp float; precision highp int; precision highp sampler2D;
+    uniform sampler2D uA, uB, uCA, uCB; uniform float uT, uTime, uBreath, uSize, uMotion; uniform vec2 uPerm; uniform int uMask, uStride, uTW;
+    uniform vec4 uTrail[${TRAIL}];
+    out vec3 vC; out float vA;
+    float h1(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
+    ivec2 at(int i){ return ivec2(i % uTW, i / uTW); }
+    void main(){
+      int id = gl_VertexID;
+      if (id % uStride != 0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+      int jb = (id * int(uPerm.x) + int(uPerm.y)) & uMask;               // place dans l'image B : permutation
+      vec4 a = texelFetch(uA, at(id), 0), b = texelFetch(uB, at(jb), 0);
+      float fi = float(id), r1 = h1(fi), r2 = h1(fi + 7.31), r3 = h1(fi + 3.17);
+      float delay = r1 * 0.45, x = clamp((uT - delay) / 0.55, 0.0, 1.0);
+      float e = x * x * x * (x * (x * 6.0 - 15.0) + 10.0);              // easing quintique
+      vec3 p = mix(a.xyz, b.xyz, e);
+      float arc = sin(3.14159 * e);                                      // arc en chemin
+      p += vec3((r2 - 0.5) * 1.4, (r3 - 0.5) * 0.9, 0.6 + r2 * 0.9) * arc * uMotion;
+      p += 0.05 * arc * vec3(sin(p.y * 6.0 + uTime * 2.0), sin(p.x * 5.0 - uTime * 1.7), sin(p.x * 3.0 + p.y * 4.0 + uTime)) * uMotion; // champ de sinus
+      p += 0.004 * uMotion * vec3(sin(uTime * 1.3 + fi * 0.01), cos(uTime * 1.1 + fi * 0.013), 0.0);
+      p.xy *= 1.0 + 0.011 * uBreath; p.z *= 1.0 + 0.1 * uBreath;          // respiration
+      for (int k = 0; k < ${TRAIL}; k++) {                               // main dans la fumée : les 6 dernières positions du pointeur
+        vec4 tr = uTrail[k]; vec2 d = p.xy - tr.xy; float dd = dot(d, d);
+        float f = tr.w * exp(-dd / 0.045) * (1.0 - float(k) / ${TRAIL}.0);
+        p.xy += normalize(d + 1e-4) * f * 0.35 * (0.5 + r2); p.z += f * 0.4 * (r3 - 0.3); }
+      vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
+      float s = uSize * (0.85 + r3 * 0.5) / -mv.z;
+      vec3 c = mix(texelFetch(uCA, at(id), 0).rgb, texelFetch(uCB, at(jb), 0).rgb, e);
+      vA = 1.0; if (s < 1.0) { vA = s * s; s = 1.0; }                       // sous la taille mini : opacité au carré
+      gl_PointSize = s; vC = c * (0.55 + 0.45 * mix(a.w, b.w, e)) * 0.62;
+    }`,
+  fragmentShader: `precision highp float; in vec3 vC; in float vA; out vec4 o;
+    void main(){ float r = length(gl_PointCoord * 2.0 - 1.0); float m = smoothstep(1.0, 0.3, r); o = vec4(vC * m * vA, 1.0); }` });
+const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; const rig = new THREE.Group(); rig.add(pts); scene.add(rig);
+
+// ---------------- 4. Interface d'instrument : cadres de suivi, coordonnées signées, fils fins ----------------
+const hud = document.getElementById('hud'), hx = hud.getContext('2d');
+let nTrack = 8;
+function drawHud(set, e){
+  const w = innerWidth, h = innerHeight; hx.clearRect(0, 0, w, h); if (!nTrack) return;
+  hx.font = '300 9px Manrope, system-ui'; hx.lineWidth = 1;
+  const v = new THREE.Vector3(), scr = [];
+  set.track.slice(0, nTrack).forEach((p, k) => { v.copy(p); v.applyMatrix4(rig.matrixWorld).project(camera); scr.push([(v.x * .5 + .5) * w, (-v.y * .5 + .5) * h, p]); });
+  hx.strokeStyle = 'rgba(236,236,232,.17)'; hx.beginPath(); scr.forEach(([x, y], k) => k ? hx.lineTo(x, y) : hx.moveTo(x, y)); hx.stroke();
+  const sg = n => (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(2);
+  scr.forEach(([x, y, p], k) => { const s = 7; hx.strokeStyle = 'rgba(236,236,232,.64)'; hx.beginPath();
+    for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { hx.moveTo(x + dx * s, y + dy * s); hx.lineTo(x + dx * s, y + dy * (s - 3)); hx.moveTo(x + dx * s, y + dy * s); hx.lineTo(x + dx * (s - 3), y + dy * s); } hx.stroke();
+    if (k < (w < 600 ? 6 : 12)) { const t = `${String(k + 1).padStart(2, '0')} ${sg(p.x / 1.6)} ${sg(p.y / 1.6)} ${sg(p.z)}`, tw = hx.measureText(t).width; hx.fillStyle = 'rgba(236,236,232,.64)'; hx.fillText(t, x + 11 + tw > w - 8 ? x - 11 - tw : x + 11, y - 9); } });
+}
+
+// ---------------- 5. Boucle, contrôles ----------------
+let cur = 0, mode = 'swarm', tStart = -99, autoAt = 0;
+const statEl = document.getElementById('stat'), subEl = document.getElementById('sub');
+function go(next){
+  const A = sets[cur], B = sets[next];
+  uni.uA.value = A.tPos; uni.uCA.value = A.tCol; uni.uB.value = B.tPos; uni.uCB.value = B.tCol;
+  uni.uPerm.value.set(mode === 'swarm' ? (2 * Math.floor(Math.random() * 40000) + 1) : 1, mode === 'swarm' ? Math.floor(Math.random() * N) : 0);
+  cur = next; tStart = REDUCE ? -99 : performance.now() / 1000; uni.uT.value = REDUCE ? 1 : 0; subEl.textContent = B.name;
+}
+document.getElementById('next').onclick = () => { go((cur + 1) % sets.length); autoAt = performance.now() / 1000 + 7; };
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); });
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { nTrack = +b.dataset.t; document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); });
+
+const rot = { x: 0, y: 0, tx: 0, ty: 0, drag: null }, trail = [], ray = new THREE.Vector3();
+gl.addEventListener('pointerdown', e => { rot.drag = [e.clientX, e.clientY, rot.tx, rot.ty]; gl.setPointerCapture(e.pointerId); });
+addEventListener('pointerup', () => rot.drag = null);
+let lastP = null;
+gl.addEventListener('pointermove', e => {
+  if (rot.drag) { const lim = Math.PI / 6; rot.ty = Math.max(-lim, Math.min(lim, rot.drag[3] + (e.clientX - rot.drag[0]) / innerWidth * 2)); rot.tx = Math.max(-lim / 2, Math.min(lim / 2, rot.drag[2] + (e.clientY - rot.drag[1]) / innerHeight)); }
+  // pointeur projeté sur le plan du nuage (z = 0 local)
+  const nx = e.clientX / innerWidth * 2 - 1, ny = -e.clientY / innerHeight * 2 + 1; ray.set(nx, ny, .5).unproject(camera).sub(camera.position).normalize();
+  const t = -camera.position.z / ray.z, x = camera.position.x + ray.x * t, y = camera.position.y + ray.y * t;
+  const sp = lastP ? Math.min(1, Math.hypot(x - lastP[0], y - lastP[1]) * 12) : 0; lastP = [x, y];
+  if (!REDUCE) { trail.unshift([x, y, sp]); trail.length = Math.min(trail.length, TRAIL); }
+});
+gl.addEventListener('pointerleave', () => { lastP = null; });
+
+let frames = 0, slow = 0, fpsT = performance.now(), fpsN = 0, fps = 0;
+function frame(nowMs){
+  const now = nowMs / 1000;
+  if (!REDUCE) { uni.uTime.value = now; uni.uBreath.value = Math.sin(now * .8);
+    if (tStart > 0) uni.uT.value = Math.min(1, (now - tStart) / 3.4);
+    if (autoAt && now > autoAt) { go((cur + 1) % sets.length); autoAt = now + 7.5; } }
+  rot.x += (rot.tx + (REDUCE ? 0 : Math.sin(now * .21) * .05) - rot.x) * .08; rot.y += (rot.ty + (REDUCE ? 0 : Math.sin(now * .17) * .12) - rot.y) * .08;
+  if (!rot.drag) { rot.tx *= .985; rot.ty *= .985; }
+  rig.rotation.set(rot.x, rot.y, 0); rig.updateMatrixWorld();
+  for (let k = 0; k < TRAIL; k++) { const t = trail[k]; if (t) { uni.uTrail.value[k].set(t[0], t[1], 0, t[2]); t[2] *= .9; } else uni.uTrail.value[k].set(0, 0, 0, 0); }
+  renderer.render(scene, camera);
+  const e = uni.uT.value; drawHud(e < .5 && tStart > 0 ? sets[(cur + sets.length - 1) % sets.length] : sets[cur], e);
+  // résolution adaptative : si > 30 ms par image sur 90 images, un grain sur deux (jusqu'à 2^17)
+  const dt = performance.now() - nowMs; frames++; fpsN++;
+  if (performance.now() - fpsT > 1000) { fps = fpsN; fpsN = 0; fpsT = performance.now(); }
+  if (frames > 30) { if (1000 / Math.max(fps, 1) > 30) slow++; else slow = Math.max(0, slow - 1); if (slow > 90 && uni.uStride.value < (1 << (BITS - 17))) { uni.uStride.value *= 2; slow = 0; } }
+  statEl.innerHTML = `${(N / uni.uStride.value).toLocaleString('fr-FR')} points<br>${mode} · ${fps || '—'} i/s`;
+  requestAnimationFrame(frame);
+}
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h;
+  camera.position.z = w < h ? 6.4 * Math.max(1, .95 / (w / h) * .62) : 6.4; camera.updateProjectionMatrix();
+  const d = Math.min(devicePixelRatio, 2); hud.width = w * d; hud.height = h * d; hud.style.width = w + 'px'; hud.style.height = h + 'px'; hx.setTransform(d, 0, 0, d, 0, 0);
+  uni.uSize.value = (SMALL ? 9 : 7.5) * d * h / 900; }
+addEventListener('resize', resize); resize();
+go(0); uni.uT.value = 1; tStart = -99; if (!REDUCE) autoAt = performance.now() / 1000 + 4;
+requestAnimationFrame(frame);
+window.__demo = { go: i => go(i), setT: t => { tStart = -99; uni.uT.value = t; autoAt = 0; } };
+</script>
+</body>
+</html>

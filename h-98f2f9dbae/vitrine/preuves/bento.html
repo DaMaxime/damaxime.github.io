@@ -1,0 +1,39 @@
+<!doctype html><html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500&display=block" rel="stylesheet">
+<style>
+:root{--page:#F1F1ED;--lilac:#C4B4E6;--rose:#E883AB;--pistachio:#C3D79C;--butter:#EFE3A0;--apricot:#E39C7C;--mist:#C6D5DB;--card:#FFFFFF;--ink-deep:#1E1030;
+--gap:14px;--radius:22px;--pad:22px;--shadow:0 10px 24px rgba(40,30,60,.16),0 2px 4px rgba(40,30,60,.08);--f-title:'Fraunces',serif;--f-text:'Inter',sans-serif}
+*{margin:0;box-sizing:border-box}body{width:900px;height:600px;overflow:hidden;background:var(--page);font-family:var(--f-text)}
+.bento{position:absolute;left:150px;top:24px;width:600px;height:552px;display:grid;grid-template-columns:4fr 3fr 3fr;grid-template-rows:1fr 1fr 1fr;gap:var(--gap);
+ grid-template-areas:"a b b" "a c d" "e e f"}
+.t{position:relative;border-radius:var(--radius);padding:var(--pad);overflow:hidden;color:color-mix(in oklch,var(--bg) 22%,var(--ink-deep));background:var(--bg)}
+.t h2{font:600 19px/1.1 var(--f-title);letter-spacing:-.005em;margin-bottom:6px}
+.t p{font:400 11px/1.4 var(--f-text);max-width:16ch;opacity:.85}
+.a{grid-area:a;--bg:var(--lilac);display:flex;flex-direction:column;justify-content:space-between}
+.b{grid-area:b;--bg:var(--rose);display:flex;flex-direction:column;justify-content:flex-end;overflow:visible}
+.c{grid-area:c;--bg:var(--pistachio);display:flex;flex-direction:column;justify-content:flex-end}
+.d{grid-area:d;--bg:var(--butter)}
+.e{grid-area:e;--bg:var(--apricot);display:flex;flex-direction:column;justify-content:flex-end}
+.f{grid-area:f;--bg:var(--mist)}
+.card{position:absolute;background:var(--card);border-radius:10px;box-shadow:var(--shadow)}
+.dark{background:#2E2D30;color:#fff;font:500 18px var(--f-text);padding:12px 14px;border-radius:10px;box-shadow:var(--shadow)}
+.pill{position:absolute;height:44px;width:76px;border-radius:7px;box-shadow:var(--shadow)}
+@media (max-width:640px){body{width:auto;height:auto;overflow:visible}
+.bento{position:static;width:auto;height:auto;margin:16px;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:minmax(170px,auto);grid-template-areas:"a a" "b b" "c d" "e e" "f f"}
+.a{min-height:340px}}
+</style></head><body>
+<div class="bento">
+ <div class="t a"><h2>Personnaliser</h2>
+  <div class="card" style="left:26px;top:96px;width:92px;height:150px;transform:rotate(-4deg);background:linear-gradient(#fff 0 55%,#f4f1fb 0)"><div style="margin:10px;height:70px;border-radius:6px;background:#5E6A7A"></div></div>
+  <div class="card" style="left:96px;top:86px;width:100px;height:140px;background:#7C8FD6;transform:rotate(3deg)"><div style="margin:22px auto;width:52px;height:52px;border-radius:50%;background:#F4DE31;border:3px solid #111"></div></div>
+  <div class="card" style="left:14px;bottom:70px;right:14px;height:34px;display:flex;gap:10px;align-items:center;padding:0 12px"><i style="width:14px;height:14px;border-radius:3px;background:#E883AB"></i><i style="width:14px;height:14px;border-radius:3px;background:#7C8FD6"></i><i style="width:14px;height:14px;border-radius:3px;background:#F4DE31"></i><i style="width:14px;height:14px;border-radius:3px;background:#C3D79C"></i></div>
+  <p>Partez d'un modèle ou ajoutez vidéo, stickers et polices.</p></div>
+ <div class="t b"><div class="card" style="right:22px;top:-22px;width:150px;height:150px;transform:rotate(4deg);padding:12px;font:500 9px/1.8 var(--f-text);color:#555">Quand livrer ?<br><b style="font-size:13px;color:#111">20 sept. · 17:00</b><div style="margin-top:46px;height:22px;border-radius:11px;background:#2E2D30"></div></div>
+  <div style="position:absolute;right:178px;top:-16px;width:70px;height:92px;border-radius:8px;transform:rotate(-14deg);background:repeating-linear-gradient(45deg,#7FD6C2 0 8px,#fff 0 16px);box-shadow:var(--shadow)"></div>
+  <h2>Programmer</h2><p style="max-width:26ch">Préparez cartes et cadeaux, on les envoie le jour venu.</p></div>
+ <div class="t c"><div class="dark" style="position:absolute;left:16px;right:16px;top:18px">€ 132,00</div><h2>Portefeuille</h2><p>Tout votre solde au même endroit.</p></div>
+ <div class="t d"><h2>Boîte</h2><p>Suivez cadeaux et cartes envoyées.</p><div class="card" style="left:16px;right:16px;bottom:14px;height:56px;padding:8px;font:400 9px/1.6 var(--f-text);color:#444">● Léa — 2 cadeaux<br>● Malo — carte vue</div></div>
+ <div class="t e"><div class="pill" style="left:160px;top:16px;background:#2D6FB5;transform:rotate(-8deg)"></div><div class="pill" style="left:246px;top:22px;background:#fff;transform:rotate(5deg)"></div><div class="pill" style="left:330px;top:10px;background:#111;transform:rotate(-3deg)"></div><div class="pill" style="left:200px;top:72px;background:#F05A28;transform:rotate(6deg)"></div><div class="pill" style="left:290px;top:80px;background:#fff;transform:rotate(-6deg)"></div>
+  <h2>Offrir</h2><p>À plusieurs ou seul.</p></div>
+ <div class="t f"><h2>Rappels</h2><p>N'oubliez plus aucun anniversaire.</p><div class="card" style="left:20px;right:20px;bottom:-30px;height:90px;border-radius:16px;padding:12px;font:400 9px var(--f-text)">🔔 Anniversaire de Malo demain</div></div>
+</div></body></html>

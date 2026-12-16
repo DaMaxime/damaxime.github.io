@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preuve papermorphism</title>
+<style>
+:root{
+  --p-0:#CEDBD7; --p-1:#74A0AA; --p-2:#30B2D2; --p-3:#2876A8; --p-4:#1B4670; --p-5:#113250; --p-6:#0A1E37;
+  --p-sheet:#F1ECE2; --p-ink:#0A1E37; --p-ink-2:#29557E; --p-accent:#E8835A;
+  --p-drop:drop-shadow(0 5px 5px rgba(0,25,60,.6)) drop-shadow(0 1px 1px rgba(0,25,60,.5));
+  --p-rim:1.5px; --p-ease:cubic-bezier(.2,.9,.3,1.2);
+}
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:600px;overflow:hidden;background:var(--p-0);font-family:"Avenir Next","Helvetica Neue",sans-serif;position:relative}
+svg.layers{position:absolute;inset:0}
+svg.layers path{filter:var(--p-drop)}
+.card{position:absolute;left:96px;top:96px;width:360px;height:408px;padding:34px;color:var(--p-ink)}
+.card svg{position:absolute;inset:0;overflow:visible}
+.card .in{position:relative}
+.card h2{font:700 32px/1.05 "Avenir Next";letter-spacing:-.01em;margin-top:110px}
+.card p{font:500 14px/1.5 "Avenir Next";color:var(--p-ink-2);margin-top:10px;max-width:270px}
+.star{position:absolute;width:10px;height:10px;background:var(--p-sheet);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 30px;border-radius:25px;background:var(--p-accent);
+  font:700 15px/1 "Avenir Next";color:#2B0F05;
+  box-shadow:inset 0 var(--p-rim) 0 rgba(255,255,255,.45), 0 4px 0 -1px rgba(0,25,60,.18), 0 5px 7px rgba(0,25,60,.45);
+  transition:transform .25s var(--p-ease), box-shadow .25s var(--p-ease)}
+.card .btn{margin-top:26px}
+.btn.hover{transform:translateY(-3px);box-shadow:inset 0 var(--p-rim) 0 rgba(255,255,255,.45), 0 9px 12px rgba(0,25,60,.4)}
+.btn.active{transform:translateY(2px);box-shadow:inset 0 var(--p-rim) 0 rgba(255,255,255,.35), 0 1px 2px rgba(0,25,60,.55)}
+.btn.focus{outline:2px dashed var(--p-sheet);outline-offset:5px}
+.states{position:absolute;left:600px;top:150px;display:flex;flex-direction:column;gap:24px}
+.lab{position:absolute;left:600px;top:112px;font:600 11px/1 "Avenir Next";letter-spacing:.2em;text-transform:uppercase;color:var(--p-sheet)}
+@media (max-width:480px){
+html{overflow-x:hidden}
+body{width:auto;height:auto;min-height:100vh;overflow-x:clip;padding:48px 30px 56px}
+svg.layers{position:fixed;left:0;top:0;width:900px;height:600px;transform-origin:0 0;transform:scale(.4167,1.3534);transform:scale(calc(100vw / 900px),calc(100vh / 600px))}
+.card{position:relative;left:auto;top:auto;width:auto;height:auto;aspect-ratio:360/408;padding:28px 26px}
+.card h2{margin-top:84px;font-size:30px}
+.card p{font-size:15px;max-width:none}
+.lab{position:relative;left:auto;top:auto;margin:30px 0 14px;font-size:12px;text-align:center}
+.states{position:relative;left:auto;top:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+</style></head><body>
+<svg class="layers" viewBox="0 0 900 600" id="L"></svg>
+<div class="card"><svg viewBox="0 0 360 408" id="C"></svg><div class="in">
+  <h2>Papier<br>découpé</h2><p>Chaque couche est une feuille. L'ombre dit sa hauteur, le bord clair dit sa coupe.</p><a class="btn">Partir</a></div></div>
+<div class="lab">repos · survol · appui · focus</div>
+<div class="states"><a class="btn">Partir</a><a class="btn hover">Partir</a><a class="btn active">Partir</a><a class="btn focus">Partir</a></div>
+<script>
+// rectangle arrondi à bord ondulé : n ondes, amplitude a
+function wavy(x,y,w,h,r,a,n,seed){let pts=[],N=360;for(let i=0;i<N;i++){const t=i/N*2*Math.PI;
+ const cx=x+w/2,cy=y+h/2;const c=Math.cos(t),s=Math.sin(t);
+ // super-ellipse
+ const e=4;const px=cx+Math.sign(c)*Math.pow(Math.abs(c),2/e)*w/2,py=cy+Math.sign(s)*Math.pow(Math.abs(s),2/e)*h/2;
+ const k=a*(Math.sin(n*t+seed)+.5*Math.sin((n*2+1)*t+seed*1.7));
+ pts.push([px+c*k,py+s*k]);}
+ return 'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')+'Z';}
+const cols=['#A9D3DD','#74C1D6','#30B2D2','#1F8FC0','#2876A8','#1B5A8C','#1B4670','#113250','#0A1E37'];
+let L=document.getElementById('L'),html='';
+cols.forEach((c,i)=>{const m=20*i+6;html+=`<path d="${wavy(m,m*.9,900-2*m,600-1.8*m,0,11,8+i,i*1.3)}" fill="${c}" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>`});
+for(let k=0;k<28;k++){const x=520+Math.abs(Math.sin(k*12.9898)*43758.5453%1)*260,y=200+Math.abs(Math.sin(k*78.233)*12345.678%1)*220,r=1+(k%3);html+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" fill="#F1ECE2" opacity=".85"/>`}
+L.innerHTML=html;
+let C=document.getElementById('C');
+C.innerHTML=`<path d="${wavy(0,0,360,408,0,5,4,2)}" fill="#E4DCCB" style="filter:var(--p-drop)"/><path d="${wavy(8,10,344,388,0,4,6,4)}" fill="#F1ECE2" style="filter:var(--p-drop)"/><circle cx="270" cy="90" r="42" fill="#E8C9A0" style="filter:var(--p-drop)"/><circle cx="110" cy="72" r="18" fill="#74A0AA" style="filter:var(--p-drop)"/>`;
+</script>
+</body></html>

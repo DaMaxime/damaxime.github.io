@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · un seul plan 3D, six actes de couleur au scroll (d'après le portfolio de Dominik Fojcik)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#16171b;color:#eee;font:500 12px/1.3 "Doto",ui-monospace,monospace;font-variant:small-caps;letter-spacing:.06em}
+  html.lenis,html.lenis body{height:auto}
+  .lenis.lenis-smooth{scroll-behavior:auto!important}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #track{height:900vh}
+  .ui{position:fixed;z-index:2;color:var(--ink,#eee);transition:color .4s}
+  #name{top:18px;left:20px;font-weight:800;font-size:13px}
+  #tag{top:18px;left:50%;transform:translateX(-10%);max-width:260px;opacity:.8}
+  #nav{top:18px;right:20px;display:flex;gap:18px;font-weight:800}
+  #act{left:20px;bottom:44px}
+  #act small{display:block;opacity:.7;margin-bottom:6px}
+  #act b{display:block;font-weight:800;font-size:clamp(22px,3.4vw,44px);line-height:1;letter-spacing:.02em;white-space:pre}
+  #q{right:20px;bottom:44px;text-align:right;opacity:.75}
+  #cta{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;pointer-events:none;transition:opacity .4s}
+  #cta.on{opacity:1;pointer-events:auto}
+  #cta h2{margin:0 0 16px;font-weight:800;font-size:clamp(22px,3.6vw,46px);line-height:1.05;color:#fff}
+  #cta a{display:inline-block;padding:8px 16px;border:1.5px solid #fff;color:#fff;text-decoration:none;font-weight:800}
+  #foot{left:0;right:0;bottom:0;padding:8px 20px;font-size:11px;display:flex;justify-content:space-between;gap:12px;opacity:.75}
+  #foot a{color:inherit}
+  #bar{position:fixed;z-index:2;left:20px;right:20px;bottom:30px;height:2px;background:rgba(127,127,127,.25)}
+  #bar i{display:block;height:100%;width:0;background:var(--ink,#eee)}
+  @media (max-width:760px){ #tag{display:none} #nav{gap:12px} #foot .r{display:none} #act{bottom:52px} #q{bottom:auto;top:40px;font-size:10px} #foot{font-size:9.5px;padding:8px 14px} }
+</style>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="ui" id="name">L'HERBIER — DÉMO</div>
+<div class="ui" id="tag">un portfolio qui est un seul plan : chaque section a son lieu et sa couleur</div>
+<div class="ui" id="nav"><span>PARLONS</span><span>MENU</span></div>
+<div class="ui" id="act"><small id="actn">acte 1 / 6</small><b id="actt">IDENTITÉ</b></div>
+<div class="ui" id="q"></div>
+<div class="ui" id="cta"><h2>PARLONS DE VOTRE<br>PROCHAIN PROJET</h2><a href="#" onclick="return false">ÉCRIRE ↗</a></div>
+<div id="bar"><i></i></div>
+<div class="ui" id="foot"><span>Mécanisme vu chez <a href="https://www.instagram.com/p/DfmUw6fh7Tb/" target="_blank" rel="noopener">@_fojciko</a> (fojcikdominik.com) — refait par l'Herbier</span><span class="r">tête, lieux et textes faits en code pour la démo</span></div>
+<div id="track"></div>
+<script type="module">
+import * as THREE from 'three';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ===================== Deux niveaux de qualité, choisis au chargement =====================
+const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+const IPHONE_H = [568, 667, 736, 812, 896].includes(Math.max(screen.width, screen.height));
+const MEDIUM = (PHONE && IPHONE_H) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (PHONE && devicePixelRatio > 2.5);
+const Q = MEDIUM ? { name: 'medium', pr: .85, shadows: false, voxLayers: 2, cityCols: 13, arms: 20 }
+                 : { name: 'high', pr: PHONE ? 2 : 1.6, shadows: true, voxLayers: 3, cityCols: 22, arms: 32 };
+document.getElementById('q').textContent = `qualité ${Q.name} · ratio ${Q.pr} · ombres ${Q.shadows ? 'oui' : 'non'}`;
+
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: !MEDIUM, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, Q.pr)); renderer.shadowMap.enabled = Q.shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x16171b, .02); scene.background = new THREE.Color(0x16171b);
+const camera = new THREE.PerspectiveCamera(50, 1, .05, 600);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x111111, 1); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(-6, 8, 6); scene.add(key, key.target);
+if (Q.shadows) { key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 120 }); }
+
+// ===================== Les actes : un lieu, une couleur dominante, un texte =====================
+const ACTS = [
+  { t: 'IDENTITÉ',            bg: '#16171b', fog: '#24262a', light: '#bdbdc2', ink: '#e8e8e8', d: .02 },
+  { t: 'TRAVAUX\nCHOISIS',    bg: '#ece9e0', fog: '#f2efe4', light: '#fff8ec', ink: '#1b1b1b', d: .022 },
+  { t: 'GALERIE',             bg: '#383c3f', fog: '#888685', light: '#d8d6ce', ink: '#f0efe9', d: .03 },
+  { t: 'AVEC QUI\nJE TRAVAILLE', bg: '#23344e', fog: '#385a83', light: '#b4ceef', ink: '#e4eefc', d: .026 },
+  { t: 'LA VILLE',            bg: '#131822', fog: '#334056', light: '#8aa6cc', ink: '#c9d6ea', d: .012 },
+  { t: 'CONTACT',             bg: '#5a0c14', fog: '#761c1c', light: '#b86547', ink: '#ffe6dc', d: .03 },
+];
+
+// ===================== Acte 1 : portrait voxel, trois états =====================
+// Tête de démo : un volume signé (crâne, nez, arcades, cou, épaules) échantillonné en coquille de voxels.
+const sd = (x, y, z) => {
+  const el = (cx, cy, cz, rx, ry, rz) => { const a = (x - cx) / rx, b = (y - cy) / ry, c = (z - cz) / rz; return (Math.hypot(a, b, c) - 1) * Math.min(rx, ry, rz); };
+  const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
+  let d = el(0, 1.25, 0, .74, .98, .86);
+  d = smin(d, el(0, .72, .18, .52, .36, .55), .3);                 // mâchoire
+  d = smin(d, el(0, 1.2, .8, .11, .24, .18), .12);                 // nez
+  d = smin(d, el(0, .15, -.05, .3, .55, .3), .2);                  // cou
+  d = smin(d, el(0, -.85, -.1, 1.75, .85, .8), .45);               // épaules
+  d = Math.max(d, -el(-.27, 1.38, .72, .15, .08, .14), -el(.27, 1.38, .72, .15, .08, .14)); // orbites
+  d = smin(d, el(0, 1.55, .66, .5, .07, .14), .08);                // arcades
+  d = smin(d, el(0, 1.75, -.15, .82, .55, .9), .15);               // cheveux
+  return d; };
+const VS = .075, vox = [];
+for (let x = -2.1; x <= 2.1; x += VS) for (let y = -1.35; y <= 2.4; y += VS) for (let z = -1.1; z <= 1.2; z += VS) { const d = sd(x, y, z); if (d < 0 && d > -VS * Q.voxLayers) vox.push(x, y, z); }
+const NV = vox.length / 3;
+const voxGeo = new THREE.InstancedBufferGeometry().copy(new THREE.BoxGeometry(1, 1, 1)); voxGeo.instanceCount = NV;
+const vSeed = new Float32Array(NV * 4); for (let i = 0; i < NV; i++) vSeed.set([vox[i * 3], vox[i * 3 + 1], vox[i * 3 + 2], Math.random()], i * 4);
+voxGeo.setAttribute('aV', new THREE.InstancedBufferAttribute(vSeed, 4));
+const voxU = { uWire: { value: 1 }, uBurst: { value: 0 }, uT: { value: 0 }, uSize: { value: VS }, uLight: { value: new THREE.Vector3(-.6, .5, .7).normalize() }, uFogC: { value: new THREE.Color() }, uFogD: { value: .02 } };
+const voxMat = new THREE.ShaderMaterial({ uniforms: voxU, transparent: true,
+  vertexShader: `uniform float uWire, uBurst, uT, uSize; attribute vec4 aV; varying vec3 vL, vN, vWp; varying float vB, vS;
+    mat3 rot(vec3 a){ vec3 s = sin(a), c = cos(a); return mat3(c.y*c.z, c.y*s.z, -s.y, s.x*s.y*c.z - c.x*s.z, s.x*s.y*s.z + c.x*c.z, s.x*c.y, c.x*s.y*c.z + s.x*s.z, c.x*s.y*s.z - s.x*c.z, c.x*c.y); }
+    void main(){ vec3 c = aV.xyz; float low = smoothstep(0.95, 0.55, c.y + aV.w * 0.25) * smoothstep(-0.75, -0.25, c.y + aV.w * 0.2);            // le bas du visage éclate
+      float b = clamp(uBurst * 1.6 - aV.w * 0.6, 0.0, 1.0) * low; vB = b; vS = aV.w;
+      vec3 dir = normalize(vec3((aV.w - 0.5) * 2.2 + c.x * 0.6, (fract(aV.w * 13.7) - 0.4) * 1.6, 1.3));
+      vec3 p = c + dir * b * b * 3.4;
+      vec3 local = position * uSize * (1.0 - 0.08 * (1.0 - uWire)) * (1.0 + b * 0.25);
+      local = rot(vec3(b * 6.0 * aV.w, b * 4.0, b * 5.0 * (1.0 - aV.w))) * local;
+      vL = position; vN = normal; vec4 w = modelMatrix * vec4(p + local, 1.0); vWp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `uniform float uWire, uT; uniform vec3 uLight, uFogC; uniform float uFogD; varying vec3 vL, vN, vWp; varying float vB, vS;
+    vec3 iq(float t){ return vec3(0.6) + vec3(0.38) * cos(6.28318 * (vec3(1.0) * t + vec3(0.0, 0.33, 0.67))); }  // palette cosinus a + b cos(2π(c t + d))
+    void main(){
+      vec3 a = abs(vL) * 2.0; float e = (a.x > 0.86 ? 1.0 : 0.0) + (a.y > 0.86 ? 1.0 : 0.0) + (a.z > 0.86 ? 1.0 : 0.0);
+      float edge = step(1.5, e);                                                   // arêtes du cube
+      float l = max(dot(vN, uLight), 0.0) * 0.8 + 0.2;
+      vec3 solid = vec3(0.62) * l;
+      vec3 irid = iq(vS + dot(vN, vec3(0.3, 0.5, 0.2)) + uT * 0.05) * (0.55 + 0.6 * l);
+      vec3 col = mix(solid, irid, smoothstep(0.02, 0.25, vB));
+      float alpha = 1.0;
+      if (uWire > 0.0) { vec3 wire = vec3(0.92); col = mix(col, wire, uWire * edge); alpha = mix(1.0, edge, uWire); if (alpha < 0.5) discard; }
+      float f = 1.0 - exp(-uFogD * uFogD * dot(vWp - cameraPosition, vWp - cameraPosition));
+      gl_FragColor = vec4(mix(col, uFogC, f), alpha);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
+const head = new THREE.Mesh(voxGeo, voxMat); head.frustumCulled = false; head.position.set(1.0, -.55, 0); head.rotation.y = -.32; scene.add(head);
+// grille de fond : lignes fines sur noir, plus serrées vers les bords (surface courbe)
+const grid = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 12, 64, 1, true, Math.PI * .6, Math.PI * .8), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, uniforms: { uA: { value: 1 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform float uA; varying vec2 vUv; void main(){ vec2 g = abs(fract(vUv * vec2(28.0, 22.0)) - 0.5) / fwidth(vUv * vec2(28.0, 22.0)); float l = 1.0 - min(min(g.x, g.y), 1.0); gl_FragColor = vec4(vec3(0.85), l * 0.55 * uA); }` }));
+grid.material.extensions = { derivatives: true }; grid.position.set(0, .3, 2); scene.add(grid);
+
+// ===================== Acte 2 : pièce blanc chaud, panneaux de travaux =====================
+const paper = new THREE.MeshStandardMaterial({ color: '#f2efe4', roughness: .9 });
+{ const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), paper); floor.rotation.x = -Math.PI / 2; floor.position.set(0, -3, -62); floor.receiveShadow = true; scene.add(floor);
+  const card = (txt, sub, hue) => { const c = document.createElement('canvas'); c.width = 640; c.height = 420; const x = c.getContext('2d');
+    x.fillStyle = '#f7f5ee'; x.fillRect(0, 0, 640, 420); const g = x.createLinearGradient(0, 0, 640, 420); g.addColorStop(0, `hsl(${hue},55%,62%)`); g.addColorStop(1, `hsl(${hue + 40},65%,35%)`);
+    x.fillStyle = g; x.beginPath(); x.ellipse(430, 220, 150, 120, .4, 0, 7); x.fill(); x.fillStyle = '#1b1b1b'; x.font = '800 44px Doto, monospace'; x.fillText(txt, 34, 80); x.font = '500 22px Doto, monospace'; x.fillText(sub, 36, 380);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  [['ATLAS', 'site · 2026', 200, -4.2, .6, -64, .35], ['MARÉE', 'film · 2025', 20, 3.8, -.2, -60, -.4], ['PAPIER', 'identité · 2026', 330, -1.2, 2.2, -72, .1], ['ORBE', 'webgl · 2025', 140, 5.2, 2.6, -74, -.25]].forEach(([a, b, h, x, y, z, ry]) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.15, .08), [paper, paper, paper, paper, new THREE.MeshStandardMaterial({ map: card(a, b, h), roughness: .8 }), paper]); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; scene.add(m); });
+  const blob = new THREE.Mesh(new THREE.TorusKnotGeometry(1.1, .32, 160, 20), new THREE.MeshStandardMaterial({ color: '#98a3ad', roughness: .35, metalness: .4 })); blob.position.set(1.5, -1.2, -66); blob.castShadow = true; scene.add(blob); scene.userData.blob = blob; }
+
+// ===================== Acte 3 : couloir gris, paires de bras =====================
+{ const g = new THREE.MeshStandardMaterial({ color: '#888685', roughness: .7 }), dark = new THREE.MeshStandardMaterial({ color: '#4a4e51', roughness: .8 });
+  const hall = new THREE.Mesh(new THREE.BoxGeometry(9, 7, 70), new THREE.MeshStandardMaterial({ color: '#5a5e61', roughness: .9, side: THREE.BackSide })); hall.position.set(0, .5, -118); hall.receiveShadow = true; scene.add(hall);
+  const band = [new THREE.MeshStandardMaterial({ color: '#3d8a4a', roughness: .6 }), new THREE.MeshStandardMaterial({ color: '#a4302a', roughness: .6 })];
+  const up = new THREE.CapsuleGeometry(.16, 1.3, 4, 8), fore = new THREE.CapsuleGeometry(.13, 1.1, 4, 8), hand = new THREE.SphereGeometry(.2, 10, 8);
+  const n = Q.arms, span = 62 / n;
+  for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const arm = new THREE.Group(); const z = -88 - i * span;
+    const u = new THREE.Mesh(up, g); u.rotation.z = s * 1.2; u.position.set(-s * .65, 0, 0); arm.add(u);
+    const f = new THREE.Mesh(fore, i % 3 === 0 ? band[(i + (s > 0 ? 1 : 0)) % 2] : dark); f.position.set(-s * 1.5, .45, .2); f.rotation.set(.3, 0, s * .4); arm.add(f);
+    const h = new THREE.Mesh(hand, g); h.position.set(-s * 1.75, 1.0, .3); arm.add(h);
+    arm.position.set(s * 4.3, -.6 + Math.sin(i * 1.7) * .9, z); arm.rotation.y = s * .2; arm.traverse(o => o.castShadow = true); scene.add(arm); } }
+
+// ===================== Acte 4 : tunnel bleu acier vers la lumière =====================
+const tunnelLight = new THREE.PointLight(0xb4ceef, 60, 40, 1.6); tunnelLight.position.set(0, 0, -200); scene.add(tunnelLight);
+{ const m = new THREE.MeshStandardMaterial({ color: '#547ba9', roughness: .5, metalness: .3 });
+  for (let i = 0; i < 26; i++) { const ring = new THREE.Group(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; const b = new THREE.Mesh(new THREE.BoxGeometry(2.4, .5, .9 + (k % 2) * .4), m); b.position.set(Math.cos(a) * 3.6, Math.sin(a) * 3.6, 0); b.rotation.z = a + Math.PI / 2; ring.add(b); }
+    ring.position.z = -152 - i * 2; ring.rotation.z = i * .06; scene.add(ring); }
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(3.2, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color('#dce9fb').multiplyScalar(2.2), fog: false })); glow.position.set(0, 0, -206); scene.add(glow); }
+
+// ===================== Acte 5 : la ville vue de haut, avec un portail rouge au centre =====================
+const HOLE = { x: 0, z: -262, w: 9, d: 6 }, SLAB_Y = -12;
+{ const m = new THREE.MeshStandardMaterial({ color: '#435b79', roughness: .8 }), top = new THREE.MeshStandardMaterial({ color: '#334056', roughness: .9 });
+  const cols = Q.cityCols, rows = Math.round(cols * .8), cell = 92 / cols, list = [];
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const x = -46 + (i + .5) * cell, z = HOLE.z + 30 - (j + .5) * cell * 1.1 + 8; if (Math.abs(x - HOLE.x) < HOLE.w / 2 + 2.6 && Math.abs(z - HOLE.z) < HOLE.d / 2 + 2.6) continue;
+    const h = 3 + Math.pow(Math.random(), 2.2) * 26 * (1 - Math.min(1, Math.hypot(x, z - HOLE.z) / 70) * .6); list.push([x, z, h, cell * (.55 + Math.random() * .3)]); }
+  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), m, list.length); const mm = new THREE.Matrix4();
+  list.forEach(([x, z, h, s], i) => { mm.compose(new THREE.Vector3(x, SLAB_Y + h / 2, z), new THREE.Quaternion(), new THREE.Vector3(s, h, s)); inst.setMatrixAt(i, mm); }); inst.castShadow = inst.receiveShadow = true; scene.add(inst);
+  // dalle percée : quatre morceaux autour du trou
+  const W = 120, D = 90, cx = HOLE.x, cz = HOLE.z, hw = HOLE.w / 2, hd = HOLE.d / 2;
+  for (const [x0, x1, z0, z1] of [[-W / 2, cx - hw, cz - D / 2, cz + D / 2], [cx + hw, W / 2, cz - D / 2, cz + D / 2], [cx - hw, cx + hw, cz + hd, cz + D / 2], [cx - hw, cx + hw, cz - D / 2, cz - hd]]) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 1.2, z1 - z0), top); s.position.set((x0 + x1) / 2, SLAB_Y - .6, (z0 + z1) / 2); s.receiveShadow = true; scene.add(s); } }
+
+// ===================== Acte 6 : la ruelle rouge, sous la ville =====================
+const ALLEY_Y = -40, lanterns = [];
+{ const wall = new THREE.MeshLambertMaterial({ color: '#761c1c' }), dark = new THREE.MeshLambertMaterial({ color: '#3a0a10' });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 110), new THREE.MeshLambertMaterial({ color: '#5a0c14' })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, ALLEY_Y, -300); scene.add(floor);
+  for (let i = 0; i < 18; i++) for (const s of [-1, 1]) { const h = 10 + Math.random() * 18, d = 4 + Math.random() * 3; const b = new THREE.Mesh(new THREE.BoxGeometry(5, h, d), i % 2 ? wall : dark); b.position.set(s * (5 + Math.random() * .8), ALLEY_Y + h / 2, -252 - i * 5.4); scene.add(b);
+    if (i % 2 === 0) { const sign = new THREE.Mesh(new THREE.PlaneGeometry(.5, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(i % 4 ? '#ff5a3c' : '#ffb070').multiplyScalar(1.6), fog: false })); sign.position.set(s * 2.45, ALLEY_Y + 3.5 + Math.random() * 2, -252 - i * 5.4); sign.rotation.y = -s * Math.PI / 2; scene.add(sign); } }
+  const lg = new THREE.SphereGeometry(.26, 14, 10);
+  for (let i = 0; i < 16; i++) { const l = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff8a4a').multiplyScalar(2), fog: false })); l.position.set((i % 2 ? 1 : -1) * (1.6 + Math.random() * 1.4), ALLEY_Y + 7 + Math.random() * 2.2, -256 - i * 5.6); l.userData.ph = Math.random() * 6; scene.add(l); lanterns.push(l); }
+  for (let i = 0; i < 4; i++) { const p = new THREE.PointLight(0xb70912, 45, 26, 1.4); p.position.set(0, ALLEY_Y + 6, -258 - i * 22); scene.add(p); } }
+
+// ===================== Une seule caméra sur une courbe, pilotée par le scroll =====================
+const K = [
+  [[0, .2, 10], [0, .2, 0]], [[0, .1, 6.6], [0, .1, 0]],
+  [[0, 0, -44], [0, 0, -62]], [[2, .4, -56], [-.5, 0, -72]],
+  [[0, .5, -86], [0, .5, -110]], [[0, .5, -132], [0, .5, -152]],
+  [[0, 0, -160], [0, 0, -200]], [[0, 0, -196], [0, 6, -232]],
+  [[0, 34, -234], [0, -12, -262]], [[0, 14, -261], [0, -40, -263]],
+  [[0, -30, -263], [0, -38, -290]], [[0, -36, -286], [0, -36, -330]], [[0, -36, -304], [0, -36.5, -345]],
+];
+const posC = new THREE.CatmullRomCurve3(K.map(k => new THREE.Vector3(...k[0])), false, 'centripetal'), lookC = new THREE.CatmullRomCurve3(K.map(k => new THREE.Vector3(...k[1])), false, 'centripetal');
+const ACT_AT = [0, 1.5, 3.5, 5.5, 7.5, 9.6, 99];                                 // limites d'actes, en index de point clé
+
+// ===================== Défilement : Lenis lisse, la progression 0-1 pilote tout =====================
+let lenis = null;
+if (!REDUCE && window.Lenis) { lenis = new Lenis({ lerp: .075, wheelMultiplier: .9, smoothWheel: true }); }
+const progress = () => { const H = document.documentElement.scrollHeight - innerHeight; return lenis ? lenis.progress || 0 : (H > 0 ? scrollY / H : 0); };
+
+const C = { bg: new THREE.Color(), fog: new THREE.Color(), light: new THREE.Color() }, tmp = new THREE.Color();
+const actn = document.getElementById('actn'), actt = document.getElementById('actt'), cta = document.getElementById('cta'), barI = document.querySelector('#bar i');
+let curAct = -1, scr = null;
+function scramble(txt){ if (scr) cancelAnimationFrame(scr.raf); const G = '#%&*+=<>/\\|01ABCDEFX'; const start = performance.now(), n = txt.length;
+  const step = now => { const k = REDUCE ? n : Math.floor((now - start) / 32); actt.textContent = [...txt].map((c, i) => c === '\n' || c === ' ' || i < k ? c : G[(Math.random() * G.length) | 0]).join(''); if (k < n) scr = { raf: requestAnimationFrame(step) }; };
+  scr = { raf: requestAnimationFrame(step) }; }
+
+let t0 = performance.now();
+function frame(now){
+  if (lenis) lenis.raf(now);
+  const t = (now - t0) / 1000, p = Math.min(1, Math.max(0, progress())), u = p, idx = u * (K.length - 1);
+  camera.position.copy(posC.getPoint(u)); camera.lookAt(lookC.getPoint(u));
+  // couleur : celle de l'acte, fondue sur ±0,35 point clé autour de chaque limite
+  let a = 0; while (idx >= ACT_AT[a + 1]) a++;
+  const next = Math.min(ACTS.length - 1, a + 1), toNext = Math.max(0, Math.min(1, (idx - (ACT_AT[a + 1] - .35)) / .7)), prev = Math.max(0, a - 1), fromPrev = a > 0 ? Math.max(0, Math.min(1, ((ACT_AT[a] + .35) - idx) / .7)) : 0;
+  const mixAct = key => { tmp.set(ACTS[a][key]); if (toNext > 0 && next !== a) tmp.lerp(new THREE.Color(ACTS[next][key]), toNext * .5); if (fromPrev > 0) tmp.lerp(new THREE.Color(ACTS[prev][key]), fromPrev * .5); return tmp; };
+  C.bg.copy(mixAct('bg')); C.fog.copy(mixAct('fog')); C.light.copy(mixAct('light'));
+  scene.background.copy(C.bg); scene.fog.color.copy(a === 4 || a === 5 ? C.bg : C.fog).lerp(C.bg, .4); scene.fog.density = ACTS[a].d;
+  hemi.color.copy(C.light); hemi.groundColor.copy(C.bg); hemi.intensity = a === 1 ? 1.6 : a === 5 ? .45 : 1.1;
+  key.color.copy(C.light); key.intensity = a === 1 ? 2.6 : a === 4 ? 2.2 : a === 5 ? .5 : 1.8;
+  key.position.copy(camera.position).add(new THREE.Vector3(-8, 14, 8)); key.target.position.copy(lookC.getPoint(u));
+  document.documentElement.style.setProperty('--ink', ACTS[toNext > .5 ? next : a].ink);
+  const shown = toNext > .5 ? next : a;
+  if (shown !== curAct) { curAct = shown; actn.textContent = `acte ${shown + 1} / 6`; scramble(ACTS[shown].t); }
+  cta.classList.toggle('on', idx > 11.2); barI.style.width = (p * 100).toFixed(2) + '%';
+  // acte 1 : filaire → voxel → éclatement, selon la progression dans l'acte
+  const q1 = Math.min(1, idx / 1.5);
+  voxU.uWire.value = 1 - Math.min(1, Math.max(0, (q1 - .18) / .2));
+  voxU.uBurst.value = Math.max(0, (q1 - .5) / .5);
+  voxU.uT.value = REDUCE ? 0 : t; voxU.uFogC.value.copy(scene.fog.color); voxU.uFogD.value = scene.fog.density;
+  grid.material.uniforms.uA.value = 1 - Math.min(1, Math.max(0, (q1 - .3) / .4)) * .6;
+  head.rotation.y = -.32 + (REDUCE ? 0 : Math.sin(t * .4) * .05); head.visible = idx < 2.2;
+  if (!REDUCE) { scene.userData.blob.rotation.y = t * .3; lanterns.forEach(l => l.scale.setScalar(1 + Math.sin(t * 2 + l.userData.ph) * .06)); }
+  renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+function resize(){ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 68 : 50; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize(); requestAnimationFrame(frame);
+window.__demo = { quality: Q, voxels: NV, go: f => { const y = f * (document.documentElement.scrollHeight - innerHeight); if (lenis) lenis.scrollTo(y, { immediate: true }); else scrollTo(0, y); } };
+</script>
+</body>
+</html>

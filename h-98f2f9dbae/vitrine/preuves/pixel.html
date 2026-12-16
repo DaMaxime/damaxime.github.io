@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel art — preuve</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&family=Inter:wght@400;500&display=block">
+<style>
+:root{
+  --adn-bg:#F1F1F1; --adn-blue:#3E12E2; --adn-ink:#0A0A0A; --adn-pink:#D93BA9; --adn-pink-soft:#F2B9E7; --adn-red:#DD2C51; --adn-red-dark:#9B1329; --adn-cloud:#DCE9EE;
+  --adn-font-display:'Silkscreen',monospace; --adn-font-pixel:'VT323',monospace; --adn-font-text:'Inter',sans-serif;
+  --adn-px:6px;
+}
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:600px;overflow:hidden;background:var(--adn-bg)}
+.hero{position:absolute;inset:0;background:var(--adn-bg);color:var(--adn-ink);text-align:center;font-family:var(--adn-font-text)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 34px;font:400 20px/1 var(--adn-font-pixel)}
+nav .links{display:flex;gap:40px;color:#555}
+nav .links span:first-child{color:var(--adn-ink)}
+nav .talk{text-decoration:underline;text-underline-offset:3px;color:var(--adn-ink)}
+h1{margin-top:20px;font:700 150px/.86 var(--adn-font-display);letter-spacing:.02em;color:var(--adn-blue)}
+h2{font:400 58px/1 var(--adn-font-display);letter-spacing:.04em;margin-top:6px}
+.sub{font:400 15px/1 var(--adn-font-display);letter-spacing:.08em;margin-top:18px}
+.btn{display:inline-block;margin-top:20px;font:400 22px/1 var(--adn-font-pixel);color:var(--adn-ink);background:var(--adn-pink);padding:8px 16px 9px;text-decoration:underline;border:0;cursor:pointer;
+  box-shadow:0 -3px 0 0 var(--adn-pink),0 3px 0 0 var(--adn-pink),-3px 0 0 0 var(--adn-pink),3px 0 0 0 var(--adn-pink)}
+.btn:hover{background:var(--adn-blue);color:#fff;box-shadow:0 -3px 0 0 var(--adn-blue),0 3px 0 0 var(--adn-blue),-3px 0 0 0 var(--adn-blue),3px 0 0 0 var(--adn-blue),6px 6px 0 0 var(--adn-ink)}
+.side{position:absolute;top:400px;font:400 12px/1.25 var(--adn-font-pixel);font-size:15px;color:var(--adn-pink);text-transform:uppercase;letter-spacing:.04em}
+.side.l{left:34px;text-align:left}.side.r{right:34px;text-align:right}
+.body{position:absolute;left:0;right:0;top:445px;font:400 11px/1.35 var(--adn-font-text);color:var(--adn-blue);width:360px;margin:auto}
+.stats{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:150px}
+.stats div{font:400 42px/1 var(--adn-font-pixel)}
+.stats small{display:block;font:500 8px/1 var(--adn-font-text);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+/* pixel sprites dessinés en box-shadow, 1 case = --adn-px */
+.sprite{position:absolute;width:var(--adn-px);height:var(--adn-px)}
+.heart{left:40px;bottom:62px;--p:8px;width:var(--p);height:var(--p);
+  box-shadow:
+  8px 0 #DD2C51,16px 0 #DD2C51,40px 0 #DD2C51,48px 0 #DD2C51,
+  0 8px #DD2C51,8px 8px #F0708A,16px 8px #DD2C51,24px 8px #DD2C51,32px 8px #DD2C51,40px 8px #DD2C51,48px 8px #DD2C51,56px 8px #9B1329,
+  0 16px #DD2C51,8px 16px #DD2C51,16px 16px #DD2C51,24px 16px #DD2C51,32px 16px #DD2C51,40px 16px #DD2C51,48px 16px #9B1329,56px 16px #9B1329,
+  8px 24px #DD2C51,16px 24px #DD2C51,24px 24px #DD2C51,32px 24px #DD2C51,40px 24px #9B1329,48px 24px #9B1329,
+  16px 32px #DD2C51,24px 32px #DD2C51,32px 32px #9B1329,40px 32px #9B1329,
+  24px 40px #9B1329,32px 40px #9B1329;}
+.cloud{position:absolute;width:6px;height:6px;opacity:.9;
+  box-shadow:12px 0 var(--adn-cloud),18px 0 var(--adn-cloud),24px 0 var(--adn-cloud),
+  6px 6px var(--adn-cloud),12px 6px var(--adn-cloud),18px 6px var(--adn-cloud),24px 6px var(--adn-cloud),30px 6px var(--adn-cloud),36px 6px var(--adn-cloud),42px 6px var(--adn-cloud),
+  0 12px var(--adn-cloud),6px 12px var(--adn-cloud),12px 12px var(--adn-cloud),18px 12px var(--adn-cloud),24px 12px var(--adn-cloud),30px 12px var(--adn-cloud),36px 12px var(--adn-cloud),42px 12px var(--adn-cloud),48px 12px var(--adn-cloud),54px 12px var(--adn-cloud),
+  0 18px var(--adn-cloud),6px 18px var(--adn-cloud),12px 18px var(--adn-cloud),18px 18px var(--adn-cloud),24px 18px var(--adn-cloud),30px 18px var(--adn-cloud),36px 18px var(--adn-cloud),42px 18px var(--adn-cloud),48px 18px var(--adn-cloud),54px 18px var(--adn-cloud),60px 18px var(--adn-cloud)}
+.sticker{position:absolute;right:60px;top:300px;transform:rotate(-14deg);font:400 16px/.95 var(--adn-font-pixel);color:var(--adn-pink);border:2px solid var(--adn-pink);border-radius:50% 50% 46% 54%;padding:14px 10px;background:#fff0fb}
+@media (max-width:480px){
+body{width:auto;height:auto;overflow:visible}
+.hero{position:relative;inset:auto;min-height:100vh;padding-bottom:96px;overflow:hidden}
+nav{flex-wrap:wrap;padding:16px 16px 0}
+nav .links{order:3;width:100%;justify-content:space-between;gap:0;margin-top:4px}
+nav .links span{padding:12px 0}
+h1{margin-top:26px;font-size:62px}
+h2{font-size:40px;line-height:1.05;margin-top:10px;padding:0 16px}
+.sub{font-size:14px;line-height:1.5;padding:0 24px}
+.btn{min-height:48px;padding:12px 22px;margin-top:22px}
+.side{position:static;margin-top:22px;font-size:18px}
+.side.l,.side.r{text-align:center}
+.side.r{margin-top:12px}
+.body{position:static;width:auto;margin:16px 24px 0;font-size:14px;line-height:1.5}
+.stats{position:static;gap:0;justify-content:space-around;margin-top:22px;padding:0 8px}
+.stats small{font-size:11px}
+.heart{left:50%;bottom:44px;margin-left:-32px}
+.sticker{top:178px;right:12px;font-size:15px;padding:10px 8px}
+.cloud[style*="left:40px"]{left:-16px!important;top:330px!important}
+.cloud[style*="right:110px"]{right:30px!important;top:86px!important;transform:scale(1.6)!important}
+}
+</style></head>
+<body>
+<section class="hero">
+  <span class="cloud" style="left:40px;top:250px;transform:scale(2)"></span>
+  <span class="cloud" style="right:110px;top:190px;transform:scale(2.2)"></span>
+  <nav><b style="font:400 22px/1 var(--adn-font-pixel)">MØRVÉ</b><div class="links"><span>Work</span><span>Services</span><span>About</span><span>Insights</span></div><span class="talk">Let's Talk</span></nav>
+  <h1>BRANDS</h1>
+  <h2>ARE OUR CANVAS</h2>
+  <p class="sub">WE TURN IDEAS INTO IDENTITIES PEOPLE REMEMBER</p>
+  <button class="btn">Let's Talk</button>
+  <div class="side l">Marketing is our art.<br>Branding · Web · Digital</div>
+  <div class="side r">But this isn't where it ends.<br>↓ Explore what we create</div>
+  <span class="sticker">Good<br>Design<br>Only ✿</span>
+  <p class="body">We work where strategy meets creativity, shaping brands from the first idea to the final pixel. Branding, marketing and digital experiences, all crafted to make your business impossible to overlook.</p>
+  <span class="sprite heart"></span>
+  <div class="stats"><div>20+<small>Years in the game</small></div><div>85+<small>Projects delivered</small></div><div>42+<small>Brands built</small></div></div>
+</section>
+</body></html>

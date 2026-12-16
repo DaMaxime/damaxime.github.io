@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preuve auroramorphism</title>
+<style>
+:root{
+  --au-magenta:#9E1F70; --au-pale:#A39F80; --au-green:#20FE73; --au-teal:#3E7E87; --au-night:#1E0062;
+  --au-veil:rgba(20,6,60,.5); --au-text:#FFFFFF; --au-text-2:rgba(255,255,255,.88);
+  --au-ease:cubic-bezier(.45,0,.55,1); --au-drift:24s;
+}
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:600px;overflow:hidden;background:var(--au-night);font-family:"Avenir Next","Helvetica Neue",sans-serif;color:var(--au-text);position:relative}
+svg.field{position:absolute;inset:0;width:100%;height:100%}
+.grain{position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.card{position:absolute;left:80px;top:120px;width:380px;height:380px;border-radius:24px;padding:34px;
+  background:var(--au-veil);-webkit-backdrop-filter:blur(30px) saturate(130%);backdrop-filter:blur(30px) saturate(130%);
+  border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 60px -20px rgba(10,0,40,.6)}
+.card h2{font:500 44px/1 "Avenir Next";letter-spacing:-.01em;margin-top:100px}
+.card p{font:400 14px/1.5 "Avenir Next";color:var(--au-text-2);margin-top:10px;max-width:280px}
+.hex{position:absolute;right:30px;top:30px;font:400 10px/1.5 "SF Mono",Menlo,monospace;color:var(--au-text-2);text-align:right}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 28px;border-radius:24px;background:var(--au-green);color:var(--au-night);font:600 15px/1 "Avenir Next";
+  box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 8px 28px -6px rgba(32,254,115,.55);transition:transform .4s var(--au-ease),box-shadow .4s var(--au-ease),background-color .4s var(--au-ease)}
+.card .btn{margin-top:28px}
+.btn.hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 12px 36px -6px rgba(32,254,115,.75)}
+.btn.active{transform:scale(.97);background:#18D862}
+.btn.focus{outline:2px solid #fff;outline-offset:4px}
+.states{position:absolute;left:600px;top:170px;display:flex;flex-direction:column;gap:22px}
+.lab{position:absolute;left:600px;top:136px;font:600 11px/1 "Avenir Next";letter-spacing:.2em;text-transform:uppercase;color:#fff}
+@media (prefers-reduced-motion:no-preference){ .drift{animation:drift var(--au-drift) var(--au-ease) infinite alternate} }
+@keyframes drift{to{transform:translate(-40px,30px) scale(1.06)}}
+@media (max-width:480px){
+html{overflow-x:hidden}
+body{width:auto;height:auto;min-height:100vh;overflow-x:clip;padding:56px 20px 48px}
+svg.field,.grain{position:fixed}
+.card{position:relative;left:auto;top:auto;width:auto;height:auto;padding:30px 26px 32px}
+.card h2{font-size:40px;margin-top:84px}
+.card p{font-size:15px;max-width:none}
+.hex{font-size:12px;right:24px;top:24px}
+.lab{position:relative;left:auto;top:auto;margin:34px 0 14px;font-size:12px;text-align:center}
+.states{position:relative;left:auto;top:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.states .btn{padding:0}
+}
+</style></head><body>
+<svg class="field" viewBox="0 0 900 600" preserveAspectRatio="none">
+  <filter id="aurora" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0014 0.0022" numOctaves="1" seed="7"/>
+    <feColorMatrix values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.620 0.639 0.125 0.243 0.118 0.118 0.243 0.125 0.639 0.620 0.639 0.125 0.243 0.118 0.118 0.243 0.125 0.639 0.620 0.639 0.125 0.243 0.118 0.118 0.243 0.125 0.639 0.620 0.639 0.125 0.243 0.118 0.118 0.243 0.125 0.639 0.620"/>
+      <feFuncG type="table" tableValues="0.122 0.624 0.996 0.494 0.000 0.000 0.494 0.996 0.624 0.122 0.624 0.996 0.494 0.000 0.000 0.494 0.996 0.624 0.122 0.624 0.996 0.494 0.000 0.000 0.494 0.996 0.624 0.122 0.624 0.996 0.494 0.000 0.000 0.494 0.996 0.624 0.122"/>
+      <feFuncB type="table" tableValues="0.439 0.502 0.451 0.529 0.384 0.384 0.529 0.451 0.502 0.439 0.502 0.451 0.529 0.384 0.384 0.529 0.451 0.502 0.439 0.502 0.451 0.529 0.384 0.384 0.529 0.451 0.502 0.439 0.502 0.451 0.529 0.384 0.384 0.529 0.451 0.502 0.439"/>
+    </feComponentTransfer>
+    <feGaussianBlur stdDeviation="2.5"/>
+  </filter>
+  <g class="drift"><rect x="-60" y="-60" width="1020" height="720" filter="url(#aurora)"/></g>
+</svg>
+<div class="grain"></div>
+<div class="card"><div class="hex">000000<br>9E1F70<br>20FE73<br>1E0062</div><h2>Gradient</h2><p>Inspiré des aurores boréales : des bandes de lumière qui ondulent, sans aucune forme nette.</p><a class="btn">Découvrir</a></div>
+<div class="lab">repos · survol · appui · focus</div>
+<div class="states"><a class="btn">Découvrir</a><a class="btn hover">Découvrir</a><a class="btn active">Découvrir</a><a class="btn focus">Découvrir</a></div>
+</body></html>

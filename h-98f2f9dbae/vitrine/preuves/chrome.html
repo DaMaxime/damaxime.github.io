@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preuve chromemorphism</title>
+<style>
+:root{
+  --k-bg:#020202; --k-bg-2:#0A0A0A; --k-steel-0:#FFFFFF; --k-steel-1:#BABDBD; --k-steel-2:#7D8184; --k-steel-3:#56595D; --k-steel-4:#191B1C;
+  --k-text:#E6E8EA; --k-text-2:#8A8F93;
+  --k-chrome:linear-gradient(180deg,#FFFFFF 0%,#D5D9DD 30%,#7D8184 47%,#191B1C 50%,#3A3D40 54%,#E6EBF0 66%,#9AA0A6 84%,#56595D 100%);
+  --k-chrome-x:linear-gradient(115deg,#191B1C 0%,#BABDBD 18%,#FFFFFF 24%,#56595D 38%,#0A0A0A 52%,#7D8184 70%,#FFFFFF 78%,#36383B 100%);
+  --k-ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:600px;overflow:hidden;background:var(--k-bg);font-family:"Helvetica Neue",Helvetica,sans-serif;color:var(--k-text);position:relative}
+.tech{position:absolute;font:400 9px/1.35 "SF Mono",Menlo,monospace;letter-spacing:.04em;color:#C8CBCD}
+.blob{position:absolute;left:620px;top:70px;width:290px;height:331px}
+.card{position:absolute;left:70px;top:90px;width:380px;height:420px;border-radius:30px;padding:2px;background:var(--k-chrome-x)}
+.card .in{height:100%;border-radius:28px;background:radial-gradient(120% 80% at 30% 0%,#1A1B1D 0%,var(--k-bg-2) 55%,#000 100%);padding:34px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.card h2{font:800 58px/0.95 "Helvetica Neue";letter-spacing:-.03em;background:var(--k-chrome);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:120px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.15))}
+.card p{font:400 13px/1.5 "Helvetica Neue";color:var(--k-text-2);margin-top:14px;max-width:270px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 30px;border-radius:24px;background:var(--k-chrome);color:#0A0A0A;font:700 14px/1 "Helvetica Neue";letter-spacing:.02em;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 0 0 1px #000,0 8px 22px rgba(255,255,255,.08);text-shadow:0 1px 0 rgba(255,255,255,.6);
+  background-size:100% 200%;background-position:0 0;transition:background-position .6s var(--k-ease),transform .2s var(--k-ease)}
+.card .btn{margin-top:26px}
+.btn.hover{background-position:0 12%}
+.btn.active{transform:scale(.97);background-position:0 22%}
+.btn.focus{outline:1px solid #fff;outline-offset:4px}
+.states{position:absolute;left:490px;top:200px;display:flex;flex-direction:column;gap:22px;z-index:2}
+.lab{position:absolute;left:490px;top:166px;z-index:2;font:400 9px/1 "SF Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#C8CBCD}
+@media (max-width:480px){
+html{overflow-x:hidden}
+body{width:auto;height:auto;min-height:100vh;overflow-x:clip;padding:58px 20px 56px}
+.tech{font-size:12px}
+.tech[style*="left:28px"]{left:20px!important}.tech[style*="right:28px"]{right:20px!important}
+.tech[style*="right:28px;top"]{top:auto!important;bottom:42px}
+.blob{position:absolute;left:auto;right:-24px;top:34px;width:250px;height:286px;z-index:1}
+.card{position:relative;left:auto;top:auto;width:auto;height:auto}
+.card .in{padding:30px 26px 32px}
+.card h2{font-size:52px;margin-top:196px}
+.card p{font-size:14px;max-width:none}
+.lab{position:relative;left:auto;top:auto;margin:32px 0 14px;font-size:12px;text-align:center}
+.states{position:relative;left:auto;top:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+</style></head><body>
+<svg class="blob" viewBox="0 0 420 480">
+  <defs>
+    <filter id="goo"><feGaussianBlur stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 30 -13"/></filter>
+    <linearGradient id="cg" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#BABDBD"/><stop offset=".18" stop-color="#36383B"/><stop offset=".4" stop-color="#0A0A0A"/><stop offset=".5" stop-color="#7D8184"/><stop offset=".58" stop-color="#191B1C"/><stop offset=".8" stop-color="#56595D"/><stop offset="1" stop-color="#0A0A0A"/></linearGradient>
+    <filter id="spec" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="4" result="b"/><feSpecularLighting in="b" surfaceScale="9" specularConstant="1.6" specularExponent="22" lighting-color="#fff" result="s"><fePointLight x="140" y="-80" z="160"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3="1.1"/></filter>
+  </defs>
+  <g filter="url(#spec)"><g filter="url(#goo)" fill="none" stroke="url(#cg)" stroke-linecap="round">
+    <path d="M90 120 C140 60 230 70 250 130 C270 190 200 230 150 200 C100 170 120 110 180 120" stroke-width="16"/>
+    <path d="M250 130 C300 100 350 120 360 170 C370 230 300 250 270 220" stroke-width="13"/>
+    <path d="M150 200 C120 260 170 300 220 290 C280 280 300 330 260 370" stroke-width="15"/>
+    <path d="M220 290 C210 340 180 380 170 430" stroke-width="11"/>
+    <path d="M260 370 C250 400 270 420 280 445" stroke-width="10"/>
+    <path d="M90 120 C60 150 40 200 60 250 C70 280 60 310 40 330" stroke-width="10"/>
+    <path d="M360 170 C390 150 400 110 380 70" stroke-width="9"/>
+    <path d="M150 200 C110 230 100 290 120 340" stroke-width="9"/>
+    <circle cx="172" cy="436" r="11" fill="url(#cg)" stroke="none"/><circle cx="282" cy="450" r="10" fill="url(#cg)" stroke="none"/><circle cx="40" cy="336" r="9" fill="url(#cg)" stroke="none"/><circle cx="120" cy="346" r="9" fill="url(#cg)" stroke="none"/><circle cx="380" cy="64" r="9" fill="url(#cg)" stroke="none"/>
+  </g></g>
+</svg>
+<div class="tech" style="left:28px;top:22px">_Delusions — By Fenhelix<br>24.07.2022 · chrometype</div>
+<div class="tech" style="right:28px;top:22px;text-align:right">▢ ■ Post apocalyptic Glyphs<br>abstract, 2022</div>
+<div class="tech" style="left:28px;bottom:20px">_unidentified</div>
+<div class="tech" style="right:28px;bottom:20px">Dark and raw Palette #2022</div>
+<div class="card"><div class="in"><h2>Liquid<br>chrome</h2><p>Un métal qui reflète un horizon : ciel clair en haut, ligne noire au milieu, sol gris en bas.</p><a class="btn">Entrer</a></div></div>
+<div class="lab">repos · survol · appui · focus</div>
+<div class="states"><a class="btn">Entrer</a><a class="btn hover">Entrer</a><a class="btn active">Entrer</a><a class="btn focus">Entrer</a></div>
+</body></html>

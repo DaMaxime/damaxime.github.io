@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo · 3D rendue en encre hachurée, cases de BD au scroll (d'après santionispirits)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=M+PLUS+Rounded+1c:wght@400;800&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#c82924;--ink:#121212;--paper:#f3f1e9}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "M PLUS Rounded 1c",system-ui,sans-serif}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #track{position:relative;height:600vh}
+  header{position:fixed;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:14px 22px}
+  .logo{font:400 22px/1 "Abril Fatface",serif;letter-spacing:.02em;color:var(--ink);mix-blend-mode:normal}
+  header nav{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--paper);border:1.5px solid var(--ink)}
+  header nav span{font-size:10px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px}
+  header nav span.on{background:var(--ink);color:var(--paper)}
+  .box{position:fixed;z-index:3;max-width:290px;padding:12px 14px;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+  .box.on{opacity:1;transform:none}
+  .box b{display:block;font:400 22px/1.05 "Abril Fatface",serif;margin-bottom:6px;text-transform:uppercase}
+  .box small{display:block;font-weight:800;font-size:10px;letter-spacing:.12em;color:var(--red);margin-bottom:4px}
+  #b0{left:6vw;top:18vh}#b1{right:6vw;top:22vh}#b2{left:6vw;bottom:16vh}
+  #end{position:fixed;inset:0;z-index:2;display:grid;place-items:center;text-align:center;color:var(--paper);pointer-events:none;opacity:0}
+  #end h1{font:400 clamp(44px,9vw,128px)/.9 "Abril Fatface",serif;margin:0;letter-spacing:.01em}
+  #end p{font-weight:800;letter-spacing:.3em;font-size:12px;margin-top:22px}
+  #hud{position:fixed;right:18px;bottom:40px;z-index:4;font:10px/1.4 ui-monospace,Menlo,monospace;background:var(--paper);border:1.5px solid var(--ink);padding:6px 9px}
+  #foot{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:8px 22px;font-size:11px;display:flex;justify-content:space-between;gap:10px;background:var(--paper);border-top:1.5px solid var(--ink)}
+  #foot a{color:var(--red)}
+  @media (max-width:760px){
+    header{padding:10px 12px} header nav{display:none}
+    #b0,#b1,#b2{left:14px;right:14px;max-width:none;top:auto;bottom:86px}
+    #hud{right:12px;bottom:auto;top:52px}
+    #foot{padding:7px 12px;font-size:9.5px}#foot .r{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .box{transition:none} }
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header><div class="logo">Nocturne</div><nav><span class="on" data-i="0">COLONNADE</span><span data-i="1">PILIER</span><span data-i="2">LIQUEURS</span><span data-i="3">FIN</span></nav></header>
+<div class="box" id="b0"><small>CASE 01</small><b>Il entre sous les colonnes.</b>Aucune lumière réaliste : la lumière est comparée à deux seuils, l'ombre devient des hachures.</div>
+<div class="box" id="b1"><small>CASE 02</small><b>Le pilier cède.</b>Le portail rouge derrière avance par paliers, pas en continu.</div>
+<div class="box" id="b2"><small>CASE 03</small><b>Trois liqueurs.</b>Bleu, vert, jaune : les seules couleurs hors du rouge, du noir et du papier.</div>
+<div id="end"><div><h1>L'EXPÉRIENCE<br>NOCTURNE</h1><p>GOÛTE MAINTENANT — EXPIE PLUS TARD</p></div></div>
+<div id="hud">seuils 0,15 / 0,46</div>
+<div id="foot"><span>Mécanisme vu chez <a href="https://www.instagram.com/p/DcJqTFFRbLc/" target="_blank" rel="noopener">@jerrythewebdev</a> (santionispirits.com, Active Theory + Plan8) — refait par l'Herbier</span><span class="r">modèles, bruit et textes faits pour la démo</span></div>
+<div id="track"></div>
+<script type="module">
+import * as THREE from 'three';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Réglages relevés dans le JSON UIL du site (fiche valeur) — sortis du code, comme l'original.
+const UIL = {
+  uThreshold: [0.15, 0.46], uLinesTile: 4.2, uAngle: 1.57, uLightDir: [0, 0.486, 0.59], uSteppedTime: 32,
+  uFluidEdge: [3, 3, 1.7, 0], uPadX: -0.2, uPadY: 0.1,
+  red: '#c82924', redScene: '#be261e', redDark: '#592223', portalA: '#921c1c', portalB: '#d22828', ink: '#121212', paper: '#f3f1e9',
+  blue: ['#63c6f8', '#0062ff'], green: ['#84dba3', '#14c251'], yellow: ['#fdeb87', '#fdd90d'], coat: '#b39b70',
+};
+THREE.ColorManagement.enabled = false; // les hex restent tels quels, de la texture à l'écran
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+const hex = h => new THREE.Color(h);
+
+// ---------- Bruit pour casser le trait (texture générée, à la place de clouds_noise.png) ----------
+const NOISE = (() => { const S = 256, d = new Uint8Array(S * S * 4); const h = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); const w = (a, b) => h(((a % 32) + 32) % 32, ((b % 32) + 32) % 32);
+    return w(xi, yi) * (1 - u) * (1 - v) + w(xi + 1, yi) * u * (1 - v) + w(xi, yi + 1) * (1 - u) * v + w(xi + 1, yi + 1) * u * v; };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let n = 0, a = .5, f = 1; for (let o = 0; o < 4; o++) { n += a * vn(x / S * 8 * f, y / S * 8 * f); a *= .5; f *= 2; } const v = Math.round(n * 255); d.set([v, v, v, 255], (y * S + x) * 4); }
+  const t = new THREE.DataTexture(d, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
+
+// ---------- Matériau encre : lumière comparée à deux seuils, hachures à 90° entre les deux, noir dessous ----------
+const LD = new THREE.Vector3(...UIL.uLightDir).normalize();
+function ink(base, { shadow = UIL.ink, tile = UIL.uLinesTile, thr = UIL.uThreshold, flat = false } = {}){
+  return new THREE.ShaderMaterial({
+    uniforms: { uBase: { value: hex(base) }, uShadow: { value: hex(shadow) }, uInk: { value: hex(UIL.ink) }, uThr: { value: new THREE.Vector2(...thr) },
+      uTile: { value: tile }, uAngle: { value: UIL.uAngle }, uLight: { value: LD }, uNoise: { value: NOISE }, uFlat: { value: flat ? 1 : 0 }, uPx: { value: 1 } },
+    vertexShader: `varying vec3 vN, vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 uBase, uShadow, uInk, uLight; uniform vec2 uThr; uniform float uTile, uAngle, uFlat, uPx; uniform sampler2D uNoise; varying vec3 vN, vW;
+      void main(){
+        if (uFlat > 0.5) { gl_FragColor = vec4(uBase, 1.0); return; }
+        float l = max(dot(normalize(vN), uLight), 0.0) * 0.85 + 0.15 * (vN.y * 0.5 + 0.5);
+        vec2 sc = gl_FragCoord.xy / uPx;
+        float n = texture2D(uNoise, sc / 420.0).r, n2 = texture2D(uNoise, sc / 60.0 + 0.3).r;
+        l += (n - 0.5) * 0.22;                                                   // le bruit casse la régularité du trait
+        vec2 dir = vec2(cos(uAngle), sin(uAngle));
+        float coord = dot(sc, vec2(-dir.y, dir.x)) / (8.0 / uTile * 2.4);        // lignes parallèles à l'angle (90° = verticales)
+        coord += (n2 - 0.5) * 0.35;
+        float k = clamp((l - uThr.x) / (uThr.y - uThr.x), 0.0, 1.0);             // 0 = seuil bas, 1 = seuil haut
+        float width = (1.0 - k) * 0.62;                                          // plus sombre, trait plus épais
+        float line = abs(fract(coord) - 0.5);
+        float hatch = 1.0 - smoothstep(width * 0.5 - 0.06, width * 0.5 + 0.06, line);
+        vec3 c = uBase;
+        if (l < uThr.x) c = uShadow;                                             // sous le premier seuil : aplat d'ombre
+        else if (l < uThr.y) c = mix(uBase, uShadow, hatch);                     // entre les deux : hachures
+        gl_FragColor = vec4(c, 1.0);
+      }` });
+}
+// contour dessiné : coque inversée en noir
+const outlineMat = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uW: { value: .022 } },
+  vertexShader: `uniform float uW; void main(){ vec4 mv = modelViewMatrix * vec4(position + normal * uW, 1.0); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `void main(){ gl_FragColor = vec4(0.07, 0.07, 0.07, 1.0); }` });
+const mats = [];
+function mesh(geo, m, parent, outline = true){ const g = new THREE.Group(); const a = new THREE.Mesh(geo, m); g.add(a); mats.push(m);
+  if (outline) { const o = new THREE.Mesh(geo, outlineMat); g.add(o); } parent.add(g); return g; }
+function column(parent, h = 4, r = .38, m){ const g = new THREE.Group(); parent.add(g);
+  const prof = []; for (let i = 0; i <= 2; i++) prof.push(new THREE.Vector2(r * (1 - .08 * i / 2), i / 2 * h));
+  const shaft = new THREE.CylinderGeometry(r * .92, r, h, 24, 1); const p = shaft.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), f = 1 - .05 * Math.max(0, Math.cos(a * 16)); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); } shaft.computeVertexNormals();
+  mesh(shaft, m, g).position.y = h / 2; mesh(new THREE.BoxGeometry(r * 2.8, .22, r * 2.8), m, g).position.y = h + .11; mesh(new THREE.CylinderGeometry(r * 1.35, r * 1.05, .2, 24), m, g).position.y = h - .02;
+  mesh(new THREE.BoxGeometry(r * 2.8, .18, r * 2.8), m, g).position.y = .09; return g; }
+
+// ---------- Case 1 : colonnade devant un disque rouge, silhouette ----------
+const scenes = [];
+{ const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .1, 100); const paper = ink(UIL.paper);
+  for (let i = -4; i <= 4; i++) { const c = column(sc, 4.6, .36, paper); c.position.set(i * 1.25, -2.2, -1.5 - Math.abs(i) * .25); }
+  mesh(new THREE.BoxGeometry(14, .5, 4), paper, sc).position.set(0, -2.45, -1); mesh(new THREE.BoxGeometry(13, .5, 2), paper, sc).position.set(0, 2.62, -1.8);
+  const disc = mesh(new THREE.CircleGeometry(2.6, 64), ink(UIL.red, { flat: true }), sc, false); disc.position.set(0, .4, -4);
+  const ring = mesh(new THREE.TorusGeometry(2.75, .12, 12, 80), paper, sc); ring.position.set(0, .4, -3.95);
+  const fig = new THREE.Group(); sc.add(fig); const blk = ink(UIL.ink, { flat: true });
+  mesh(new THREE.ConeGeometry(.55, 2.2, 16), blk, fig, false).position.y = 1.1; mesh(new THREE.SphereGeometry(.24, 16, 12), blk, fig, false).position.y = 2.35; fig.position.set(.62, -2.2, -2.2); fig.scale.setScalar(1.25);
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), ink(UIL.paper, { flat: true })); bg.position.z = -6; sc.add(bg);
+  scenes.push({ sc, cam, page: UIL.paper, update(q){ cam.position.set(Math.sin(q * 1.2 - .6) * 1.6, -.4, 13.5 - q * 3); cam.lookAt(0, .1, -2); } }); }
+// ---------- Case 2 : le pilier se défait, portail rouge à paliers ----------
+{ const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, .1, 100); const paper = ink(UIL.paper, { tile: 6, thr: [.32, .40] });
+  const drums = []; for (let i = 0; i < 6; i++) { const g = new THREE.Group(); sc.add(g); const geo = new THREE.CylinderGeometry(.85, .85, .9, 32, 1); const p = geo.attributes.position; for (let k = 0; k < p.count; k++) { const a = Math.atan2(p.getZ(k), p.getX(k)), f = 1 - .05 * Math.max(0, Math.cos(a * 20)); p.setX(k, p.getX(k) * f); p.setZ(k, p.getZ(k) * f); } geo.computeVertexNormals();
+    mesh(geo, paper, g); g.userData.y0 = -2.7 + i * .92; g.position.y = g.userData.y0; drums.push(g); }
+  const cap = column(new THREE.Group(), .1, 1, paper); const capB = mesh(new THREE.BoxGeometry(2.4, .4, 2.4), paper, sc); capB.userData.y0 = 2.95; drums.push(capB);
+  const portal = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uA: { value: hex(UIL.portalA) }, uB: { value: hex(UIL.portalB) } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uT; uniform vec3 uA, uB; varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * vec2(40.0, 30.0); float r = length(p), a = atan(p.y, p.x);
+      float rays = step(0.5, fract(a * 6.0 / 3.14159 + uT * 0.5)); float rings = step(0.5, fract(r * 0.35 - uT));
+      gl_FragColor = vec4(mix(uA, uB, mix(rays, rings, 0.5) * smoothstep(18.0, 2.0, r)), 1.0); }` }));
+  portal.position.z = -8; sc.add(portal); mats.push(portal.material);
+  scenes.push({ sc, cam, page: UIL.ink, update(q, tStep){ cam.position.set(3.2, .6, 14 - q * 1.5); cam.lookAt(0, -.2, 0); portal.material.uniforms.uT.value = tStep;
+    drums.forEach((d, i) => { const k = Math.max(0, Math.min(1, q * 1.8 - (6 - i) * .1)); const s = Math.sin(i * 7.3), c2 = Math.cos(i * 3.1);
+      d.position.set(s * 2.2 * k, d.userData.y0 - k * k * (3 + i * .4) + k * 1.2, c2 * 1.2 * k); d.rotation.set(k * s * 1.2, k * i * .4, k * c2 * .9); }); } }); }
+// ---------- Case 3 : trois liqueurs, couleurs réservées ----------
+{ const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 100); const paper = ink(UIL.paper);
+  const counter = mesh(new THREE.BoxGeometry(9, 2.2, 2.4), ink(UIL.paper, { tile: 3.2, thr: [.3, .95] }), sc); counter.position.set(0, -2.1, 0);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), ink(UIL.red, { flat: true })); wall.position.z = -3; sc.add(wall);
+  const prof = [[0, 0], [.42, 0], [.45, .05], [.45, 1.9], [.3, 2.25], [.16, 2.4], [.16, 2.85], [.22, 2.9], [.22, 3.05], [0, 3.05]].map(p => new THREE.Vector2(p[0], p[1]));
+  const bottleGeo = new THREE.LatheGeometry(prof, 32);
+  [[UIL.blue, -1.5], [UIL.green, 0], [UIL.yellow, 1.5]].forEach(([c, x]) => { const g = new THREE.Group(); sc.add(g); g.position.set(x, -1, .2);
+    mesh(bottleGeo, ink(UIL.paper), g); const liq = mesh(new THREE.CylinderGeometry(.47, .47, 1.25, 32), ink(c[0], { shadow: c[1], thr: [.05, .55] }), g); liq.position.y = .9;
+    const band = mesh(new THREE.CylinderGeometry(.475, .475, .18, 32), ink(UIL.ink, { flat: true }), g, false); band.position.y = .2; });
+  scenes.push({ sc, cam, page: UIL.red, update(q){ const a = -.45 + q * .9; cam.position.set(Math.sin(a) * 9, 1.4 - q * .6, Math.cos(a) * 9); cam.lookAt(0, .1, 0); } }); }
+
+// ---------- Cases : rendu dans des cibles, puis composition avec un cadre à bord fluide ----------
+const rts = scenes.map(() => new THREE.WebGLRenderTarget(2, 2, { samples: 4 }));
+const comp = new THREE.ShaderMaterial({ depthTest: false,
+  uniforms: { tA: { value: null }, tB: { value: null }, uPage: { value: hex(UIL.paper) }, uPageB: { value: hex(UIL.paper) }, uWipe: { value: 0 }, uT: { value: 0 }, uAspect: { value: 1 },
+    uEdge: { value: new THREE.Vector4(...UIL.uFluidEdge) }, uPad: { value: new THREE.Vector2(UIL.uPadX, UIL.uPadY) }, uNoise: { value: NOISE }, uShowA: { value: 1 }, uShowB: { value: 0 }, uRedEnd: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: `uniform sampler2D tA, tB, uNoise; uniform vec3 uPage, uPageB; uniform float uWipe, uT, uAspect, uShowA, uShowB, uRedEnd; uniform vec4 uEdge; uniform vec2 uPad; varying vec2 vUv;
+    float edgeN(float s, float seed){ return texture2D(uNoise, vec2(s * uEdge.x * 0.07, seed + uT * 0.37)).r - 0.5; }
+    // masque de la case : rectangle aux marges réglables, bord perturbé par du bruit qui avance en temps à paliers
+    float panel(vec2 uv, float seed){
+      vec2 m = vec2(0.075 + uPad.y * 0.25, 0.11 + uPad.y * 0.35) * vec2(1.0, 1.0); if (uAspect < 1.0) m = vec2(0.045, 0.1);
+      vec2 d = min(uv - m, (1.0 - m) - uv) * vec2(uAspect, 1.0);
+      float k = 0.012 * uEdge.z;
+      d.x += edgeN(uv.y, seed) * k * 2.0; d.y += edgeN(uv.x + 0.5, seed + 0.5) * k * 2.0;
+      return min(d.x, d.y); }
+    void main(){
+      vec3 page = mix(uPage, uPageB, step(1.0 - uWipe, 1.0 - vUv.y) * uShowB);
+      vec3 col = page;
+      float a = panel(vUv, 0.1);
+      if (uShowA > 0.5) { if (a > 0.0) col = texture2D(tA, vUv).rgb; if (abs(a) < 0.0035) col = vec3(0.07); }
+      if (uShowB > 0.5) {
+        float wipe = (1.0 - vUv.y) - (1.0 - uWipe) + edgeN(vUv.x * 2.0, 0.7) * 0.06;     // la case suivante monte, bord déchiré
+        if (wipe > 0.0) { col = uPageB; float b = panel(vUv, 0.6); if (b > 0.0) col = texture2D(tB, vUv).rgb; if (abs(b) < 0.0035) col = vec3(0.07); }
+        if (abs(wipe) < 0.004) col = vec3(0.07);
+      }
+      if (uRedEnd > 0.0) { float w = vUv.y - (1.0 - uRedEnd) + edgeN(vUv.x * 3.0, 0.9) * 0.08; if (w > 0.0) col = vec3(0.784, 0.161, 0.141); }
+      gl_FragColor = vec4(col, 1.0);
+    }` });
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), comp); const compScene = new THREE.Scene(); compScene.add(quad); const compCam = new THREE.Camera();
+const lin = c => c.clone();
+
+const boxes = [...document.querySelectorAll('.box')], navs = [...document.querySelectorAll('nav span')], endEl = document.getElementById('end'), hud = document.getElementById('hud');
+let sView = 0;
+function frame(ms){
+  const t = ms / 1000;
+  const STEP = 8;                                                           // temps à paliers : 8 images par seconde
+  const tStep = REDUCE ? 0 : Math.floor(t * STEP) / STEP;
+  const H = document.documentElement.scrollHeight - innerHeight, target = H > 0 ? scrollY / H : 0;
+  sView = REDUCE ? target : sView + (target - sView) * .12;
+  const P = sView * 3.6;                                                    // 3 cases + la fin
+  const i = Math.min(2, Math.floor(P)), q = Math.min(1, P - i);
+  const wipe = i < 2 ? Math.max(0, Math.min(1, (q - .72) / .28)) : 0;
+  const red = Math.max(0, Math.min(1, (P - 2.75) / .3));
+  comp.uniforms.uT.value = tStep;
+  scenes[i].update(q, tStep); renderer.setRenderTarget(rts[i]); renderer.render(scenes[i].sc, scenes[i].cam);
+  if (wipe > 0) { scenes[i + 1].update(0, tStep); renderer.setRenderTarget(rts[i + 1]); renderer.render(scenes[i + 1].sc, scenes[i + 1].cam); }
+  renderer.setRenderTarget(null);
+  Object.assign(comp.uniforms.uWipe, { value: wipe }); comp.uniforms.uShowB.value = wipe > 0 ? 1 : 0;
+  comp.uniforms.tA.value = rts[i].texture; comp.uniforms.tB.value = rts[Math.min(2, i + 1)].texture;
+  comp.uniforms.uPage.value.set(scenes[i].page); comp.uniforms.uPageB.value.set(scenes[Math.min(2, i + 1)].page); comp.uniforms.uRedEnd.value = red;
+  renderer.render(compScene, compCam);
+  boxes.forEach((b, k) => b.classList.toggle('on', k === i && q > .08 && q < .7 && red === 0));
+  const cur = red > .5 ? 3 : (wipe > .5 ? i + 1 : i); navs.forEach((n, k) => n.classList.toggle('on', k === cur));
+  endEl.style.opacity = Math.max(0, (red - .6) / .4);
+  hud.textContent = `case ${String(cur + 1).padStart(2, '0')} · seuils ${scenes[Math.min(i, 2)] && (i === 1 ? '0,32 / 0,40' : '0,15 / 0,46')} · paliers ${tStep.toFixed(3).replace('.', ',')} s`;
+  requestAnimationFrame(frame);
+}
+function resize(){ const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio(); renderer.setSize(w, h);
+  rts.forEach(r => r.setSize(w * pr, h * pr)); scenes.forEach(s => { s.cam.aspect = w / h; s.cam.fov = w < h ? 58 : 34; s.cam.updateProjectionMatrix(); });
+  mats.forEach(m => m.uniforms && m.uniforms.uPx && (m.uniforms.uPx.value = pr)); comp.uniforms.uAspect.value = w / h; outlineMat.uniforms.uW.value = .022; }
+addEventListener('resize', resize); resize(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

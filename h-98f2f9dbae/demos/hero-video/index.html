@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · hero « cinématique » par une boucle vidéo (d'après @janustiu)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#fff;font:400 15px/1.5 system-ui,sans-serif}
+/* ---- hero : une seule vidéo, calée en bas, dégradé noir de lisibilité ---- */
+#hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#050d20}
+#hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+#hero .bas{position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(to top,#000,transparent);z-index:10}
+.contenu{position:relative;z-index:20;height:100%;display:flex;flex-direction:column;align-items:center}
+/* ---- verre presque invisible ---- */
+.verre{position:relative;background:rgba(255,255,255,.01);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.1);border-radius:999px}
+.verre::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+nav{margin-top:20px;width:min(1100px,calc(100% - 32px));display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 20px}
+nav .marque{font:400 22px "Instrument Serif",Georgia,serif;letter-spacing:.01em}
+nav .liens{display:flex;gap:26px;font-size:13.5px;color:rgba(255,255,255,.75)}
+nav .droite{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid rgba(255,255,255,.2);color:#fff;font:500 13px system-ui,sans-serif;padding:8px 14px;cursor:pointer}
+.btn.blanc{background:#fff;color:#000;border-color:#fff;border-radius:999px}
+#burger{display:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;font-size:16px}
+.centre{margin-top:auto;margin-bottom:auto;padding:0 20px;text-align:center;transform:translateY(-2vh)}
+h1{margin:0;font:400 clamp(44px,6.4vw,76px)/1.02 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;color:#eff2eb;text-wrap:balance}
+h1 em{font-style:italic}
+.sous{margin:14px auto 0;max-width:46ch;color:rgba(239,242,235,.7);font-size:15px}
+form{margin:26px auto 0;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;width:min(420px,100%)}
+form input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font:15px system-ui,sans-serif}
+form input::placeholder{color:rgba(255,255,255,.55)}
+form button{width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer;flex:none}
+#ok{min-height:1.4em;margin-top:8px;font-size:13px;color:rgba(255,255,255,.7)}
+/* ---- reste du site : aucune autre vidéo ---- */
+section{padding:96px 24px;max-width:900px;margin:0 auto}
+section h2{font:400 clamp(32px,4vw,48px)/1.1 "Instrument Serif",Georgia,serif;margin:0 0 16px}
+section h2 em{font-style:italic}
+section p{color:rgba(255,255,255,.65);max-width:56ch}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.2);margin-top:40px}
+.grille div{background:#000;padding:22px}
+.grille b{display:block;font:400 26px "Instrument Serif",serif;margin-bottom:6px}
+footer{padding:28px 24px 40px;color:rgba(255,255,255,.45);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+footer a{color:rgba(255,255,255,.8)}
+@media (max-width:760px){
+  nav .liens,nav .droite .btn:not(.blanc){display:none}
+  #burger{display:block}
+  .grille{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header id="hero">
+  <!-- Les quatre attributs sont tous nécessaires, sinon pas de lecture automatique sur mobile. -->
+  <video autoplay muted loop playsinline preload="auto" aria-hidden="true" src="nuit.mp4"></video>
+  <div class="bas"></div>
+  <div class="contenu">
+    <nav class="verre"><span class="marque">Nocturne</span><span class="liens"><span>Studio</span><span>Émissions</span><span>Tarifs</span><span>Journal</span></span>
+      <span class="droite"><button class="btn verre" type="button">Se connecter</button><button class="btn blanc" type="button">Commencer</button><button id="burger" type="button" aria-label="Menu">≡</button></span></nav>
+    <div class="centre">
+      <h1>Écouter la nuit <em>à voix basse</em></h1>
+      <p class="sous">Une radio qui ne parle qu'après minuit. Une émission par nuit, vingt minutes, rien d'autre.</p>
+      <form class="verre" onsubmit="event.preventDefault();document.getElementById('ok').textContent='Noté. Première émission ce soir.';">
+        <input type="email" placeholder="ton@adresse.fr" aria-label="Adresse e-mail" required>
+        <button type="submit" aria-label="S'inscrire"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+      </form>
+      <div id="ok" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<section>
+  <h2>Une seule boucle, <em>tout le reste</em> en texte.</h2>
+  <p>La boucle de 8 s fait l'effet « cher » : caméra fixe, sujet tout en bas, moitié haute laissée au ciel pour le titre, un seul détail qui bouge (les pétales), première et dernière image identiques. Le code ne pose que du texte et du verre par-dessus.</p>
+  <div class="grille"><div><b>8 s</b>boucle sans raccord</div><div><b>200 ko</b>H.264, démarrage rapide</div><div><b>1</b>vidéo sur tout le site</div></div>
+</section>
+<footer><span>Vidéo générée en code pour la démo (aucune image du reel).</span><span>Mécanisme vu chez <a href="https://www.instagram.com/p/Da0GgfHuCRr/" target="_blank" rel="noopener">@janustiu</a> — refait par l'Herbier</span></footer>
+<script>
+// Mouvement réduit : la boucle s'arrête sur une image fixe.
+const v = document.querySelector('video');
+const rm = matchMedia('(prefers-reduced-motion: reduce)');
+function appliquer(){ if (rm.matches){ v.removeAttribute('autoplay'); v.pause(); v.currentTime = 4; } else { v.play().catch(() => {}); } }
+rm.addEventListener('change', appliquer); appliquer();
+</script>
+</body>
+</html>

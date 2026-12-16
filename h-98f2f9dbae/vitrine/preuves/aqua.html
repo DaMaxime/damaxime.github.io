@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preuve aquamorphism</title>
+<style>
+:root{
+  --a-sky-top:#2C95E3; --a-sky:#4BACE5; --a-sky-low:#A0D6D9; --a-haze:#CBEDF3; --a-grass:#67AA46; --a-grass-hi:#98CB6F; --a-fish:#F26B1D;
+  --a-gel-top:#8FD3FF; --a-gel-bot:#0F74D6; --a-text:#0B3A63;
+  --a-glass:rgba(255,255,255,.22); --a-glass-border:rgba(255,255,255,.7);
+  --a-gloss:linear-gradient(180deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.25) 48%,rgba(255,255,255,0) 50%);
+  --a-ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:600px;overflow:hidden;font-family:"Avenir Next","Helvetica Neue",sans-serif;position:relative;
+ background:linear-gradient(180deg,var(--a-sky-top) 0%,var(--a-sky) 38%,var(--a-sky-low) 74%,var(--a-haze) 80%,var(--a-grass-hi) 81%,var(--a-grass) 100%)}
+.cloud{position:absolute;background:#fff;border-radius:50%;filter:blur(14px);opacity:.85}
+.bub{position:absolute;border-radius:50%;
+ background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.18) 22%,rgba(160,220,255,.12) 62%,rgba(255,255,255,.55) 92%,rgba(255,255,255,.8) 100%);
+ box-shadow:inset 0 0 12px rgba(255,255,255,.45),0 2px 6px rgba(0,60,120,.15)}
+.title{position:absolute;left:40px;top:4px;font:900 92px/1 "Helvetica Neue";letter-spacing:.06em;color:rgba(255,255,255,.55);-webkit-text-stroke:1px rgba(255,255,255,.9);text-shadow:0 2px 10px rgba(255,255,255,.5)}
+.card{position:absolute;left:80px;top:140px;width:380px;height:360px;border-radius:26px;padding:30px;color:var(--a-text);
+  background:var(--a-glass);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);
+  border:1px solid var(--a-glass-border);box-shadow:inset 0 0 22px rgba(255,255,255,.35),0 10px 30px rgba(0,60,120,.25);overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08));border-radius:26px 26px 60% 60%/26px 26px 30px 30px;pointer-events:none}
+.card h2{position:relative;font:700 30px/1.1 "Avenir Next";margin-top:96px}
+.card p{position:relative;font:500 14px/1.5 "Avenir Next";margin-top:8px;max-width:280px;color:#123F66}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 30px;border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,var(--a-gel-top) 0%,#3FA3F2 50%,var(--a-gel-bot) 100%);
+  border:1px solid #0B5DAF;color:#04213F;font:700 15px/1 "Avenir Next";text-shadow:0 1px 0 rgba(255,255,255,.55);
+  box-shadow:inset 0 -6px 10px rgba(150,230,255,.75), 0 3px 6px rgba(0,50,110,.4);transition:filter .3s var(--a-ease),transform .3s var(--a-ease)}
+.btn::before{content:"";position:absolute;left:8%;right:8%;top:2px;height:48%;border-radius:20px 20px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.15))}
+.btn span{position:relative}
+.card .btn{margin-top:26px}
+.btn.hover{filter:brightness(1.1) saturate(1.1)}
+.btn.active{filter:brightness(.88);transform:translateY(1px)}
+.btn.focus{box-shadow:inset 0 -6px 10px rgba(150,230,255,.75),0 0 0 3px #fff,0 0 0 6px #0F74D6}
+.states{position:absolute;left:580px;top:170px;display:flex;flex-direction:column;gap:22px}
+.lab{position:absolute;left:580px;top:136px;font:700 11px/1 "Avenir Next";letter-spacing:.2em;text-transform:uppercase;color:#fff}
+.fish{position:absolute;width:54px;height:26px;border-radius:50%;background:linear-gradient(90deg,var(--a-fish) 0 28%,#fff 28% 36%,var(--a-fish) 36% 64%,#fff 64% 72%,var(--a-fish) 72%);box-shadow:inset 0 -4px 6px rgba(120,30,0,.35)}
+@media (max-width:480px){
+html{overflow-x:hidden}
+body{width:auto;height:auto;min-height:100vh;overflow-x:clip;padding:14px 20px 44px;background:linear-gradient(180deg,var(--a-sky-top) 0%,var(--a-sky) 42%,var(--a-sky-low) 80%,var(--a-haze) 87%,var(--a-grass-hi) 88%,var(--a-grass) 100%)}
+.title{position:relative;left:auto;top:auto;font-size:58px;text-align:center}
+.cloud:nth-of-type(1){left:150px!important;top:150px!important;width:220px!important}
+.cloud:nth-of-type(3){left:-60px!important;top:auto!important;bottom:120px;width:280px!important}
+.bub:nth-of-type(4){left:300px!important;top:96px!important}
+.bub:nth-of-type(5){left:318px!important;top:640px!important;width:44px!important;height:44px!important}
+.bub:nth-of-type(6){left:14px!important;top:560px!important}
+.bub:nth-of-type(7){left:332px!important;top:190px!important}
+.card{position:relative;left:auto;top:auto;width:auto;height:auto;margin-top:14px;padding:26px 24px 30px}
+.card h2{margin-top:56px;font-size:28px}
+.card p{font-size:15px;max-width:none}
+.btn{height:48px;border-radius:24px}
+.lab{position:relative;left:auto;top:auto;margin:30px 0 14px;font-size:12px;text-align:center}
+.states{position:relative;left:auto;top:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+</style></head><body>
+<i class="cloud" style="left:420px;top:90px;width:260px;height:70px"></i><i class="cloud" style="left:-40px;top:300px;width:300px;height:80px"></i><i class="cloud" style="left:640px;top:380px;width:320px;height:70px"></i>
+<div class="title">LUMINAL</div>
+<i class="bub" style="left:500px;top:250px;width:46px;height:46px"></i><i class="bub" style="left:820px;top:120px;width:70px;height:70px"></i><i class="bub" style="left:470px;top:440px;width:28px;height:28px"></i><i class="bub" style="left:760px;top:300px;width:22px;height:22px"></i>
+<div class="card"><h2>Rester dans le ciel</h2><p>Ciel, eau et verre brillant : la lumière vient d'en haut et chaque surface a son reflet.</p><a class="btn"><span>Plonger</span></a></div>
+<div class="lab">repos · survol · appui · focus</div>
+<div class="states"><a class="btn"><span>Plonger</span></a><a class="btn hover"><span>Plonger</span></a><a class="btn active"><span>Plonger</span></a><a class="btn focus"><span>Plonger</span></a></div>
+</body></html>

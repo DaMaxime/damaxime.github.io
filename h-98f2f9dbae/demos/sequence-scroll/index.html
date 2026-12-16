@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo · séquence d'images liée au scroll (d'après Cindy Zhu)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#7d7e82;color:#fff;font:14px/1.45 Archivo,system-ui,sans-serif}
+  .cap{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;padding:20px 28px;transition:color .3s}
+  body.light header,body.light header a{color:#151516}
+  body.light .buy{border-color:#151516}
+  header .brand{font-weight:600;font-stretch:115%;line-height:1.1}
+  header nav{display:flex;gap:26px}
+  header a{color:#fff;text-decoration:none;opacity:.8}
+  .buy{border-bottom:1px solid #fff;padding-bottom:2px}
+  #intro{height:100vh;display:grid;place-items:center;text-align:center;background:linear-gradient(135deg,#5f6064,#9a9b9e 55%,#b4b5b8)}
+  #intro h1{font-stretch:125%;font-weight:600;font-size:clamp(34px,6vw,84px);line-height:.95;margin:0 0 18px;letter-spacing:-.01em;text-transform:uppercase}
+  #intro p{opacity:.8;margin:0}
+  #seq{position:relative;height:100vh;overflow:hidden;background:#8b8c90}
+  #seq canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .beat{position:absolute;z-index:2;max-width:300px;opacity:0;transition:opacity .2s}
+  .beat h2{font-stretch:115%;font-weight:600;font-size:clamp(20px,2.3vw,30px);line-height:1.05;margin:8px 0 10px;text-transform:uppercase}
+  .beat p{margin:0;opacity:.82;font-size:13px}
+  .b1{left:6vw;top:24vh}.b2{left:6vw;bottom:20vh}.b3{right:6vw;top:30vh;text-align:right}
+  #hud{position:absolute;left:28px;bottom:22px;z-index:3;font:11px/1.4 ui-monospace,Menlo,monospace;opacity:.85}
+  #bar{position:absolute;left:0;bottom:0;height:2px;background:#fff;z-index:3;width:0}
+  #load{position:absolute;inset:0;display:grid;place-items:center;z-index:4;font:12px ui-monospace,Menlo,monospace;background:rgba(125,126,130,.35);transition:opacity .4s}
+  #after{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:6vw;padding:16vh 8vw;background:#e9e9ea;color:#151516}
+  #after .stick{position:sticky;top:18vh;align-self:start;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#8b8c90 center/cover no-repeat}
+  #after .blocks{display:flex;flex-direction:column;gap:42vh;padding:6vh 0 30vh}
+  #after .blk{opacity:.28;transition:opacity .4s}
+  #after .blk.on{opacity:1}
+  #after h3{font-stretch:115%;font-size:28px;line-height:1.05;margin:6px 0 10px;text-transform:uppercase}
+  footer{padding:22px 28px;background:#151516;color:#bbb;font-size:12px}
+  footer a{color:#fff}
+  @media (max-width:760px){
+    header{padding:14px 16px} header nav{display:none}
+    .b1,.b2,.b3{left:18px;right:18px;top:9vh;bottom:auto;max-width:none;text-align:left}
+    #hud{left:18px;bottom:16px}
+    #after{grid-template-columns:1fr;padding:10vh 18px}
+    #after .stick{position:relative;top:0}
+    #after .blocks{gap:14vh;padding:4vh 0 10vh}
+  }
+  @media (prefers-reduced-motion:reduce){ .beat,#after .blk{transition:none} }
+</style>
+</head>
+<body>
+<header><div class="brand cap">Interrupteur<br>/ R1</div><nav class="cap"><a href="#intro">Accueil</a><a href="#seq">Démontage</a><a href="#after">Détails</a></nav><a class="cap buy" href="#after">Où l'acheter</a></header>
+<section id="intro"><div><p class="cap">Une séquence de 90 images, pas une vidéo</p><h1>Fais défiler<br>pour démonter.</h1><p class="cap">↓</p></div></section>
+<section id="seq">
+  <canvas id="c"></canvas>
+  <div class="beat b1"><span class="cap">001 — 030</span><h2>Un capuchon,<br>une tige, un ressort.</h2><p>Le défilement choisit l'image. Remonter la page remonte le temps.</p></div>
+  <div class="beat b2"><span class="cap">031 — 060</span><h2>Tout s'écarte<br>sur un seul axe.</h2><p>Le corps central ne bouge pas : il garde sa place et sa taille.</p></div>
+  <div class="beat b3"><span class="cap">061 — 090</span><h2>La vue éclatée,<br>comme un rendu technique.</h2><p>Grande marge autour, une seule ombre douce, fond gris uni.</p></div>
+  <div id="hud">image 001 / 090</div><div id="bar"></div>
+  <div id="load">chargement 0 / 90</div>
+</section>
+<section id="after">
+  <div class="stick" id="still"></div>
+  <div class="blocks">
+    <div class="blk"><span class="cap">01</span><h3>Préchargé d'abord</h3><p>Toutes les images sont chargées avant que le scroll ne pilote le canvas. Pendant ce temps, la première image tient lieu de repli.</p></div>
+    <div class="blk"><span class="cap">02</span><h3>Peint sur un canvas</h3><p>Chaque image est dessinée en « cover », centrée, à la densité de l'écran. Sur un téléphone lent, une image sur deux suffit.</p></div>
+    <div class="blk"><span class="cap">03</span><h3>Épinglé, puis libéré</h3><p>Le canvas reste fixe pendant trois hauteurs d'écran, puis la page reprend. Ce bloc-ci est la section « sticky » qui accompagne la séquence.</p></div>
+  </div>
+</section>
+<footer>Mécanisme vu chez <a href="https://www.instagram.com/p/DasLm6opzIO/" target="_blank" rel="noopener">@cindiezhu</a> — refait par l'Herbier. Objet modélisé en code et rendu en 90 images (<a href="generateur.html">générateur</a>), aucune image de l'original.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+// Réglages de la fiche : séquence à 30 i/s (90 images = 3 s), canvas épinglé, scrub, préchargement complet, une image sur deux sur mobile lent,
+// mouvement réduit = dernière image fixe.
+const N = 90, REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const conn = navigator.connection || {};
+const SLOW = innerWidth < 760 && (conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '') || (navigator.hardwareConcurrency || 8) <= 4);
+const STEP = SLOW ? 2 : 1;
+const idx = []; for (let i = 0; i < N; i += STEP) idx.push(i); if (idx.at(-1) !== N - 1) idx.push(N - 1);
+const src = i => `frames/${String(i).padStart(3, '0')}.webp`;
+const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+const hud = document.getElementById('hud'), bar = document.getElementById('bar'), load = document.getElementById('load');
+const beats = [...document.querySelectorAll('.beat')];
+const imgs = new Array(N);
+const seq = { frame: 0 };
+let drawn = -1;
+
+function size(){ const d = Math.min(devicePixelRatio, 2); canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; drawn = -1; draw(); }
+function nearest(f){ // image chargée la plus proche de l'indice voulu
+  let best = null, bd = 1e9; for (const i of idx) if (imgs[i] && imgs[i].complete && Math.abs(i - f) < bd) { bd = Math.abs(i - f); best = i; } return best; }
+function draw(){
+  const want = Math.round(seq.frame), i = nearest(want); if (i === null || i === drawn) return; drawn = i;
+  const im = imgs[i], cw = canvas.width, ch = canvas.height, iw = im.naturalWidth, ih = im.naturalHeight;
+  if (cw / ch >= .9) { // paysage : cover, centré
+    const s = Math.max(cw / iw, ch / ih), w = iw * s, h = ih * s; ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+  } else { // portrait : l'image tient 74 % de la hauteur, calée en bas ; la bande du haut étire la première ligne de pixels (raccord invisible)
+    const s = Math.max(cw / iw, ch * .74 / ih), w = iw * s, h = ih * s, x = (cw - w) / 2, y = ch - h;
+    ctx.drawImage(im, 0, 0, iw, 1, x, 0, w, y + 1); ctx.drawImage(im, x, y, w, h);
+  }
+  hud.textContent = `image ${String(i + 1).padStart(3, '0')} / ${N}${STEP > 1 ? ' · une sur deux' : ''}`;
+  bar.style.width = (i / (N - 1) * 100) + '%';
+  const b = i < 30 ? 0 : i < 60 ? 1 : 2; beats.forEach((el, k) => el.style.opacity = k === b ? 1 : 0);
+}
+
+// Préchargement : la première image d'abord (repli), puis tout le reste ; le scroll ne pilote qu'une fois tout chargé.
+let loaded = 0;
+const one = i => new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = () => { imgs[i] = im; loaded++; load.textContent = `chargement ${loaded} / ${idx.length}`; res(); }; im.src = src(i); });
+(async () => {
+  const first = REDUCE ? N - 1 : 0;
+  await one(first); seq.frame = first; size();
+  document.getElementById('still').style.backgroundImage = `url(${src(N - 1)})`;
+  if (REDUCE) { load.style.opacity = 0; hud.textContent += ' · mouvement réduit'; beats[2].style.opacity = 1; return; }
+  await Promise.all(idx.filter(i => i !== first).map(one));
+  load.style.opacity = 0; setTimeout(() => load.remove(), 500);
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.to(seq, { frame: N - 1, ease: 'none', onUpdate: draw,
+    scrollTrigger: { trigger: '#seq', start: 'top top', end: '+=300%', pin: true, scrub: .5 } });
+  // section sticky compagne : le bloc au centre de l'écran s'éclaire
+  ScrollTrigger.create({ trigger: '#after', start: 'top 40px', end: 'bottom 40px', toggleClass: { targets: 'body', className: 'light' } });
+  document.querySelectorAll('#after .blk').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 60%', end: 'bottom 40%', toggleClass: 'on' }));
+})();
+addEventListener('resize', size);
+if (REDUCE) document.querySelectorAll('#after .blk').forEach(el => el.classList.add('on'));
+</script>
+</body>
+</html>

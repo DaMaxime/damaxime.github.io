@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · une icône en calques, trois apparences, du verre réglé par groupe (d'après @ktnr23)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#1c1c1e;color:#e7e7ea;font:12px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+#app{display:grid;grid-template-columns:220px 1fr 250px;height:100svh;min-height:560px}
+aside{background:#232326;border-right:1px solid #333;padding:12px 10px;overflow:auto}
+aside.droite{border-right:0;border-left:1px solid #333}
+.titre{font-weight:600;font-size:11px;color:#9a9aa0;margin:2px 4px 8px;display:flex;justify-content:space-between}
+.arbre div{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;cursor:pointer;user-select:none}
+.arbre div.sel{background:#2f62d8;color:#fff}
+.arbre .vign{width:20px;height:20px;border-radius:4px;background:#111;display:grid;place-items:center;flex:none}
+.arbre .oeil{margin-left:auto;opacity:.75;font-size:11px;padding:0 4px}
+.arbre .oeil.off{opacity:.25}
+#scene{position:relative;overflow:hidden;display:grid;place-items:center}
+#fond{position:absolute;inset:0;transition:background .5s}
+#trait{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-300px 0 0 -170px;pointer-events:none;transition:opacity .5s}
+#tuile{position:relative;width:min(220px,46vw);aspect-ratio:1;border-radius:23%;overflow:hidden;transition:background .5s,box-shadow .5s}
+#tuile .verre{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+#tuile svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tuile svg g{transition:fill .5s,stroke .5s,opacity .3s,transform .5s}
+#app.combine #tuile .verre-fig{display:none}
+.apparences{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;align-items:end}
+.apparences button,.fonds button{border:0;border-radius:8px;cursor:pointer}
+.apparences button{width:30px;height:30px;padding:3px;background:#2c2c2f;outline:2px solid transparent}
+.apparences button.on{outline-color:#2f62d8}
+.apparences small{position:absolute;right:0;top:-18px;color:#cfcfd4;font-size:10.5px;white-space:nowrap}
+.fonds{position:absolute;left:14px;bottom:14px;display:flex;gap:6px}
+.fonds button{width:26px;height:26px;outline:2px solid transparent}
+.fonds button.on{outline-color:#fff}
+#accueil{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:flex;gap:10px;padding:8px 10px;border-radius:18px;background:rgba(0,0,0,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#accueil div{width:38px;height:38px;border-radius:10px;overflow:hidden;position:relative}
+.champ{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:6px;padding:5px 4px;border-bottom:1px solid #2e2e31}
+.champ label{color:#a8a8ae}
+.champ select,.champ input[type=range]{width:100%;background:#2c2c2f;color:#eee;border:1px solid #3a3a3e;border-radius:5px;padding:3px}
+.champ .val{display:flex;gap:6px;align-items:center}
+.diff{font-size:9.5px;color:#9fc0ff;border:1px solid #3d5aa8;border-radius:4px;padding:0 4px;white-space:nowrap}
+.bascule{display:flex;justify-content:space-between;align-items:center;padding:7px 4px;border-bottom:1px solid #2e2e31}
+.sw{width:34px;height:20px;border-radius:10px;background:#3a3a3e;position:relative;cursor:pointer;border:0;flex:none}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:#2f62d8}.sw.on::after{left:16px}
+.note{color:#8c8c92;margin:10px 4px;font-size:11px}
+#credit{position:absolute;left:14px;top:12px;font-size:10.5px;color:rgba(255,255,255,.6);z-index:3}
+#credit a{color:#fff}
+@media (max-width:820px){
+  #app{grid-template-columns:1fr 1fr;grid-template-rows:56svh auto;height:auto}
+  #scene{grid-column:1/-1;grid-row:1;min-height:420px}
+  aside{border:0;border-top:1px solid #333}
+  #accueil{top:36px}#accueil div{width:30px;height:30px;border-radius:8px}
+  #trait{width:380px;height:380px;margin:-220px 0 0 -130px}
+}
+@media (max-width:480px){#app{grid-template-columns:1fr}aside.gauche .note{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="gauche">
+    <div class="titre"><span>Calques</span><span>1024 × 1024</span></div>
+    <div class="arbre" id="arbre"></div>
+    <p class="note">L'icône est livrée en deux SVG : la forme pleine et les détails. Rien n'est peint dans les fichiers : couleur, verre, reflet et ombre viennent du système, par apparence.</p>
+  </aside>
+  <main id="scene">
+    <div id="credit">Mécanisme vu chez <a href="https://x.com/ktnr23/status/2066431870888251403" target="_blank" rel="noopener">@ktnr23</a> (Icon Composer) — refait par l'Herbier</div>
+    <div id="fond"></div>
+    <svg id="trait" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="tr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient><filter id="fl"><feGaussianBlur stdDeviation="1.4"/></filter></defs><path d="M8 92 C30 70 40 30 62 18 C74 12 84 22 88 40 C80 30 70 30 60 44 C46 64 30 84 8 92Z" fill="url(#tr)" filter="url(#fl)"/></svg>
+    <div id="accueil" aria-label="La même icône sur l'écran d'accueil"></div>
+    <div id="tuile" role="img" aria-label="Icône grenouille en deux calques">
+      <svg viewBox="0 0 100 100" id="ico"></svg>
+      <div class="verre" id="verre"></div>
+    </div>
+    <div class="fonds" id="fonds"></div>
+    <div class="apparences" id="apps"><small id="appnom">Default</small></div>
+  </main>
+  <aside class="droite" id="insp"></aside>
+</div>
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+// ---------- deux calques SVG dessinés pour la démo : la forme (grenouille) et les détails (yeux, bouche, contour) ----------
+const FORME = 'M17 64C17 47 26 40 33 38C28 29 34 19 43 21C48 22 50 27 50 31C50 27 52 22 57 21C66 19 72 29 67 38C74 40 83 47 83 64C83 77 69 83 50 83C31 83 17 77 17 64Z';
+const DETAILS = '<circle cx="42" cy="31" r="4.2"/><circle cx="58" cy="31" r="4.2"/><path d="M37 60Q50 69 63 60" fill="none" stroke-width="3.2" stroke-linecap="round"/><circle cx="46" cy="50" r="1.4"/><circle cx="54" cy="50" r="1.4"/>';
+const FONDS = [
+  { nom:'Noir', css:'#000', teinte:'#7d7d86', trait:1 },
+  { nom:'Violet', css:'radial-gradient(60% 55% at 55% 50%,#9b0aa6 0%,#5a0062 45%,#310035 100%)', teinte:'#b917c2', trait:.55 },
+  { nom:'Couchant', css:'linear-gradient(180deg,#e8780e 0%,#d0306a 45%,#a00a8e 100%)', teinte:'#e0408a', trait:.4 },
+  { nom:'Lagune', css:'radial-gradient(70% 60% at 40% 40%,#2aa7d8,#0f4f8a 60%,#08223f)', teinte:'#3aa8e0', trait:.45 },
+  { nom:'Mousse', css:'radial-gradient(70% 60% at 50% 40%,#6aa33a,#2f5a1b 60%,#13250b)', teinte:'#79b545', trait:.4 },
+];
+// ---------- réglages : une valeur partagée, et une variante pour Dark quand « Varier pour Dark » est actif ----------
+const R = {
+  forme:{ couleur:'auto', opacite:100, verre:true, visible:true },
+  details:{ couleur:'auto', opacite:100, fusion:'normal', verre:true, visible:true, echelle:100, contour:false },
+  darkDetails:{ couleur:'#a9c4ff', fusion:'normal', contour:true, echelle:100 },
+  varierDark:true, groupe:{ mode:'individuel', speculaire:'auto', flou:8, translucidite:55, ombre:true },
+};
+let APP = 'default', FOND = 0, SEL = 'details';
+function couleurs(app, fond){ // ce que le système calcule pour chaque apparence, d'après les mesures de la fiche
+  if (app === 'default') return { face:'rgba(253,253,253,.97)', forme:'#222222', det:'#fdfdfd', contour:'#fdfdfd' };
+  if (app === 'dark') return { face:'rgba(52,48,66,.72)', forme:'#080808', det:'#080808', contour:'#080808' };
+  return { face:`color-mix(in srgb, ${fond.teinte} 70%, rgba(255,255,255,.35))`, forme:'#fcd3fe', det:fond.teinte, contour:fond.teinte }; // mono teinté
+}
+function dessinIcone(svg, app, fond, mini){
+  const c = couleurs(app, fond), d = R.details, dk = app === 'dark' && R.varierDark ? R.darkDetails : null;
+  const detCol = dk ? dk.couleur : (d.couleur === 'auto' ? c.det : d.couleur), fusion = dk ? dk.fusion : d.fusion, contour = dk ? dk.contour : d.contour, ech = (dk ? dk.echelle : d.echelle)/100;
+  svg.innerHTML = `<defs><linearGradient id="sp${mini?'m':''}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient></defs>`
+    + `<g style="opacity:${R.forme.visible ? R.forme.opacite/100 : 0}" fill="${R.forme.couleur === 'auto' ? c.forme : R.forme.couleur}"><path d="${FORME}"/></g>`
+    + (R.groupe.mode === 'individuel' && R.forme.verre && R.groupe.speculaire !== 'off' ? `<path class="verre-fig" d="${FORME}" fill="none" stroke="url(#sp${mini?'m':''})" stroke-width="${R.groupe.speculaire === 'outside' ? 2.4 : 1.4}" transform="${R.groupe.speculaire === 'inside' ? 'translate(50 52) scale(.97) translate(-50 -52)' : ''}"/>` : '')
+    + `<g style="opacity:${d.visible ? d.opacite/100 : 0};mix-blend-mode:${fusion};transform-origin:50px 45px;transform:scale(${ech})" fill="${detCol}" stroke="${detCol}">${DETAILS}${contour ? `<path d="${FORME}" fill="none" stroke-width="1.6"/>` : ''}</g>`;
+}
+function tuileStyle(el, verre, app, fond, petit){
+  const c = couleurs(app, fond), g = R.groupe, trans = app === 'default' ? .97 : 1 - g.translucidite/100*(app === 'dark' ? .55 : .6);
+  el.style.background = app === 'default' ? c.face : c.face.replace(/\.72\)$/, `${trans.toFixed(2)})`);
+  el.style.backdropFilter = el.style.webkitBackdropFilter = `blur(${petit ? g.flou/3 : g.flou}px) saturate(1.4)`;
+  el.style.boxShadow = g.ombre ? `0 ${petit ? 4 : 18}px ${petit ? 10 : 40}px rgba(0,0,0,.45)` : 'none';
+  const sp = g.speculaire;
+  verre.style.background = sp === 'off' ? 'none' : `linear-gradient(135deg,rgba(255,255,255,${app === 'default' ? .0 : .38}) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(255,255,255,${app === 'default' ? .0 : .16}) 100%)`;
+  verre.style.boxShadow = sp === 'off' ? 'none' : sp === 'inside' ? 'inset 1.5px 1.5px 0 rgba(255,255,255,.75), inset -1px -1px 0 rgba(255,255,255,.25)' : sp === 'outside' ? '0 0 0 1.5px rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.2)' : 'inset 1.2px 1.2px 0 rgba(255,255,255,.6), inset -1px -1px 0 rgba(255,255,255,.18)';
+}
+function rendu(){
+  const fond = FONDS[FOND];
+  $('fond').style.background = fond.css; $('trait').style.opacity = fond.trait;
+  $('app').classList.toggle('combine', R.groupe.mode === 'combine');
+  dessinIcone($('ico'), APP, fond); tuileStyle($('tuile'), $('verre'), APP, fond);
+  $('accueil').innerHTML = FONDS.map((f, i) => `<div data-i="${i}"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%"></svg><span style="position:absolute;inset:0;border-radius:inherit"></span></div>`).join('');
+  [...$('accueil').children].forEach(d => { const svg = d.querySelector('svg'); dessinIcone(svg, APP, fond, true); tuileStyle(d, d.querySelector('span'), APP, fond, true); });
+  $('appnom').textContent = { default:'Default', dark:'Dark', mono:'Mono teinté' }[APP];
+  [...$('apps').querySelectorAll('button')].forEach(b => b.classList.toggle('on', b.dataset.a === APP));
+  [...$('fonds').children].forEach((b, i) => b.classList.toggle('on', i === FOND));
+  arbre(); inspecteur();
+}
+function arbre(){
+  const L = [['Icon', null, 0], ['Groupe', 'groupe', 1], ['Forme', 'forme', 2], ['Détails', 'details', 2]];
+  $('arbre').innerHTML = L.map(([n, k, ind]) => `<div data-k="${k||''}" class="${SEL === k ? 'sel' : ''}" style="padding-left:${6 + ind*14}px"><span class="vign">${k === 'forme' ? `<svg viewBox="0 0 100 100" width="16"><path d="${FORME}" fill="#ddd"/></svg>` : k === 'details' ? `<svg viewBox="0 0 100 100" width="16" fill="#ddd" stroke="#ddd">${DETAILS}</svg>` : '▢'}</span>${n}${k === 'forme' || k === 'details' ? `<span class="oeil ${R[k].visible ? '' : 'off'}" data-oeil="${k}">◉</span>` : ''}</div>`).join('');
+}
+function champ(lab, html, diff){ return `<div class="champ"><label>${lab}</label><div class="val">${html}${diff ? '<span class="diff">Dark ≠</span>' : ''}</div></div>`; }
+function sel(id, opts, v){ return `<select data-f="${id}">${opts.map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`; }
+function inspecteur(){
+  let h = '';
+  if (SEL === 'groupe'){
+    const g = R.groupe;
+    h = `<div class="titre"><span>Groupe · Liquid Glass</span></div>`
+      + champ('Mode', sel('g.mode', [['individuel','Individual'],['combine','Combined']], g.mode))
+      + champ('Specular', sel('g.speculaire', [['off','Off'],['auto','Automatic'],['inside','Inside'],['outside','Outside']], g.speculaire))
+      + champ('Blur', `<input type="range" min="0" max="20" value="${g.flou}" data-f="g.flou">`)
+      + champ('Translucency', `<input type="range" min="0" max="90" value="${g.translucidite}" data-f="g.translucidite">`)
+      + `<div class="bascule"><span>Shadow</span><button class="sw ${g.ombre ? 'on' : ''}" data-sw="g.ombre"></button></div>`
+      + `<p class="note">Individual : chaque calque reçoit son propre verre (liseré sur la grenouille). Combined : le groupe devient un seul objet de verre.</p>`;
+  } else {
+    const k = SEL, r = R[k], dk = k === 'details' && R.varierDark, enDark = APP === 'dark' && dk, v = enDark ? R.darkDetails : r;
+    h = `<div class="titre"><span>${k === 'forme' ? 'Forme' : 'Détails'} · ${enDark ? 'variante Dark' : 'toutes apparences'}</span></div>`
+      + champ('Color', sel(enDark ? 'd.couleur' : k + '.couleur', [['auto','Automatic'],['#a9c4ff','Dark (bleu clair)'],['#fdfdfd','Blanc'],['#222222','Graphite']], v.couleur), dk && R.darkDetails.couleur !== r.couleur)
+      + champ('Opacity', `<input type="range" min="0" max="100" value="${r.opacite}" data-f="${k}.opacite">`);
+    if (k === 'details') h += champ('Blend Mode', sel(enDark ? 'd.fusion' : 'details.fusion', [['normal','Normal'],['darken','Darken'],['lighten','Lighten'],['multiply','Multiply']], v.fusion), dk && R.darkDetails.fusion !== r.fusion)
+      + `<div class="bascule"><span>Contour</span><button class="sw ${v.contour ? 'on' : ''}" data-sw="${enDark ? 'd.contour' : 'details.contour'}"></button></div>`
+      + champ('Échelle', `<input type="range" min="60" max="140" value="${v.echelle}" data-f="${enDark ? 'd.echelle' : 'details.echelle'}">`, dk && R.darkDetails.echelle !== r.echelle);
+    h += `<div class="bascule"><span>Liquid Glass</span><button class="sw ${r.verre ? 'on' : ''}" data-sw="${k}.verre"></button></div>`;
+    if (k === 'details') h += `<div class="bascule"><span>Varier pour Dark</span><button class="sw ${R.varierDark ? 'on' : ''}" data-sw="varierDark"></button></div>`
+      + `<p class="note">${R.varierDark ? 'En Dark, les détails ont leur propre couleur et leur contour : yeux et bouche ressortent sur la grenouille noire. Les deux autres apparences ne bougent pas.' : 'Sans variante, en Dark les détails prennent la couleur automatique de la forme : ils disparaissent.'}</p>`;
+  }
+  $('insp').innerHTML = h;
+}
+function poser(chemin, val){ const [a, b] = chemin.split('.'); if (a === 'varierDark'){ R.varierDark = val; return; }
+  const o = a === 'g' ? R.groupe : a === 'd' ? R.darkDetails : R[a]; o[b] = typeof o[b] === 'number' ? +val : val; }
+$('insp').addEventListener('input', e => { const f = e.target.dataset.f; if (f){ stop(); poser(f, e.target.value); rendu(); } });
+$('insp').addEventListener('click', e => { const s = e.target.dataset.sw; if (!s) return; stop(); const [a, b] = s.split('.'); const o = a === 'varierDark' ? null : a === 'g' ? R.groupe : a === 'd' ? R.darkDetails : R[a]; poser(s, o ? !o[b] : !R.varierDark); rendu(); });
+$('arbre').addEventListener('click', e => { stop(); const o = e.target.dataset.oeil; if (o){ R[o].visible = !R[o].visible; rendu(); return; } const d = e.target.closest('[data-k]'); if (d && d.dataset.k){ SEL = d.dataset.k; rendu(); } });
+$('apps').insertAdjacentHTML('beforeend', ['default','dark','mono'].map(a => `<button data-a="${a}" title="${a}"><svg viewBox="0 0 100 100" width="24"></svg></button>`).join(''));
+$('apps').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ stop(); APP = b.dataset.a; rendu(); } });
+$('fonds').innerHTML = FONDS.map(f => `<button title="${f.nom}" style="background:${f.css}"></button>`).join('');
+$('fonds').addEventListener('click', e => { const i = [...$('fonds').children].indexOf(e.target); if (i >= 0){ stop(); FOND = i; rendu(); } });
+function vignettesApps(){ [...$('apps').querySelectorAll('button')].forEach(b => { const s = b.querySelector('svg'); dessinIcone(s, b.dataset.a, FONDS[0], true); b.style.background = couleurs(b.dataset.a, FONDS[1]).face; }); }
+// ---------- lecture muette en boucle, dans l'ordre du post (coupée au premier geste ou en mouvement réduit) ----------
+const SCRIPT = [[0,'default',0,'details'],[3,'dark',0,'details'],[5.5,'mono',0,'details'],[8,'mono',2,'groupe'],[10,'mono',1,'groupe'],[12.5,'default',1,'details'],[14,'dark',1,'details'],[17,'dark',1,'details','sans'],[19,'dark',1,'details','avec']];
+let timer = null, i = 0;
+function stop(){ clearTimeout(timer); timer = null; }
+function pas(){ const [t, a, f, s, v] = SCRIPT[i]; APP = a; FOND = f; SEL = s; if (v) R.varierDark = v === 'avec'; rendu();
+  const n = SCRIPT[(i + 1) % SCRIPT.length]; const dt = ((n[0] || 22) - t)*1000; i = (i + 1) % SCRIPT.length; timer = setTimeout(pas, dt > 0 ? dt : 3000); }
+vignettesApps(); rendu();
+if (!RM) timer = setTimeout(pas, 1500);
+if (RM) document.querySelectorAll('#tuile svg g, #fond, #tuile').forEach(e => e.style.transition = 'none');
+</script>
+</body>
+</html>

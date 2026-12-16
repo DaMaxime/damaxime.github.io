@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · anneau qu'on lance, colline qui avale la page, galerie en diagonale (d'après @juli_fella)</title>
+<style>
+@font-face{font-family:Boska;src:url(../../fonts/Boska-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Supreme;src:url(../../fonts/Supreme-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Supreme;src:url(../../fonts/Supreme-500.woff2) format('woff2');font-weight:500;font-display:swap}
+:root{
+  --clair:#f2f2ee;--encre:#151510;--gris:#9e9e9a;--sombre:#111111;--vert:#33422d;--vert-bord:#45553b;
+  /* durées et courbes nommées (relevées sur le site source) */
+  --d-quick:.3s;--d-snap:.5s;--d-base:.8s;--d-slow:1.2s;
+  --expo-out:cubic-bezier(.16,1,.3,1);--back-out:cubic-bezier(.34,1.56,.64,1);--drift:cubic-bezier(.3,.9,.1,1);--in-out-quart:cubic-bezier(.76,0,.24,1)}
+*{box-sizing:border-box}
+html{background:var(--clair)}
+body{margin:0;color:var(--encre);font:400 14px/1.5 Supreme,system-ui,sans-serif}
+h2{font:400 clamp(26px,4.2vw,46px)/1.02 Boska,Georgia,serif;letter-spacing:-.02em;margin:0}
+h2 span{display:block;color:var(--gris)}
+.small{font-size:12.5px;color:#8b8b86;max-width:30ch}
+.small b{color:var(--encre);font-weight:500}
+nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:16px 22px;font-size:12px;z-index:20;mix-blend-mode:difference;color:#fff}
+/* ---- 1. anneau ---- */
+#orbite{height:100svh;position:relative;overflow:hidden;background:var(--clair)}
+#centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;z-index:2;pointer-events:none}
+#centre .small{margin:14px auto 0}
+#wrap{position:absolute;left:50%;top:50%;width:0;height:0}
+#ring{position:absolute;left:0;top:0;width:var(--D);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--D)/-2);border-radius:50%;cursor:grab;touch-action:pan-y}
+#ring:active{cursor:grabbing}
+.item{position:absolute;left:50%;top:50%;width:var(--S);height:var(--S);margin:calc(var(--S)/-2) 0 0 calc(var(--S)/-2)}
+.mask{width:100%;height:100%;will-change:transform}
+.mask.blob{clip-path:url(#forme);-webkit-clip-path:url(#forme)}
+.mask .img{width:100%;height:100%;background-size:cover;background-position:center}
+.mask svg{width:100%;height:100%;overflow:visible}
+#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:11px;color:#8b8b86;letter-spacing:.04em}
+/* ---- 2. colline ---- */
+#colline{height:260svh;position:relative;background:var(--clair)}
+#colline .stick{position:sticky;top:0;height:100svh;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#colline .t{position:absolute;left:22px;top:58px;z-index:2}
+#colline .cta{position:absolute;right:22px;bottom:30px;z-index:2;border:0;border-radius:999px;background:var(--encre);color:#fff;padding:9px 14px;font:500 12px Supreme;transition:transform var(--d-snap) var(--back-out)}
+#colline .cta:hover{transform:scale(.96)}
+#nuit{position:absolute;left:0;right:0;top:38%;text-align:center;color:#e9e9e2;opacity:0;z-index:2}
+#nuit h2 span{color:#6f6f69}
+/* ---- 3. galerie diagonale ---- */
+#diag{height:420svh;position:relative;background:var(--sombre);color:#e9e9e2}
+#diag .stick{position:sticky;top:0;height:100svh;overflow:hidden}
+.ph{position:absolute;left:0;top:0;border-radius:6px;overflow:hidden;will-change:transform;background:#222}
+.ph .img{width:100%;height:100%;background-size:cover;background-position:center}
+#legende{position:absolute;z-index:3;max-width:24ch}
+#legende h2 span{color:#6f6f69}
+#legende .small{color:#8a8a84;margin-top:12px}
+#compteur{position:absolute;right:22px;top:58px;font:400 clamp(40px,7vw,86px)/1 Boska,Georgia,serif;display:flex;overflow:hidden;height:1em;color:#e9e9e2}
+#compteur .col{display:flex;flex-direction:column;will-change:transform;line-height:1}
+#compteur .col span{height:1em;line-height:1}
+#compteur .sur{font-size:.32em;color:#6f6f69;align-self:flex-end;margin-left:.4em}
+footer{background:var(--sombre);color:#6f6f69;font-size:11px;padding:28px 22px 34px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer a{color:#b8b8b0}
+@media (max-width:700px){
+  #centre .small{max-width:19ch;font-size:11.5px;margin-top:8px}
+  #centre h2{font-size:24px}
+  #compteur{top:52px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- carré arrondi « découpé à la main » : coins inégaux, côtés légèrement bombés -->
+  <clipPath id="forme" clipPathUnits="objectBoundingBox"><path d="M.2,.03 C.42,-.01 .66,.01 .84,.06 C.97,.1 1.01,.24 .99,.46 C.98,.7 .97,.86 .86,.95 C.7,1.01 .4,1 .18,.96 C.05,.93 .01,.8 .02,.55 C.02,.32 .02,.09 .2,.03Z"/></clipPath>
+</defs></svg>
+<nav><span>Herbier · vitrine</span><span>Démo</span></nav>
+
+<section id="orbite" aria-label="Anneau de dix pièces">
+  <div id="centre"><h2>Dix pièces,<span>un seul hiver.</span></h2><p class="small">Tout ce qui sert l'hiver est porté <b>une saison entière</b> avant de partir.</p></div>
+  <div id="wrap"><div id="ring"></div></div>
+  <div id="hint">glisse l'anneau et lâche-le · ou fais défiler</div>
+</section>
+
+<section id="colline" aria-label="Transition par la colline"><div class="stick">
+  <canvas id="cv"></canvas>
+  <div class="t"><h2>Le soir<span>sur la lande</span></h2></div>
+  <button class="cta" type="button">Réserver une nuit</button>
+  <div id="nuit"><h2>Rentrer<span>à la nuit tombée.</span></h2></div>
+</div></section>
+
+<section id="diag" aria-label="Galerie en diagonale"><div class="stick">
+  <div id="compteur" aria-live="polite"><div class="col" id="c1"></div><div class="col" id="c2"></div><span class="sur">/ 06</span></div>
+  <div id="legende"><h2 id="lg-t">Col<span>du matin</span></h2><p class="small" id="lg-p"></p></div>
+</div></section>
+<footer><span>Images peintes en code pour la démo. Courbes : expo-out (.16,1,.3,1), back-out (.34,1.56,.64,1).</span><span>Mécanisme vu chez <a href="https://www.instagram.com/p/DgIN8mMIIa0/" target="_blank" rel="noopener">@juli_fella</a> (Annnimate) — refait par l'Herbier</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/InertiaPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin, CustomEase);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+CustomEase.create('expoOut', 'M0,0 C0.16,1 0.3,1 1,1');
+const $ = id => document.getElementById(id);
+
+// ---------- « photos » peintes en code : collines en couches, ciel, astre, grain ----------
+function rnd(seed){ let s = seed; return () => (s = (s*16807) % 2147483647) / 2147483647; }
+function peindre(seed, pal, w=420, h=420){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), r = rnd(seed*977+13);
+  const g = x.createLinearGradient(0,0,0,h); g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]); x.fillStyle = g; x.fillRect(0,0,w,h);
+  x.fillStyle = pal[2]; x.globalAlpha = .9; x.beginPath(); x.arc(w*(.25+r()*.5), h*(.22+r()*.2), w*(.06+r()*.06), 0, 7); x.fill(); x.globalAlpha = 1;
+  for (let k = 0; k < 4; k++){
+    const base = h*(.45 + k*.15), amp = h*(.05 + r()*.08), f = 1 + r()*2.5, ph = r()*6;
+    x.fillStyle = pal[3+k] || pal[pal.length-1]; x.beginPath(); x.moveTo(0,h);
+    for (let i = 0; i <= 40; i++){ const u = i/40; x.lineTo(u*w, base - amp*Math.sin(u*f*3.1+ph) - amp*.4*Math.sin(u*9+ph*2)); }
+    x.lineTo(w,h); x.fill();
+  }
+  const img = x.getImageData(0,0,w,h), d = img.data; for (let i = 0; i < d.length; i += 4){ const n = (r()-.5)*18; d[i]+=n; d[i+1]+=n; d[i+2]+=n; } x.putImageData(img,0,0);
+  return c.toDataURL('image/jpeg', .82);
+}
+const PALS = [
+  ['#c9d3d6','#eef0ea','#fbf6e6','#9aa8a6','#6e7f7b','#43524f','#25302e'],
+  ['#2b2f3a','#5b4a52','#e9c9a3','#463c44','#2f2a33','#1d1a20','#121014'],
+  ['#e6c7a8','#f3e2cf','#fff3dc','#b98c6c','#8a5d45','#5b3a2c','#2e1f19'],
+  ['#9fb3a2','#dfe6d6','#f6f4e8','#6f8a6f','#4b6a4f','#2f4834','#1b2b1f'],
+  ['#3d4b5c','#8b97a3','#dfe3e2','#56636f','#3a4652','#25303a','#151c23'],
+  ['#d9b9b2','#f1e2dc','#fff7ec','#a9847e','#7d5c58','#523b39','#2b1f1e'],
+  ['#7a1f1c','#b2483a','#f2c4a0','#6b211d','#4e1714','#300d0b','#1b0706'],
+  ['#1f3b38','#5f8f86','#e7efe6','#2f5a53','#21423d','#152c29','#0b1a18'],
+];
+// objets détourés (sans cadre), dessinés en SVG
+const OBJETS = [
+  `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#151510" stroke-width="7"/><circle cx="50" cy="50" r="6" fill="#151510"/>${Array.from({length:12},(_,i)=>`<line x1="50" y1="50" x2="${50+38*Math.cos(i*Math.PI/6)}" y2="${50+38*Math.sin(i*Math.PI/6)}" stroke="#151510" stroke-width="1.4"/>`).join('')}</svg>`,
+  `<svg viewBox="0 0 100 100"><rect x="30" y="8" width="40" height="84" rx="20" fill="none" stroke="#151510" stroke-width="7"/><line x1="70" y1="30" x2="58" y2="44" stroke="#151510" stroke-width="5"/></svg>`,
+  `<svg viewBox="0 0 100 100"><path d="M24 30h46v38a18 18 0 0 1-18 18H42a18 18 0 0 1-18-18z" fill="#151510"/><path d="M70 40h6a12 12 0 0 1 0 24h-6" fill="none" stroke="#151510" stroke-width="6"/><path d="M38 12c-6 6 6 10 0 16M52 12c-6 6 6 10 0 16" fill="none" stroke="#9e9e9a" stroke-width="3"/></svg>`,
+  `<svg viewBox="0 0 100 100"><g stroke="#151510" stroke-width="5" stroke-linecap="round">${[0,60,120].map(a=>`<line x1="50" y1="10" x2="50" y2="90" transform="rotate(${a} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="7" fill="#f2f2ee" stroke="#151510" stroke-width="4"/></svg>`,
+];
+
+// ---------- 1. anneau : défilement + glisser/lancer, photos droites, formes qui s'étirent ----------
+const ring = $('ring'), wrap = $('wrap');
+const N = 10, items = [];
+for (let i = 0; i < N; i++){
+  const it = document.createElement('div'); it.className = 'item';
+  const m = document.createElement('div'), obj = [1,4,6,8].indexOf(i);
+  if (obj >= 0){ m.className = 'mask'; m.innerHTML = `<div class="img" style="background:none">${OBJETS[obj]}</div>`; }
+  else { m.className = 'mask blob'; m.innerHTML = `<div class="img" style="background-image:url(${peindre(i+3, PALS[i%PALS.length], 240, 240)})"></div>`; }
+  it.append(m); ring.append(it); items.push({ it, m, img:m.firstChild, a:i/N*360 });
+}
+function placer(){
+  const w = innerWidth, h = innerHeight, mob = w < 700;
+  const D = mob ? w*.96 : Math.min(w*.85, h*.86), S = mob ? w*.16 : Math.min(w*.12, h*.15);
+  ring.style.setProperty('--D', D+'px'); ring.style.setProperty('--S', S+'px');
+  for (const o of items) o.it.style.transform = `rotate(${o.a}deg) translateY(${-D/2 + S*.62}px)`;
+}
+placer(); addEventListener('resize', placer);
+// défilement : l'anneau tourne pendant que la section est épinglée
+gsap.to(wrap, { rotation:-150, ease:'none', scrollTrigger:{ trigger:'#orbite', start:'top top', end:'+=120%', pin:true, scrub:RM ? true : .8 } });
+// glisser et lancer
+Draggable.create(ring, { type:'rotation', inertia:!RM, throwResistance:2600, trigger:'#orbite', allowNativeTouchScrolling:true });
+let prevTot = 0, vel = 0;
+gsap.ticker.add((t, dt) => {
+  const tot = gsap.getProperty(wrap, 'rotation') + gsap.getProperty(ring, 'rotation');
+  const v = (tot - prevTot) / Math.max(1, dt) * 16.7; prevTot = tot; vel += (v - vel)*.25;
+  const s = RM ? 0 : Math.min(.24, Math.abs(vel)*.03);
+  for (const o of items){
+    o.m.style.transform = `scale(${1+s},${1-s*.45})`;              // la forme s'étire selon la vitesse angulaire
+    o.img.style.transform = `scale(${1/(1+s)},${1/(1-s*.45)}) rotate(${-(tot + o.a)}deg)`; // la photo reste droite
+  }
+});
+
+// ---------- 2. colline floue qui monte et avale la page (canvas, scrub) ----------
+const cv = $('cv'), cx = cv.getContext('2d');
+// cloche de Gauss peinte en basse définition puis agrandie : le lissage donne le bord flou (≈ 15 % de la hauteur)
+const low = document.createElement('canvas'), lx = low.getContext('2d');
+function cloche(x, w, h, base, A, sig, col){
+  x.fillStyle = col; x.beginPath(); x.moveTo(0, h);
+  for (let i = 0; i <= 64; i++){ const u = i/64*w; x.lineTo(u, base - A*Math.exp(-((u-w/2)**2)/(2*sig*sig))); }
+  x.lineTo(w, h); x.closePath(); x.fill();
+}
+// flou par boîtes séparables (3 passes ≈ gaussien), sur l'image basse définition : quelques milliers de pixels seulement
+function flou(x, w, h, r){
+  const im = x.getImageData(0,0,w,h), d = im.data, t = new Float32Array(w*h*3), u = new Float32Array(w*h*3);
+  for (let i = 0, j = 0; i < d.length; i += 4, j += 3){ t[j] = d[i]; t[j+1] = d[i+1]; t[j+2] = d[i+2]; }
+  const pass = (src, dst, horiz) => { const n = horiz ? w : h, m = horiz ? h : w;
+    for (let a = 0; a < m; a++) for (let c = 0; c < 3; c++){ let acc = 0;
+      const idx = b => 3*(horiz ? a*w + Math.min(n-1, Math.max(0, b)) : Math.min(n-1, Math.max(0, b))*w + a) + c;
+      for (let b = -r; b <= r; b++) acc += src[idx(b)];
+      for (let b = 0; b < n; b++){ dst[idx(b)] = acc/(2*r+1); acc += src[idx(b+r+1)] - src[idx(b-r)]; } } };
+  for (let k = 0; k < 3; k++){ pass(t, u, true); pass(u, t, false); }
+  for (let i = 0, j = 0; i < d.length; i += 4, j += 3){ d[i] = t[j]; d[i+1] = t[j+1]; d[i+2] = t[j+2]; }
+  x.putImageData(im, 0, 0);
+}
+function colline(p){
+  const dpr = Math.min(2, devicePixelRatio||1), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+  const k = 8, lw = Math.ceil(w/k), lh = Math.ceil(h/k); if (low.width !== lw){ low.width = lw; low.height = lh; }
+  const e = gsap.parseEase('power2.in')(p), bw = Math.max(lw, lh*.75);
+  lx.fillStyle = '#f2f2ee'; lx.fillRect(0,0,lw,lh);
+  const base = lh*(1.02 - .1*p), A = lh*(.5 + 2.4*e), sig = bw*(.13 + 1.1*e);
+  cloche(lx, lw, lh, base + lh*.04, A*1.08, sig*1.25, '#6d7f62');
+  cloche(lx, lw, lh, base, A, sig*1.05, '#45553b');
+  cloche(lx, lw, lh, base + lh*.05, A*.92, sig*.85, '#33422d');
+  cloche(lx, lw, lh, base + lh*.12, A*.85, sig*.7, '#111111');
+  flou(lx, lw, lh, Math.max(2, Math.round(lh*.06)));
+  cx.setTransform(1,0,0,1,0,0); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  cx.drawImage(low, 0, 0, lw, lh, -k*dpr, -k*dpr, cv.width + 2*k*dpr, cv.height + 2*k*dpr);
+}
+const hill = { p:0 };
+gsap.to(hill, { p:1, ease:'none', onUpdate:() => colline(hill.p), scrollTrigger:{ trigger:'#colline', start:'top top', end:'bottom bottom', scrub:RM ? true : .6 } });
+gsap.to('#nuit', { opacity:1, y:-10, ease:'none', scrollTrigger:{ trigger:'#colline', start:'70% bottom', end:'bottom bottom', scrub:true } });
+gsap.to(['#colline .t', '#colline .cta'], { opacity:0, ease:'none', scrollTrigger:{ trigger:'#colline', start:'60% bottom', end:'78% bottom', scrub:true } });
+colline(0); addEventListener('resize', () => colline(hill.p));
+
+// ---------- 3. galerie diagonale : vignette haut-gauche, courante au centre, suivante bas-droite ----------
+const ETAPES = [
+  ['Col','du matin','Montée à l’aube, brouillard au fond des vallons.'],
+  ['Lac','sans vent','Le miroir dure une heure, pas plus.'],
+  ['Crête','orange','On s’arrête là où la lumière tourne.'],
+  ['Bois','du nord','Mousse, silence, sol qui amortit le pas.'],
+  ['Baie','des cendres','Le sable est gris, la mer plus claire que le ciel.'],
+  ['Retour','à la nuit','Les derniers kilomètres à la frontale.'],
+];
+const stick = document.querySelector('#diag .stick'), phs = ETAPES.map((e, i) => {
+  const d = document.createElement('div'); d.className = 'ph'; d.innerHTML = `<div class="img" style="background-image:url(${peindre(40+i*7, PALS[(i*3+1)%PALS.length], 640, 480)})"></div>`;
+  stick.append(d); return d; });
+for (let k = 1; k <= 2; k++){ const c = $('c'+k); c.innerHTML = (k === 1 ? '0' : '123456').split('').map(n => `<span>${n}</span>`).join(''); }
+let cur = -1;
+function slots(){
+  const w = innerWidth, h = innerHeight, mob = w < 700, th = mob ? w*.3 : w*.22*.62;
+  const big = mob ? { w:w*.78, h:w*.78*.75 } : { w:w*.42, h:w*.42*.72 };
+  return {
+    prev:{ x:22, y:mob ? 110 : 70, w:th, h:th*.75, o:.55 },
+    cur:{ x:mob ? (w-big.w)/2 : w*.3, y:mob ? h*.28 : (h-big.h)/2 + 10, w:big.w, h:big.h, o:1 },
+    next:{ x:w - th - 22, y:h - th*.75 - (mob ? 30 : 34), w:th, h:th*.75, o:.8 },
+    gonePrev:{ x:-th, y:-th, w:th*.6, h:th*.45, o:0 }, goneNext:{ x:w+20, y:h+20, w:th, h:th*.75, o:0 },
+    leg: mob ? { x:22, y:h*.28 + big.h + 18 } : { x:w*.3 + big.w + 34, y:(h-big.h)/2 + 10 }
+  };
+}
+function aller(i, inst){
+  if (i === cur && !inst) return; cur = i; const S = slots(), dur = (RM || inst) ? 0 : .9;
+  phs.forEach((p, k) => { const s = k === i ? S.cur : k === i-1 ? S.prev : k === i+1 ? S.next : k < i ? S.gonePrev : S.goneNext;
+    gsap.to(p, { x:s.x, y:s.y, width:s.w, height:s.h, opacity:s.o, duration:dur, ease:'expoOut', overwrite:true }); });
+  gsap.set('#legende', { left:S.leg.x, top:S.leg.y });
+  const [a, b, c] = ETAPES[i]; $('lg-t').innerHTML = `${a}<span>${b}</span>`; $('lg-p').textContent = c;
+  gsap.fromTo('#legende', { opacity:0, y:14 }, { opacity:1, y:0, duration:dur, ease:'expoOut' });
+  const fs = parseFloat(getComputedStyle($('compteur')).fontSize);
+  gsap.to('#c2', { y:-i*fs, duration:dur, ease:'expoOut' }); // le numéro roule
+}
+ScrollTrigger.create({ trigger:'#diag', start:'top top', end:'bottom bottom', onUpdate:st => aller(Math.min(ETAPES.length-1, Math.floor(st.progress*ETAPES.length))) });
+aller(0, true);
+addEventListener('resize', () => aller(cur, true));
+</script>
+</body>
+</html>

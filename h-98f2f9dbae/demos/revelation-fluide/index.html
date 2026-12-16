@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · révélation par fluide et clip-path au défilement (d'après @charles.unemployed)</title>
+<style>
+@font-face{font-family:Supreme;src:url(../../fonts/Supreme-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Supreme;src:url(../../fonts/Supreme-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Gloock;src:url(../../fonts/Gloock.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5f4ef;color:#141414;font:400 14px/1.5 Supreme,system-ui,sans-serif}
+#hero{position:relative;height:100svh;min-height:520px;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+header{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;z-index:2;pointer-events:none}
+header .logo{font:400 22px/0.9 Gloock,Georgia,serif;letter-spacing:-.01em;text-transform:uppercase}
+header .store{pointer-events:auto;background:#d4ff3a;border:0;border-radius:6px;padding:7px 12px;font:500 12px Supreme;letter-spacing:.04em}
+.legende{position:absolute;left:22px;bottom:22px;max-width:340px;z-index:2;pointer-events:none}
+.legende b{display:block;font:500 12px Supreme;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.legende p{margin:0;color:#4a4a46}
+#idx{position:absolute;right:22px;bottom:22px;z-index:2;font:500 11px ui-monospace,Menlo,monospace;color:#77756c;text-align:right}
+#clip{height:240svh;position:relative;background:#f5f4ef}
+#clip .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+#clip .image{position:absolute;inset:0;background-size:cover;background-position:center;clip-path:inset(50% 0 50% 0);will-change:clip-path}
+#clip .legende{color:#fff;mix-blend-mode:difference}
+#clip .legende p{color:#ddd}
+@media (max-width:700px){#idx{display:none}}
+footer{padding:26px 22px 34px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:#77756c}
+footer a{color:#141414}
+</style>
+</head>
+<body>
+<section id="hero">
+  <canvas id="gl" aria-label="Casque blanc ; le curseur remue un fluide qui découvre la livrée peinte dessous"></canvas>
+  <header><span class="logo">Herbier<br>Racing</span><button class="store" type="button">STORE</button></header>
+  <div class="legende"><b>1 · Révélation par fluide</b><p>Le curseur remue un fluide ; sa densité sert de masque et découvre la livrée peinte sous le casque blanc.</p></div>
+  <div id="idx">déclencheur : curseur · objet : casque · transformation : masque liquide</div>
+</section>
+<section id="clip"><div class="stick">
+  <div class="image" id="cimg"></div>
+  <div class="legende"><b>8 · Révélation par clip-path</b><p>Le défilement ouvre une ligne horizontale jusqu'au plein écran : clip-path inset(50% 0 50% 0) → inset(0).</p></div>
+</div></section>
+<footer><span>Images dessinées en code pour la démo.</span><span>Mécanisme vu chez <a href="https://www.instagram.com/p/DgS-GIaSB0z/" target="_blank" rel="noopener">@charles.unemployed</a> (effet de landonorris.com par OFF+BRAND) — refait par l'Herbier</span></footer>
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- deux images du même objet, dessinées en code ----------
+function casque(livree, W, H){
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#f5f4ef'; x.fillRect(0,0,W,H);
+  const s = W < H ? W*.36 : Math.min(W*.9, H*1.1)*.3, cx = W/2, cy = H*.53;
+  x.save(); x.translate(cx, cy);
+  // ombre portée douce
+  x.fillStyle = 'rgba(0,0,0,.08)'; x.beginPath(); x.ellipse(0, s*.98, s*.95, s*.12, 0, 0, 7); x.fill();
+  // coque : profil de casque intégral (arrière à gauche, mentonnière à droite)
+  const coque = new Path2D(); coque.moveTo(-s*.95, s*.25); coque.bezierCurveTo(-s*1.05, -s*.55, -s*.45, -s*1.02, s*.18, -s*.95);
+  coque.bezierCurveTo(s*.78, -s*.86, s*1.02, -s*.35, s*.98, s*.18); coque.bezierCurveTo(s*.96, s*.55, s*.82, s*.84, s*.5, s*.9);
+  coque.lineTo(-s*.55, s*.9); coque.bezierCurveTo(-s*.85, s*.82, -s*.92, s*.55, -s*.95, s*.25); coque.closePath();
+  const g = x.createRadialGradient(-s*.2, -s*.55, s*.1, 0, 0, s*1.3);
+  if (livree){ g.addColorStop(0, '#fff36a'); g.addColorStop(.6, '#e8cf1f'); g.addColorStop(1, '#a88f00'); }
+  else { g.addColorStop(0, '#ffffff'); g.addColorStop(.6, '#e7e6e1'); g.addColorStop(1, '#b8b7b1'); }
+  x.fillStyle = g; x.fill(coque);
+  if (livree){
+    x.save(); x.clip(coque);
+    x.fillStyle = '#141414';
+    for (let i = -6; i < 8; i++){ x.beginPath(); x.moveTo(-s*1.2 + i*s*.32, s); x.bezierCurveTo(-s*.9 + i*s*.32, s*.2, -s*.2 + i*s*.3, -s*.2, -s*.1 + i*s*.34, -s*1.2); x.lineWidth = s*.07; x.strokeStyle = '#141414'; x.stroke(); }
+    x.fillStyle = '#141414'; x.beginPath(); x.ellipse(-s*.35, -s*.05, s*.42, s*.42, 0, 0, 7); x.fill();
+    x.fillStyle = '#fff36a'; x.font = `700 ${s*.34}px Supreme, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('04', -s*.35, -s*.03);
+    x.fillStyle = '#d4ff3a'; x.fillRect(-s, s*.62, s*2, s*.1);
+    x.restore();
+  }
+  // visière
+  const vis = new Path2D(); vis.moveTo(s*.05, -s*.42); vis.bezierCurveTo(s*.5, -s*.5, s*.9, -s*.36, s*.97, -s*.02); vis.lineTo(s*.96, s*.18); vis.bezierCurveTo(s*.6, s*.22, s*.2, s*.18, s*.02, s*.1); vis.closePath();
+  const vg = x.createLinearGradient(0, -s*.5, 0, s*.2);
+  if (livree){ vg.addColorStop(0, '#7a3cff'); vg.addColorStop(.5, '#ff4fa3'); vg.addColorStop(1, '#ffb347'); } else { vg.addColorStop(0, '#2b2b2b'); vg.addColorStop(1, '#0d0d0d'); }
+  x.fillStyle = vg; x.fill(vis);
+  x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.moveTo(s*.2, -s*.38); x.bezierCurveTo(s*.5, -s*.44, s*.75, -s*.36, s*.85, -s*.22); x.lineTo(s*.8, -s*.18); x.bezierCurveTo(s*.6, -s*.3, s*.4, -s*.33, s*.2, -s*.32); x.fill();
+  x.strokeStyle = livree ? '#141414' : '#9a9993'; x.lineWidth = s*.02; x.stroke(vis);
+  // reflet de studio
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(-s*.35, -s*.62, s*.28, s*.08, -.35, 0, 7); x.fill();
+  x.restore();
+  return c;
+}
+
+// ---------- fluide WebGL2 : vitesse + densité, advection semi-lagrangienne, projection de pression ----------
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl2', { alpha:false, antialias:false, premultipliedAlpha:false });
+const VS = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv = p*.5+.5; gl_Position = vec4(p,0,1); }`;
+const FS = {
+advect:`#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D v, q; uniform vec2 px; uniform float dt, diss;
+void main(){ vec2 c = uv - dt*texture(v,uv).xy*px; o = diss*texture(q,c); }`,
+splat:`#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D q; uniform vec2 pt; uniform vec3 val; uniform float r, asp;
+void main(){ vec2 d = uv-pt; d.x *= asp; float g = exp(-dot(d,d)/r); o = texture(q,uv) + vec4(val*g,0.); }`,
+div:`#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D v; uniform vec2 px;
+void main(){ float l=texture(v,uv-vec2(px.x,0)).x, r=texture(v,uv+vec2(px.x,0)).x, b=texture(v,uv-vec2(0,px.y)).y, t=texture(v,uv+vec2(0,px.y)).y; o=vec4(.5*(r-l+t-b),0,0,1); }`,
+pres:`#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D pr, dv; uniform vec2 px;
+void main(){ float l=texture(pr,uv-vec2(px.x,0)).x, r=texture(pr,uv+vec2(px.x,0)).x, b=texture(pr,uv-vec2(0,px.y)).x, t=texture(pr,uv+vec2(0,px.y)).x; o=vec4((l+r+b+t-texture(dv,uv).x)*.25,0,0,1); }`,
+grad:`#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D pr, v; uniform vec2 px;
+void main(){ float l=texture(pr,uv-vec2(px.x,0)).x, r=texture(pr,uv+vec2(px.x,0)).x, b=texture(pr,uv-vec2(0,px.y)).x, t=texture(pr,uv+vec2(0,px.y)).x; o=vec4(texture(v,uv).xy-.5*vec2(r-l,t-b),0,1); }`,
+show:`#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D a, b, d;
+void main(){ vec2 t = vec2(uv.x, 1.-uv.y); float m = texture(d,uv).x;
+  float k = smoothstep(.32,.4,m);                           // densité du fluide → masque alpha net
+  vec3 c = mix(texture(a,t).rgb, texture(b,t).rgb, k);
+  o = vec4(c,1); }`};
+let ok = !!gl && !!gl.getExtension('EXT_color_buffer_float');
+if (gl) gl.getExtension('OES_texture_float_linear');
+const P = {};
+function prog(fs){ const p = gl.createProgram(); for (const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){ const sh = gl.createShader(t); gl.shaderSource(sh,s); gl.compileShader(sh); gl.attachShader(p,sh); }
+  gl.bindAttribLocation(p,0,'p'); gl.linkProgram(p); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i=0;i<n;i++){ const a = gl.getActiveUniform(p,i); u[a.name] = gl.getUniformLocation(p,a.name); } return { p, u }; }
+let SW, SH, vel, den, prs, dvg, texA, texB, buf;
+function fbo(w,h){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);
+  for (const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,f); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; }
+const dbl = (w,h) => { let a = fbo(w,h), b = fbo(w,h); return { get r(){ return a; }, get w(){ return b; }, swap(){ [a,b] = [b,a]; } }; };
+function imgTex(c){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); return t; }
+function setup(){
+  const dpr = Math.min(2, devicePixelRatio||1), W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  const base = 192; SW = Math.round(W > H ? base*W/H : base); SH = Math.round(W > H ? base : base*H/W);
+  vel = dbl(SW,SH); den = dbl(SW,SH); prs = dbl(SW,SH); dvg = fbo(SW,SH);
+  const iw = Math.min(1600, cv.width), ih = Math.round(iw*cv.height/cv.width);
+  texA = imgTex(casque(false, iw, ih)); texB = imgTex(casque(true, iw, ih));
+}
+function bindT(unit, t){ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D, t); return unit; }
+function run(pr, target, set){ gl.useProgram(pr.p); set(pr.u); gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.f : null); gl.viewport(0,0, target ? SW : cv.width, target ? SH : cv.height); gl.drawArrays(gl.TRIANGLES,0,3); }
+const splats = [];
+function step(dt){
+  const px = [1/SW, 1/SH];
+  run(P.advect, vel.w, u => { gl.uniform1i(u.v, bindT(0, vel.r.t)); gl.uniform1i(u.q, bindT(0, vel.r.t)); gl.uniform2f(u.px, ...px); gl.uniform1f(u.dt, dt*60); gl.uniform1f(u.diss, .985); }); vel.swap();
+  while (splats.length){ const s = splats.shift();
+    run(P.splat, vel.w, u => { gl.uniform1i(u.q, bindT(0, vel.r.t)); gl.uniform2f(u.pt, s.x, s.y); gl.uniform3f(u.val, s.dx, s.dy, 0); gl.uniform1f(u.r, .0011); gl.uniform1f(u.asp, SW/SH); }); vel.swap();
+    run(P.splat, den.w, u => { gl.uniform1i(u.q, bindT(0, den.r.t)); gl.uniform2f(u.pt, s.x, s.y); gl.uniform3f(u.val, s.a, 0, 0); gl.uniform1f(u.r, .0016); gl.uniform1f(u.asp, SW/SH); }); den.swap(); }
+  run(P.div, dvg, u => { gl.uniform1i(u.v, bindT(0, vel.r.t)); gl.uniform2f(u.px, ...px); });
+  for (let i = 0; i < 20; i++){ run(P.pres, prs.w, u => { gl.uniform1i(u.pr, bindT(0, prs.r.t)); gl.uniform1i(u.dv, bindT(1, dvg.t)); gl.uniform2f(u.px, ...px); }); prs.swap(); }
+  run(P.grad, vel.w, u => { gl.uniform1i(u.pr, bindT(0, prs.r.t)); gl.uniform1i(u.v, bindT(1, vel.r.t)); gl.uniform2f(u.px, ...px); }); vel.swap();
+  run(P.advect, den.w, u => { gl.uniform1i(u.v, bindT(0, vel.r.t)); gl.uniform1i(u.q, bindT(1, den.r.t)); gl.uniform2f(u.px, ...px); gl.uniform1f(u.dt, dt*60); gl.uniform1f(u.diss, .982); }); den.swap();
+  run(P.show, null, u => { gl.uniform1i(u.a, bindT(0, texA)); gl.uniform1i(u.b, bindT(1, texB)); gl.uniform1i(u.d, bindT(2, den.r.t)); });
+}
+// ---------- curseur (et doigt) : chaque déplacement injecte de la vitesse et de la densité ----------
+let last = null, idleT = 0;
+function push(x, y, auto){
+  const r = cv.getBoundingClientRect(), u = (x - r.left)/r.width, v = 1 - (y - r.top)/r.height;
+  if (last){ const dx = (u - last.u)*SW, dy = (v - last.v)*SH, n = Math.max(1, Math.ceil(Math.hypot(dx,dy)/2));
+    for (let i = 1; i <= n; i++){ const k = i/n; splats.push({ x:last.u + (u-last.u)*k, y:last.v + (v-last.v)*k, dx:dx*2.2/n*3, dy:dy*2.2/n*3, a:.9/Math.sqrt(n)+.25 }); } }
+  last = { u, v }; if (!auto) idleT = 0;
+}
+cv.addEventListener('pointermove', e => push(e.clientX, e.clientY));
+cv.addEventListener('pointerdown', e => { last = null; push(e.clientX, e.clientY); });
+cv.addEventListener('pointerleave', () => last = null);
+
+// ---------- repli sans flottants : masque peint en 2D, qui s'efface ----------
+let fb = null;
+function repli(){
+  cv.style.display = 'none'; const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none'; cv.after(c);
+  const W = c.width = cv.clientWidth, H = c.height = cv.clientHeight, x = c.getContext('2d'), A = casque(false, W, H), B = casque(true, W, H);
+  const m = document.createElement('canvas'); m.width = W; m.height = H; const mx = m.getContext('2d');
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+  fb = { c, x, A, B, m, mx, W, H, tmp, tx:tmp.getContext('2d') };
+  c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); mx.fillStyle = '#000'; mx.beginPath(); mx.arc(e.clientX-r.left, e.clientY-r.top, 46, 0, 7); mx.fill(); });
+}
+if (ok){ P.advect = prog(FS.advect); P.splat = prog(FS.splat); P.div = prog(FS.div); P.pres = prog(FS.pres); P.grad = prog(FS.grad); P.show = prog(FS.show);
+  buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  setup(); addEventListener('resize', setup);
+} else repli();
+
+let t0 = performance.now(), ghost = 0;
+function loop(now){
+  const dt = Math.min(.033, (now - t0)/1000); t0 = now; idleT += dt;
+  // sans geste depuis 1,5 s : un curseur fantôme dessine une boucle pour montrer l'effet (coupé si mouvement réduit)
+  if (!RM && idleT > 1.5){ ghost += dt; const r = (fb ? fb.c : cv).getBoundingClientRect();
+    push(r.left + r.width*(.5 + .22*Math.sin(ghost*1.3)), r.top + r.height*(.5 + .2*Math.sin(ghost*2.1+.6)), true); }
+  if (ok) step(dt);
+  else if (fb){ const { x, A, B, m, mx, W, H } = fb; mx.globalCompositeOperation = 'destination-out'; mx.fillStyle = 'rgba(0,0,0,.04)'; mx.fillRect(0,0,W,H); mx.globalCompositeOperation = 'source-over';
+    const { tmp, tx } = fb; tx.globalCompositeOperation = 'source-over'; tx.clearRect(0,0,W,H); tx.drawImage(m,0,0); tx.globalCompositeOperation = 'source-in'; tx.drawImage(B,0,0);
+    x.drawImage(A,0,0); x.drawImage(tmp,0,0); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- 8 · clip-path : une ligne qui s'ouvre au défilement ----------
+(function(){
+  const c = document.createElement('canvas'), W = c.width = 1400, H = c.height = 900, x = c.getContext('2d');
+  const g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#16161a'); g.addColorStop(1,'#3a3a40'); x.fillStyle = g; x.fillRect(0,0,W,H);
+  for (let i = 0; i < 9; i++){ x.strokeStyle = `rgba(212,255,58,${.15 + i*.08})`; x.lineWidth = 2 + i; x.beginPath(); x.moveTo(-50, H*(.2 + i*.08)); x.bezierCurveTo(W*.3, H*(.1 + i*.1), W*.6, H*(.9 - i*.05), W+50, H*(.5 + i*.04)); x.stroke(); }
+  x.fillStyle = '#f5f4ef'; x.font = '400 150px Gloock, Georgia, serif'; x.fillText('Virage 4', 80, H*.82);
+  const el = document.getElementById('cimg'); el.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .85)})`;
+  const sec = document.getElementById('clip');
+  function maj(){ const r = sec.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top/(r.height - innerHeight)));
+    const e = RM ? (p > .1 ? 1 : 0) : 1 - Math.pow(1 - p, 2), v = 50*(1 - e); el.style.clipPath = `inset(${v}% 0 ${v}% 0)`; }
+  addEventListener('scroll', maj, { passive:true }); maj();
+})();
+</script>
+</body>
+</html>

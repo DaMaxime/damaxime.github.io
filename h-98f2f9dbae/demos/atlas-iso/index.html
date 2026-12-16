@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · atlas isométrique d'un système (d'après system-atlas)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E6DFBE;--paper-2:#DCD4AF;--ink:#17170F;--ink-2:#6E6B54;--rule:#B9B293;--ghost:#8E8A70;--face:#EFE9CC;--grid:#CFC8A3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:13px/1.5 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow:hidden}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:22px 40px 14px;gap:14px;max-width:1240px;margin:0 auto}
+header{display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:start}
+.kick{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+h1{grid-column:1;margin:0;font:500 clamp(19px,2.1vw,26px)/1.2 inherit;letter-spacing:-.01em}
+#lede{grid-column:1;margin:0;color:var(--ink);font-size:clamp(12.5px,1.3vw,15px)}
+#pips{grid-row:1;grid-column:2;display:flex;gap:3px}
+#pips i{width:11px;height:11px;border:1.5px solid var(--ink);display:block}
+#pips i.on{background:var(--ink);box-shadow:inset 0 0 0 1.5px var(--paper)}
+#frame{position:relative;border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--paper);min-height:0;overflow:hidden}
+svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.n{cursor:pointer}
+.n .top{fill:var(--face)}.n .l{fill:url(#hl)}.n .r{fill:url(#hd)}
+.n path{stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.n.ghost path{fill:none!important;stroke:var(--ghost);stroke-dasharray:4 3}
+.n.ghost .tag rect{stroke:var(--ghost);stroke-dasharray:3 2}.n.ghost text{fill:var(--ghost)}
+.n.dim{opacity:.32}
+.n.pin path{stroke-width:2.2}
+.tag rect{fill:var(--face);stroke:var(--ink);stroke-width:1}
+.tag text{font:500 8.5px "IBM Plex Mono",monospace;letter-spacing:.06em;fill:var(--ink)}
+.code rect{fill:var(--face);stroke:var(--ink);stroke-width:1}.code text{font:600 9px "IBM Plex Mono",monospace;fill:var(--ink)}
+.halo{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:4 4;animation:halo 1.6s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.9}50%{opacity:.25}}
+.flow{fill:none;stroke:var(--ink);stroke-width:1.3}
+.flow.ghost{stroke:var(--ghost);stroke-dasharray:4 3}
+.grid line{stroke:var(--grid);stroke-width:.8}
+.pk{cursor:pointer}.pk rect{fill:var(--ink)}.pk text{font:500 8.5px "IBM Plex Mono",monospace;fill:var(--paper)}
+#tip{position:absolute;max-width:330px;padding:9px 12px;background:var(--ink);color:var(--paper);font-size:12.5px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .15s;z-index:3}
+#panel{position:absolute;left:14px;top:14px;width:min(430px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;background:var(--paper);border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:16px;display:none;z-index:4}
+#panel.on{display:block}
+#panel h2{margin:0 0 2px;font:500 18px inherit}
+#panel p{margin:8px 0}
+mark{background:var(--ink);color:var(--paper);padding:0 3px}
+details{border-top:1px solid var(--rule);padding:8px 0}
+summary{cursor:pointer;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);list-style:none}
+summary::before{content:"+  "}details[open] summary::before{content:"−  "}
+ol{margin:6px 0 0;padding-left:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button.b{font:500 11.5px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);padding:7px 11px;cursor:pointer}
+button.b:active{transform:translate(2px,2px);box-shadow:none}
+button.b.inv{background:var(--ink);color:var(--paper)}
+#nav{position:absolute;left:14px;bottom:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+#nav .sp{flex:1}
+#payload{position:absolute;right:14px;top:14px;width:min(320px,calc(100% - 28px));background:var(--ink);color:var(--paper);padding:12px 14px;font-size:11.5px;display:none;z-index:5;box-shadow:3px 3px 0 var(--rule)}
+#payload.on{display:block}#payload pre{margin:8px 0 0;white-space:pre-wrap}
+#md{position:absolute;inset:0;background:var(--paper);overflow:auto;padding:18px 22px 70px;display:none;z-index:4;font-size:12.5px;white-space:pre-wrap}
+#md.on{display:block}
+#md .s{text-decoration:line-through;color:var(--ink-2)}
+footer{display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+footer a{color:var(--ink)}
+@media (max-width:700px){
+  #app{padding:14px 14px 10px;gap:10px}
+  #pips i{width:9px;height:9px}
+  #panel{top:auto;bottom:62px;max-height:58%}
+  #payload{top:auto;bottom:62px}
+  footer{flex-direction:column;gap:2px;font-size:9px}
+  button.b{font-size:10.5px;padding:6px 9px}
+}
+@media (prefers-reduced-motion:reduce){.halo{animation:none;opacity:.7}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><span class="kick">system atlas</span><div id="pips"></div><h1 id="ttl">l'herbier, une pièce à la fois</h1><p id="lede"></p></header>
+  <div id="frame">
+    <svg id="map" aria-label="Carte isométrique du système"><defs>
+      <pattern id="hd" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#DCD4AF"/><line x1="0" y1="0" x2="0" y2="6" stroke="#17170F" stroke-width="1"/></pattern>
+      <pattern id="hl" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="#EFE9CC"/><line x1="0" y1="0" x2="0" y2="7" stroke="#6E6B54" stroke-width=".8"/></pattern>
+      <pattern id="hx" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="5" height="5" fill="#EFE9CC"/><line x1="0" y1="0" x2="0" y2="5" stroke="#17170F" stroke-width=".7"/></pattern>
+    </defs><g id="world"></g></svg>
+    <div id="tip"></div>
+    <div id="panel"></div>
+    <div id="payload"></div>
+    <div id="md"></div>
+    <div id="nav"><button class="b" id="prev" type="button">[ retour</button><button class="b inv" id="next" type="button">suivant ]</button><span class="sp"></span><button class="b" id="twin" type="button">SYSTEM.md</button></div>
+  </div>
+  <footer><span>atlas de l'herbier · une seule source de données</span><span>Mécanisme vu chez <a href="https://x.com/GarshytHoel/status/2091559663833924082" target="_blank" rel="noopener">@GarshytHoel</a> (system-atlas d'inkboard) — refait par l'Herbier</span></footer>
+</div>
+<script>
+// ===== data : le SEUL endroit qu'on édite. Carte et SYSTEM.md sont générés à partir d'ici. =====
+const DATA = {
+  META:{ name:"herbier", title:"l'herbier, une pièce à la fois" },
+  DECISIONS:["Une fiche = une liste de valeurs, pas une page.", "Les démos tournent seules, sans build."],
+  NODES:[
+    { id:"nav", name:"navigateur", code:"N", kind:"screen", gx:0, gy:0, w:2.6, d:2, h:12, one:"Ce que tu vois : la vitrine des pièces et leurs valeurs.", what:"La porte d'entrée. Une page par pièce, une démo par valeur.", steps:["ouvrir /pieces","choisir une valeur","lancer la démo"] },
+    { id:"vit", name:"vitrine", code:"V", kind:"slab", gx:4, gy:-.4, w:3.8, d:3, h:16, one:"Pages statiques générées depuis le catalogue.", what:"Lit <mark>le catalogue</mark> et écrit des pages HTML. Rien ne tourne côté serveur.", steps:["lire catalogue.json","rendre une page","publier"] },
+    { id:"cat", name:"catalogue", code:"C", kind:"drums", gx:4.2, gy:4, w:3, d:3, h:34, one:"Toutes les fiches de valeurs, en JSON.", what:"Le cœur partagé. Chaque fiche dit <mark>ce qu'il y a à prendre</mark> et <mark>comment le refaire</mark>.", steps:["recevoir une fiche","valider le schéma","indexer"] },
+    { id:"vault", name:"coffre", code:"K", kind:"drums", gx:-.6, gy:4.6, w:3, d:3, h:26, one:"La réserve : sources brutes, vidéos, notes.", what:"Matériau d'abord : images de la vidéo, code, site. La légende vient en dernier.", steps:["capturer","découper en images","lier à la pièce"] },
+    { id:"mcp", name:"serveur mcp", code:"M", kind:"brain", gx:8.6, gy:.6, w:3, d:3, h:66, one:"Rend les valeurs à une IA qui construit.", what:"Une IA demande une intention, reçoit des <mark>valeurs applicables</mark> avec leurs réglages.", steps:["recevoir l'intention","chercher les valeurs","classer","rendre la fiche"] },
+    { id:"tools", name:"scripts", code:"T", kind:"plates", gx:9, gy:5.2, w:3, d:2.4, h:40, one:"Construction, captures, preuves côte à côte.", what:"Petits outils sans état : un script, une tâche.", steps:["capturer","comparer","écrire la preuve"] },
+    { id:"juge", name:"juge", code:"J", kind:"gate", gx:4.6, gy:8.2, w:2.6, d:2.2, h:32, one:"Valide une fiche avant qu'elle n'entre.", what:"Un modèle séparé relit chaque fiche. <mark>Rien n'entre sans verdict.</mark>", steps:["lire la fiche","vérifier les sources","rendre un verdict"] },
+    { id:"nuit", name:"veille", code:"R", kind:"cron", gx:-.2, gy:8.8, w:2.6, d:2.2, h:24, one:"Tâche planifiée, la nuit à 1 h.", what:"Le calcul lourd tourne quand personne ne travaille.", steps:["réveil 1 h","lancer les scripts","dormir"] },
+    { id:"voix", name:"recherche voix", code:"?", kind:"ghost", gx:9.4, gy:9.4, w:2.6, d:2, h:20, one:"Prévu, pas construit : chercher une valeur à la voix.", what:"Fantôme : dessiné pour qu'on le voie venir.", steps:[] },
+  ],
+  FLOWS:[
+    ["nav","vit","GET /piece",{ route:"/pieces/rideau-cordes", accept:"text/html" },"xy"],
+    ["vit","cat","lecture",{ lit:"catalogue.json", champs:["valeurs","demo","preuve"] },"yx"],
+    ["vault","cat","extraction",{ source:"video.mp4", images:24, a:"fiche-valeur.json" },"xy"],
+    ["mcp","cat","chercher()",{ intention:"rideau de texte au curseur", rend:3 },"yx"],
+    ["tools","cat","build",{ script:"build.mjs", sortie:["atlas.html","SYSTEM.md"] },"xy"],
+    ["juge","cat","verdict",{ fiche:"marina_uiux-DauceQpoCDA", verdict:"ok", remarques:1 },"xy"],
+    ["nuit","tools","1 h",{ cron:"0 1 * * *", plafond:"20 min" },"xy"],
+    ["voix","mcp","plus tard",null,"yx"],
+  ],
+  CH:[
+    { reveal:["nav","vit"], lede:"toi et la vitrine. hover pour lire, clic pour épingler." },
+    { reveal:["cat","vault"], lede:"savoir : d'où viennent les fiches." },
+    { reveal:["mcp","tools"], lede:"faire : une IA demande, les scripts construisent." },
+    { reveal:["juge"], lede:"vérifier d'abord : rien n'entre sans verdict." },
+    { reveal:["nuit","voix"], lede:"plus tard : la nuit, et ce qui n'existe pas encore." },
+    { reveal:[], lede:"le système entier. entre dans un bloc, regarde-le tourner." },
+  ],
+  QUESTIONS:{ "Q-H1":{ q:"Les démos vivent-elles dans public/ ?", r:"oui, une par dossier (2026-12-16)" }, "Q-H2":"Faut-il une version sombre de l'atlas ?", "Q-H3":{ q:"Qui relit les preuves ?", to:"juge" } },
+};
+
+// ===== projection isométrique : tuile 72 × 36, P(gx,gy,z) = [(gx−gy)·36, (gx+gy)·18 − z] =====
+const P = (gx, gy, z=0) => [(gx-gy)*36, (gx+gy)*18 - z];
+const pts = a => a.map(p => p.join(',')).join(' ');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a={}, parent) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const byId = Object.fromEntries(DATA.NODES.map(n => [n.id, n]));
+const $ = id => document.getElementById(id);
+const world = $('world'), svg = $('map'), tip = $('tip'), panel = $('panel');
+let ch = 0, pinned = null, inside = null, paused = false;
+
+function prism(g, gx, gy, w, d, z0, z1, cls=''){
+  // trois faces visibles : dessus, face gauche (plan gy+d), face droite (plan gx+w)
+  el('path', { class:'l '+cls, d:'M'+pts([P(gx,gy+d,z0),P(gx+w,gy+d,z0),P(gx+w,gy+d,z1),P(gx,gy+d,z1)])+'Z' }, g);
+  el('path', { class:'r '+cls, d:'M'+pts([P(gx+w,gy,z0),P(gx+w,gy+d,z0),P(gx+w,gy+d,z1),P(gx+w,gy,z1)])+'Z' }, g);
+  return el('path', { class:'top '+cls, d:'M'+pts([P(gx,gy,z1),P(gx+w,gy,z1),P(gx+w,gy+d,z1),P(gx,gy+d,z1)])+'Z' }, g);
+}
+// une forme par rôle
+function shape(g, n){
+  const { gx, gy, w, d, h } = n;
+  if (n.kind === 'drums'){ const k = h/3; for (let i = 0; i < 3; i++) prism(g, gx, gy, w, d, i*k, i*k + k*.72); }
+  else if (n.kind === 'plates'){ const k = h/5; for (let i = 0; i < 5; i++) prism(g, gx, gy, w, d, i*k, i*k + k*.45); }
+  else if (n.kind === 'brain'){ prism(g, gx, gy, w, d, 0, h); const a = P(gx, gy+d/2, h), b = P(gx+w, gy+d/2, h); el('path', { d:`M${a}L${b}`, fill:'none' }, g); }
+  else if (n.kind === 'gate'){ prism(g, gx, gy, w, d, 0, h*.42); const band = prism(g, gx, gy, w, d, h*.42, h*.58); band.style.fill = 'var(--ink)';
+    g.lastChild.previousSibling.style.fill = 'var(--ink)'; g.lastChild.previousSibling.previousSibling.style.fill = 'var(--ink)'; prism(g, gx, gy, w, d, h*.58, h); }
+  else if (n.kind === 'screen'){ prism(g, gx, gy, w, d, 0, h); el('path', { d:'M'+pts([P(gx+.35,gy+.35,h),P(gx+w-.35,gy+.35,h),P(gx+w-.35,gy+d-.35,h),P(gx+.35,gy+d-.35,h)])+'Z', fill:'none' }, g); }
+  else if (n.kind === 'cron'){ prism(g, gx, gy, w, d, 0, h).style.fill = 'url(#hx)'; }
+  else prism(g, gx, gy, w, d, 0, h);
+  // code sur le dessus, nom sous le coin avant
+  const c = P(gx+w/2, gy+d/2, h), cg = el('g', { class:'code' }, g);
+  el('rect', { x:c[0]-7, y:c[1]-7, width:14, height:14 }, cg); el('text', { x:c[0], y:c[1]+3.2, 'text-anchor':'middle' }, cg).textContent = n.code;
+  const f = P(gx+w, gy+d, 0), tg = el('g', { class:'tag' }, g), label = n.full ? n.name.toUpperCase() : n.name.toUpperCase().slice(0,14);
+  const tw = label.length*5.6 + 10; el('rect', { x:f[0]-tw/2, y:f[1]+8, width:tw, height:13 }, tg);
+  el('text', { x:f[0], y:f[1]+17.5, 'text-anchor':'middle' }, tg).textContent = label;
+}
+// liaisons au sol, un seul coude
+function flowPath(a, b, bend){
+  const A = [a.gx+a.w/2, a.gy+a.d/2], B = [b.gx+b.w/2, b.gy+b.d/2];
+  const M = bend === 'xy' ? [B[0], A[1]] : [A[0], B[1]];
+  return [A, M, B];
+}
+
+// ===== rendu de la carte =====
+let view = { x:0, y:0, w:100, h:100 }, viewT = null;
+function visible(){ const s = new Set(); for (let i = 0; i <= ch; i++) DATA.CH[i].reveal.forEach(id => s.add(id)); if (ch === DATA.CH.length-1) DATA.NODES.forEach(n => s.add(n.id)); return s; }
+function fit(ids){
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const id of ids){ const n = byId[id]; for (const [gx,gy,z] of [[n.gx,n.gy,n.h],[n.gx+n.w,n.gy,n.h],[n.gx,n.gy+n.d,0],[n.gx+n.w,n.gy+n.d,0],[n.gx+n.w,n.gy,0],[n.gx,n.gy+n.d,n.h]]){
+    const [x,y] = P(gx,gy,z); x0 = Math.min(x0,x); y0 = Math.min(y0,y); x1 = Math.max(x1,x); y1 = Math.max(y1,y+24); } }
+  const r = svg.getBoundingClientRect(), pad = 60, mob = innerWidth < 700;
+  let w = x1-x0 + pad*2, h = y1-y0 + pad*2 + (mob ? 50 : 30);
+  const ar = r.width / r.height; if (w/h > ar) h = w/ar; else w = h*ar;
+  return { x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - h/2 + (mob ? 22 : 10), w, h };
+}
+function render(){
+  world.innerHTML = '';
+  if (inside) return renderInside();
+  const vis = visible(), newly = new Set(DATA.CH[ch].reveal);
+  // grille au sol
+  const gg = el('g', { class:'grid' }, world);
+  for (let i = -3; i <= 15; i++){ el('line', { x1:P(i,-3)[0], y1:P(i,-3)[1], x2:P(i,15)[0], y2:P(i,15)[1] }, gg); el('line', { x1:P(-3,i)[0], y1:P(-3,i)[1], x2:P(15,i)[0], y2:P(15,i)[1] }, gg); }
+  for (const [f, t, label, , bend] of DATA.FLOWS){
+    if (!vis.has(f) || !vis.has(t)) continue;
+    const p = flowPath(byId[f], byId[t], bend).map(([x,y]) => P(x,y));
+    el('polyline', { class:'flow' + (byId[f].kind === 'ghost' ? ' ghost' : ''), points:pts(p) }, world);
+    el('circle', { cx:p[1][0], cy:p[1][1], r:2.4, fill:'var(--ink)' }, world);
+  }
+  // tri du peintre : gx + gy + w + d
+  const ns = DATA.NODES.filter(n => vis.has(n.id)).sort((a,b) => (a.gx+a.gy+a.w+a.d) - (b.gx+b.gy+b.w+b.d));
+  for (const n of ns){
+    const g = el('g', { class:'n' + (n.kind === 'ghost' ? ' ghost' : '') + (pinned && pinned !== n.id ? ' dim' : '') + (pinned === n.id ? ' pin' : ''), tabindex:0, role:'button', 'aria-label':n.name }, world);
+    g.dataset.id = n.id;
+    if (newly.has(n.id) && ch < DATA.CH.length-1){ const o = .5; el('polygon', { class:'halo', points:pts([P(n.gx-o,n.gy-o),P(n.gx+n.w+o,n.gy-o),P(n.gx+n.w+o,n.gy+n.d+o),P(n.gx-o,n.gy+n.d+o)]) }, g); }
+    shape(g, n);
+  }
+  viewT = fit([...vis]);
+}
+// ===== vue intérieure : étapes en diagonale, paquets qui les parcourent =====
+let packets = [];
+function renderInside(){
+  const n = byId[inside], steps = n.steps.map((s, i) => ({ s, gx:2 + i*3.4, gy:2 + i*.6 }));
+  const gg = el('g', { class:'grid' }, world);
+  for (let i = 0; i <= 20; i++){ el('line', { x1:P(i,0)[0], y1:P(i,0)[1], x2:P(i,8)[0], y2:P(i,8)[1] }, gg); }
+  for (let i = 0; i <= 8; i++){ el('line', { x1:P(0,i)[0], y1:P(0,i)[1], x2:P(20,i)[0], y2:P(20,i)[1] }, gg); }
+  const path = steps.map(st => P(st.gx+1, st.gy+.8, 14));
+  el('polyline', { class:'flow', points:pts(steps.map(st => P(st.gx+1, st.gy+.8))) }, world);
+  steps.forEach((st, i) => { const g = el('g', { class:'n' }, world); shape(g, { gx:st.gx, gy:st.gy, w:2, d:1.6, h:14, kind:'slab', code:String(i+1), name:st.s, full:true }); });
+  const pg = el('g', { id:'packets' }, world);
+  const fl = DATA.FLOWS.find(f => f[1] === inside || f[0] === inside);
+  packets = [0, 1].map(k => ({ seg:0, u:0, pause: k ? 1.9 : 1.2, first:true, path, payload:{ ...(fl && fl[3] || {}), paquet:k+1, de:n.name } }));
+  packets.forEach((pk, k) => { pk.g = el('g', { class:'pk' }, pg); el('rect', { x:-17, y:-8, width:34, height:15 }, pk.g); el('text', { x:0, y:3, 'text-anchor':'middle' }, pk.g).textContent = 'pqt ' + (k+1);
+    pk.g.addEventListener('pointerup', e => { e.stopPropagation(); paused = true; const pl = $('payload'); pl.classList.add('on');
+      pl.innerHTML = `<div class="kick">payload · en pause</div><pre>${JSON.stringify(pk.payload, null, 2)}</pre><div class="row"><button class="b" type="button" id="resume">reprendre</button></div>`;
+      $('resume').onclick = () => { paused = false; pl.classList.remove('on'); }; }); });
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const st of steps) for (const [gx,gy,z] of [[st.gx,st.gy,14],[st.gx+2,st.gy,0],[st.gx,st.gy+1.6,0],[st.gx+2,st.gy+1.6,0]]){ const [x,y] = P(gx,gy,z); x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y+24); }
+  const r = svg.getBoundingClientRect(); let w = x1-x0+160, h = y1-y0+240; const ar = r.width/r.height; if (w/h > ar) h = w/ar; else w = h*ar;
+  viewT = { x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - h/2 + 30, w, h };
+}
+function tickPackets(dt){
+  for (const pk of packets){
+    const a = pk.path[pk.seg], b = pk.path[pk.seg+1];
+    if (!b){ pk.seg = 0; pk.u = 0; pk.pause = 1.2; pk.first = true; continue; }
+    if (pk.pause > 0){ pk.pause -= dt; }
+    else { const len = Math.hypot(b[0]-a[0], b[1]-a[1]); pk.u += dt * .5 * 320 / Math.max(120, len);
+      if (pk.u >= 1){ pk.u = 0; pk.seg++; pk.pause = pk.first ? 1.2 : .35; pk.first = false; } }
+    const A = pk.path[pk.seg], B = pk.path[pk.seg+1] || A, u = pk.u;
+    pk.g.setAttribute('transform', `translate(${A[0] + (B[0]-A[0])*u},${A[1] + (B[1]-A[1])*u - 8})`);
+  }
+}
+
+// ===== panneau : survol = une phrase, clic = épingler =====
+function showTip(n, x, y){ tip.innerHTML = `${n.name} — ${n.one}`; tip.style.opacity = 1;
+  const fr = $('frame').getBoundingClientRect(); tip.style.left = Math.min(fr.width - 340, Math.max(8, x - fr.left + 14)) + 'px'; tip.style.top = (y - fr.top + 16) + 'px'; }
+svg.addEventListener('pointermove', e => { const g = e.target.closest('.n'); if (g && g.dataset.id && e.pointerType === 'mouse') showTip(byId[g.dataset.id], e.clientX, e.clientY); else tip.style.opacity = 0; });
+svg.addEventListener('pointerleave', () => tip.style.opacity = 0);
+// sélection sur pointerup, jamais de click par élément (le rendu détache les éléments)
+svg.addEventListener('pointerup', e => { if (inside) return; const g = e.target.closest('.n'); tip.style.opacity = 0; pin(g && g.dataset.id ? g.dataset.id : null); });
+function pin(id){
+  pinned = id; render();
+  if (!id){ panel.classList.remove('on'); return; }
+  const n = byId[id];
+  panel.innerHTML = `<div class="kick">${n.kind === 'ghost' ? 'prévu · pas construit' : 'structure'} · ${n.code}</div><h2>${n.name}</h2><p>${n.one}</p>
+    <details><summary>read more</summary><p>${n.what}</p></details>
+    ${n.steps.length ? `<details><summary>steps in execution</summary><ol>${n.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>` : ''}
+    <div class="row">${n.steps.length ? '<button class="b inv" type="button" id="goin">→ go inside</button>' : ''}<button class="b" type="button" id="back">back to chapter</button></div>`;
+  panel.classList.add('on');
+  $('back').onclick = () => pin(null); if ($('goin')) $('goin').onclick = () => enter(id);
+}
+function enter(id){ inside = id; panel.classList.remove('on'); paused = false; render(); $('ttl').textContent = `à l'intérieur : ${byId[id].name}`; $('lede').textContent = 'clique un paquet : tout se met en pause, tu lis son contenu.'; $('prev').textContent = '← sortir'; }
+function exit(){ inside = null; $('payload').classList.remove('on'); paused = false; packets = []; $('prev').textContent = '[ retour'; chapter(ch); }
+
+// ===== chapitres =====
+function chapter(i){
+  ch = Math.max(0, Math.min(DATA.CH.length-1, i)); pinned = null; panel.classList.remove('on');
+  $('ttl').textContent = DATA.META.title; $('lede').textContent = `${ch+1}/${DATA.CH.length} — ${DATA.CH[ch].lede}`;
+  $('pips').innerHTML = DATA.CH.map((_, k) => `<i class="${k <= ch ? 'on' : ''}"></i>`).join('');
+  $('next').textContent = ch === DATA.CH.length-1 ? 'début ]' : 'suivant ]'; render();
+}
+$('next').onclick = () => inside ? exit() : chapter(ch === DATA.CH.length-1 ? 0 : ch+1);
+$('prev').onclick = () => inside ? exit() : chapter(ch-1);
+addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ']') $('next').click();
+  else if (e.key === '[') $('prev').click();
+  else if (e.key === 'ArrowRight' && pinned && byId[pinned].steps.length) enter(pinned);
+  else if (e.key === 'ArrowLeft' && inside) exit();
+});
+
+// ===== jumeau Markdown, généré depuis les mêmes données =====
+function toMD(){
+  const L = [`# ${DATA.META.title}`, '', '## Décisions', ...DATA.DECISIONS.map(d => `- ${d}`), '', '## Structures'];
+  for (const n of DATA.NODES) L.push(`- **${n.name}** (${n.code}, ${n.kind}) — ${n.one}${n.steps.length ? `\n  étapes : ${n.steps.join(' → ')}` : ''}`);
+  L.push('', '## Flux'); for (const [f,t,l] of DATA.FLOWS) L.push(`- ${byId[f].name} → ${byId[t].name} : ${l}`);
+  L.push('', '## Questions');
+  for (const [id, q] of Object.entries(DATA.QUESTIONS)){
+    if (typeof q === 'string') L.push(`- ${id} ouverte : ${q}`);
+    else if (q.r) L.push(`<span class="s">- ${id} : ${q.q}</span> → ${q.r}`);
+    else L.push(`- ${id} routée vers ${q.to} : ${q.q}`);
+  }
+  return L.join('\n').replace(/<mark>|<\/mark>/g, '');
+}
+$('twin').onclick = () => { const m = $('md'); const on = !m.classList.contains('on'); m.classList.toggle('on', on); if (on) m.innerHTML = toMD().replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); $('twin').classList.toggle('inv', on); $('twin').textContent = on ? 'atlas' : 'SYSTEM.md'; };
+
+// ===== boucle : viewBox qui glisse vers le cadrage du chapitre, paquets =====
+let last = performance.now();
+function loop(t){
+  const dt = Math.min(.05, (t - last)/1000); last = t;
+  if (viewT){ const k = RM ? 1 : 1 - Math.exp(-dt*6); for (const key of ['x','y','w','h']) view[key] += (viewT[key] - view[key])*k;
+    svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); }
+  if (inside && !paused) tickPackets(RM ? dt*.5 : dt);
+  requestAnimationFrame(loop);
+}
+addEventListener('resize', () => render());
+chapter(0); view = { ...viewT }; requestAnimationFrame(loop);
+</script>
+</body>
+</html>

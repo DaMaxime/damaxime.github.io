@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · tourner le soleil, peindre, voir le rebond (d'après Lumen Decor Studio)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#cfccc6;font:13px/1.35 Jost,system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #brand{position:fixed;left:28px;top:24px;font-weight:300;font-size:20px;letter-spacing:.12em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.18)}
+  #brand small{font-size:9px;letter-spacing:.3em;opacity:.8;margin-left:8px}
+  #state{position:fixed;right:24px;top:24px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #panel{position:fixed;left:28px;bottom:46px;width:216px;padding:14px 14px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 40px rgba(0,0,0,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+  #panel::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--top,#7283aa),var(--bot,#d2aa83));opacity:.88;z-index:-1;transition:background .3s}
+  .ph{display:flex;justify-content:space-between;align-items:flex-start}
+  .ph b{font-weight:500;font-size:16px;display:block}.ph small{opacity:.85;font-size:10px}
+  #clock{font-weight:300;font-size:26px;letter-spacing:.02em}
+  #dial{position:relative;width:188px;height:150px;margin:4px auto 0;touch-action:none;cursor:grab}
+  #dial canvas{position:absolute;inset:0;width:100%;height:100%}
+  .hint{text-align:center;font-size:8px;letter-spacing:.3em;text-transform:uppercase;opacity:.85;margin:2px 0 8px}
+  #preset{display:block;width:100%;appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11px;padding:6px 12px;border-radius:999px}
+  #preset option{color:#222}
+  #wheel{position:fixed;width:0;height:0;z-index:5;display:none}
+  #wheel button{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;transform:scale(.4);opacity:0;transition:transform .22s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+  #wheel.open button{transform:scale(1);opacity:1}
+  #tip{position:fixed;right:24px;bottom:46px;max-width:240px;text-align:right;font-size:11px;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+  #foot{position:fixed;left:0;right:0;bottom:0;padding:9px 28px;display:flex;justify-content:space-between;gap:10px;font-size:10px;color:rgba(255,255,255,.95);background:linear-gradient(transparent,rgba(0,0,0,.25))}
+  #foot a{color:#fff}
+  @media (max-width:760px){
+    #brand{left:16px;top:16px;font-size:16px}#brand small{display:none}#state{right:16px;top:16px}
+    #panel{left:12px;right:auto;bottom:40px;width:176px;padding:10px 10px 10px}#dial{width:156px;height:112px}#clock{font-size:20px}
+    #tip{right:12px;bottom:40px;max-width:150px;font-size:10px}#foot{padding:8px 14px;font-size:9px}#foot .r{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ #wheel button{transition:none} }
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="brand">ATELIER LUMIÈRE<small>D'APRÈS LUMEN STUDIO</small></div>
+<div id="state">sleeping</div>
+<div id="panel"><div class="ph"><div><b id="t1">Morning</b><small id="t2">Soft sunrise</small></div><div id="clock">08:18</div></div>
+  <div id="dial"><canvas id="dc"></canvas></div><div class="hint">glisse pour tourner le soleil</div>
+  <select id="preset" aria-label="Préréglages"></select></div>
+<div id="wheel"></div>
+<div id="tip">touche une surface pour la peindre : la couleur rebondit sur le blanc voisin</div>
+<div id="foot"><span>Mécanisme vu chez <a href="https://x.com/Andersonmancini/status/2080019320734679453" target="_blank" rel="noopener">@Andersonmancini</a> (Lumen Decor Studio) — refait par l'Herbier</span><span class="r">pièce et meubles en code, WebGL2 : sonde cubique rebakée + une lumière de rebond, pas de SSGI</span></div>
+<script type="module">
+import * as THREE from 'three';
+import { LightProbeGenerator } from 'three/addons/lights/LightProbeGenerator.js';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SMALL = Math.min(innerWidth, innerHeight) < 600;
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// ---------------- Scène : loft blanc, une seule couleur à la fois ----------------
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true });
+const MAXPR = Math.min(devicePixelRatio, SMALL ? 2 : 1.5);
+renderer.setPixelRatio(MAXPR); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, .05, 60);
+const WHITE = '#e9e7e1';
+const paintable = [];
+const mat = (c, r = .85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
+function box(w, h, d, x, y, z, m, paint){ const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; b.matrixAutoUpdate = false; b.updateMatrix(); scene.add(b); if (paint) { b.userData.name = paint; paintable.push(b); } return b; }
+// pièce : 7 × 3,4 × 6 ; fenêtre dans le mur gauche
+const RW = 7, RH = 3.4, RD = 6;
+box(RW, .1, RD, 0, -.05, 0, mat('#c4b29c', .75), 'sol');
+const wallM = mat(WHITE, .95);
+const back = box(RW, RH, .12, 0, RH / 2, -RD / 2, wallM.clone(), 'mur du fond');
+box(.12, RH, RD, RW / 2, RH / 2, 0, wallM.clone(), 'mur droit');
+box(RW, .12, RD, 0, RH, 0, wallM.clone());
+{ const L = -RW / 2, m = wallM.clone(), y0 = .55, y1 = 2.9, z0 = -2.4, z1 = 1.6; // mur gauche percé
+  box(.12, y0, RD, L, y0 / 2, 0, m); box(.12, RH - y1, RD, L, (RH + y1) / 2, 0, m);
+  box(.12, y1 - y0, z0 + RD / 2, L, (y0 + y1) / 2, (-RD / 2 + z0) / 2, m); box(.12, y1 - y0, RD / 2 - z1, L, (y0 + y1) / 2, (z1 + RD / 2) / 2, m);
+  const fr = mat('#2b2a28', .5); for (let z = z0; z <= z1 + .01; z += (z1 - z0) / 4) box(.08, y1 - y0, .06, L, (y0 + y1) / 2, z, fr); box(.08, .06, z1 - z0, L, 1.75, (z0 + z1) / 2, fr); }
+// tapis, canapé, fauteuil, table basse, meuble, étagère, plante, lampe
+box(3, .02, 2.2, .2, .01, .3, mat('#dcd8d0', 1), 'tapis');
+const sofaM = mat('#ecebe7', .95); box(2.6, .42, .95, .4, .21, -1.9, sofaM, 'canapé'); box(2.6, .55, .22, .4, .62, -2.32, sofaM); box(.22, .3, .95, -.8, .57, -1.9, sofaM); box(.22, .3, .95, 1.6, .57, -1.9, sofaM);
+for (const x of [-.25, .4, 1.05]) box(.62, .14, .8, x, .49, -1.85, sofaM);
+const chairM = mat('#e5e2dc', .95); box(.8, .38, .8, 2.3, .19, .7, chairM, 'fauteuil'); box(.8, .5, .16, 2.3, .6, 1.03, chairM);
+const wood = mat('#8a6446', .6); box(1.2, .06, .7, .3, .38, .2, wood); for (const [x, z] of [[-.2, -.05], [.8, -.05], [-.2, .45], [.8, .45]]) box(.05, .36, .05, x, .18, z, wood);
+const cab = box(2.2, .7, .45, 1.6, .35, -RD / 2 + .3, mat('#f1efea', .6), 'meuble');
+box(.06, 1.9, .3, -1.6, .95, -RD / 2 + .2, mat('#d8d5ce', .7)); for (const y of [.5, 1.1, 1.7]) box(1.1, .04, .3, -2.1, y, -RD / 2 + .2, mat('#d8d5ce', .7));
+box(.34, .4, .34, -2.9, .2, -1.5, mat('#c9c3b8', .9)); { const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(.42, 1), mat('#5d7a4a', .9)); pl.position.set(-2.9, .82, -1.5); pl.castShadow = true; scene.add(pl); }
+box(.04, 1.5, .04, 2.9, .75, -1.6, mat('#2b2a28', .4)); { const sh = new THREE.Mesh(new THREE.CylinderGeometry(.12, .25, .25, 24, 1, true), mat('#f6f2ea', .8, { side: THREE.DoubleSide })); sh.position.set(2.9, 1.55, -1.6); scene.add(sh); }
+
+// lumières : soleil (#fff0d9, 2,5, ombre 2048²), ciel, sonde, rebond
+const sun = new THREE.DirectionalLight(0xfff0d9, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(SMALL ? 1024 : 2048, SMALL ? 1024 : 2048);
+sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 3; Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 30 });
+scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xdfe6f2, 0xb9b4ac, .18); scene.add(hemi);
+const probe = new THREE.LightProbe(); probe.intensity = .85; scene.add(probe);
+const bounce = new THREE.SpotLight(0xffffff, 0, 7, 1.35, 1, 1.4); scene.add(bounce, bounce.target); // tourné vers la pièce : la surface peinte ne s'éclaire pas elle-même
+// dehors : un fond de ciel vu par la fenêtre
+const skyM = new THREE.MeshBasicMaterial({ color: '#c9d6ea' }); const sky = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), skyM); sky.rotation.y = Math.PI / 2; sky.position.set(-9, 3, 0); scene.add(sky);
+
+// ---------------- Sonde cubique rebakée après l'arrêt du soleil (debounce + file) ----------------
+const cubeRT = new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType });
+const cubeCam = new THREE.CubeCamera(.1, 30, cubeRT); cubeCam.position.set(.2, 1.2, -.3); scene.add(cubeCam);
+let bakeTimer = 0, baking = false, bakeAgain = false;
+function bakeSoon(ms = 380){ clearTimeout(bakeTimer); bakeTimer = setTimeout(bake, ms); }
+async function bake(){
+  if (baking) { bakeAgain = true; return; } baking = true;
+  probe.visible = false; bounce.visible = false; cubeCam.update(renderer, scene); probe.visible = bounce.visible = true;
+  const p = await LightProbeGenerator.fromCubeRenderTarget(renderer, cubeRT); probe.copy(p); probe.intensity = .85;
+  baking = false; wake('settling'); if (bakeAgain) { bakeAgain = false; bake(); }
+}
+
+// ---------------- Heure, soleil, titres, dégradé du panneau ----------------
+const PRESETS = [['First Ember', 8.3, 155], ['Warm Vellum', 9.63, 110], ['Blush Horizon', 6.45, 172], ['Ink Hush', 5.79, -146], ['Coral Rise', 6.86, -146], ['Pale Atelier', 9.86, -170], ['Copper Haze', 16.14, 131], ['Amber Loom', 15.68, 51]];
+const sel = document.getElementById('preset'); sel.innerHTML = '<option value="">Préréglages</option>' + PRESETS.map((p, i) => `<option value="${i}">${p[0]}</option>`).join('');
+const S = { hour: 8.3, az: 155 };
+const C = (h) => new THREE.Color(h);
+function factors(h){ const s = Math.sin(Math.PI * (h - 5) / 16); const daylight = sm(.02, .4, s), noon = sm(.75, .97, s), golden = sm(.02, .18, s) * (1 - sm(.55, .85, s)), night = 1 - sm(-.02, .16, s); return { s, daylight, noon, golden, night }; }
+function title(h, f){ if (f.night > .55) return ['Night', 'Deep blue hour']; if (f.golden > .3) return h < 13 ? ['Morning', 'Soft sunrise'] : ['Evening', 'Golden hour']; return h < 12.5 ? ['Day', 'Mostly clear'] : ['Afternoon', 'Warm twilight']; }
+const panel = document.getElementById('panel'), t1 = document.getElementById('t1'), t2 = document.getElementById('t2'), clock = document.getElementById('clock');
+function applySun(){
+  const f = factors(S.hour), el = THREE.MathUtils.degToRad(-4 + 44 * Math.max(0, f.s)), az = THREE.MathUtils.degToRad(S.az);
+  // le soleil entre par la fenêtre (mur gauche) : on mesure l'azimut depuis −x
+  const sw = Math.sin(az) * .75; // l'azimut balaie la fenêtre d'avant en arrière
+  const dir = new THREE.Vector3(-Math.cos(el) * Math.cos(sw), Math.sin(el), Math.cos(el) * Math.sin(sw)).normalize();
+  sun.position.copy(dir).multiplyScalar(12); sun.target.position.set(0, 0, 0);
+  const warm = C('#ffd2a6').lerp(C('#fff0d9'), f.noon * .8 + (1 - f.golden) * .2);
+  sun.color.copy(warm); sun.intensity = (2.5 * f.daylight * (1 - f.night) + .6 * f.golden) * 1.8;
+  hemi.color.copy(C('#dfe6f2').lerp(C('#5468a0'), f.night)); hemi.intensity = .35 + .35 * f.daylight;
+  skyM.color.copy(C('#c9d6ea').lerp(C('#e9c3a6'), f.golden * .7).lerp(C('#1d2440'), f.night));
+  renderer.toneMappingExposure = 1.1 - .35 * f.night;
+  const [a, b] = title(S.hour, f); t1.textContent = a; t2.textContent = b;
+  const hh = Math.floor(S.hour), mm = Math.round((S.hour - hh) * 60); clock.textContent = `${String(hh).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`;
+  const top = C('#8fb0d8').lerp(C('#7283aa'), f.golden).lerp(C('#1d2440'), f.night), bot = C('#e8dcc8').lerp(C('#d2aa83'), f.golden).lerp(C('#3a3f63'), f.night);
+  panel.style.setProperty('--top', '#' + top.getHexString()); panel.style.setProperty('--bot', '#' + bot.getHexString());
+  renderer.shadowMap.needsUpdate = true; updateBounce(); drawDial(); bakeSoon(); wake('interaction');
+}
+
+// ---------------- Rebond de la couleur peinte : une lumière posée devant la surface, teintée par elle ----------------
+let painted = null;
+function updateBounce(){
+  if (!painted) { bounce.intensity = 0; return; }
+  const n = new THREE.Vector3(), c = new THREE.Vector3(); painted.geometry.computeBoundingBox(); painted.geometry.boundingBox.getCenter(c); painted.localToWorld(c);
+  const sz = new THREE.Vector3(); painted.geometry.boundingBox.getSize(sz); const ax = sz.x < sz.y && sz.x < sz.z ? 'x' : sz.y < sz.z ? 'y' : 'z';
+  n[ax] = 1; const toC = new THREE.Vector3(.2, 1.2, -.3).sub(c); if (n.dot(toC) < 0) n.negate();
+  bounce.position.copy(c).addScaledVector(n, .08); bounce.target.position.copy(c).addScaledVector(n, 3);
+  const lit = Math.max(.15, n.dot(sun.position.clone().normalize())) * sun.intensity / 4.5 + .25;
+  bounce.color.copy(painted.material.color); bounce.intensity = 9 * lit * Math.max(sz.x, sz.y, sz.z) / 3;
+}
+
+// ---------------- Roue de 9 couleurs autour du curseur ----------------
+const COLS = ['#656c73', '#bcc3c9', '#ffffff', '#9c27b0', '#f44336', '#2196f3', '#4caf50', '#ff9800', '#795548'];
+const wheel = document.getElementById('wheel'); let target = null;
+COLS.forEach((c, i) => { const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', 'peindre en ' + c); const a = i / COLS.length * Math.PI * 2 - Math.PI / 2;
+  b.style.left = Math.cos(a) * 52 + 'px'; b.style.top = Math.sin(a) * 52 + 'px'; b.style.transitionDelay = (REDUCE ? 0 : i * 18) + 'ms';
+  b.onpointerdown = e => e.stopPropagation();
+  b.onclick = e => { e.stopPropagation(); paint(target, c === '#ffffff' ? WHITE : c); closeWheel(); }; wheel.appendChild(b); });
+function paint(m, c){ if (!m) return; for (const p of paintable) if (p !== m && p.userData.base) { p.material.color.set(p.userData.base); } // une seule couleur à la fois
+  m.userData.base = m.userData.base || '#' + m.material.color.getHexString(); m.material.color.set(c); painted = c === WHITE ? null : m; updateBounce(); bakeSoon(120); wake('interaction'); }
+function openWheel(x, y, m){ target = m; wheel.style.left = x + 'px'; wheel.style.top = y + 'px'; wheel.style.display = 'block'; requestAnimationFrame(() => wheel.classList.add('open')); }
+function closeWheel(){ wheel.classList.remove('open'); setTimeout(() => wheel.style.display = 'none', 200); }
+const ray = new THREE.Raycaster(), nd = new THREE.Vector2(); let down = null;
+gl.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; if (wheel.style.display === 'block') closeWheel(); });
+gl.addEventListener('pointerup', e => { if (!down) return; const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); if (moved < 6 && performance.now() - down[2] < 500) {
+  nd.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(nd, camera); const hit = ray.intersectObjects(paintable)[0]; if (hit) openWheel(e.clientX, e.clientY, hit.object); } down = null; });
+let look = { x: 0, y: 0 };
+gl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { look.x = e.clientX / innerWidth - .5; look.y = e.clientY / innerHeight - .5; wake('interaction'); } });
+
+// ---------------- Cadran : petit fauteuil au centre, soleil qu'on fait tourner ----------------
+const dc = document.getElementById('dc'), dx = dc.getContext('2d');
+function drawDial(){
+  const r = dc.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2); if (dc.width !== r.width * d) { dc.width = r.width * d; dc.height = r.height * d; }
+  const W = r.width, H = r.height, cx = W / 2, cy = H / 2 + 4, R = Math.min(W, H) * .44; dx.setTransform(d, 0, 0, d, 0, 0); dx.clearRect(0, 0, W, H);
+  dx.save(); dx.translate(cx, cy); dx.scale(1, .55);
+  for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; dx.strokeStyle = 'rgba(255,255,255,' + (i % 6 ? .35 : .8) + ')'; dx.lineWidth = i % 6 ? 1 : 1.6; dx.beginPath(); dx.moveTo(Math.cos(a) * R * .92, Math.sin(a) * R * .92); dx.lineTo(Math.cos(a) * R, Math.sin(a) * R); dx.stroke(); }
+  dx.restore();
+  // ombre du fauteuil, à l'opposé du soleil
+  const a = THREE.MathUtils.degToRad(S.az), f = factors(S.hour), sl = 10 + 26 * (1 - Math.max(0, f.s));
+  dx.save(); dx.translate(cx, cy + 8); dx.scale(1, .55); dx.fillStyle = `rgba(40,30,40,${.18 + .2 * f.daylight})`; dx.beginPath(); dx.ellipse(-Math.cos(a) * sl * .7, -Math.sin(a) * sl * .7, 22 + sl * .5, 14, a, 0, 7); dx.fill(); dx.restore();
+  // fauteuil (dessiné), bois et coussin
+  dx.save(); dx.translate(cx, cy - 6); dx.fillStyle = '#7a5a40'; dx.fillRect(-22, 6, 4, 18); dx.fillRect(18, 6, 4, 18); dx.fillRect(-14, 10, 3, 14); dx.fillRect(11, 10, 3, 14);
+  dx.fillStyle = '#efece6'; dx.beginPath(); dx.roundRect(-22, -2, 44, 12, 4); dx.fill(); dx.fillStyle = '#e2ddd5'; dx.beginPath(); dx.roundRect(-18, -24, 36, 24, 6); dx.fill();
+  dx.fillStyle = '#8a6446'; dx.fillRect(-26, -4, 6, 4); dx.fillRect(20, -4, 6, 4); dx.restore();
+  // soleil sur l'anneau
+  const sx = cx + Math.cos(a) * R, sy = cy + Math.sin(a) * R * .55;
+  const g = dx.createRadialGradient(sx, sy, 0, sx, sy, 16); g.addColorStop(0, 'rgba(255,236,170,1)'); g.addColorStop(.35, 'rgba(255,214,120,.9)'); g.addColorStop(1, 'rgba(255,214,120,0)'); dx.fillStyle = g; dx.beginPath(); dx.arc(sx, sy, 16, 0, 7); dx.fill();
+}
+const dial = document.getElementById('dial'); let spin = null;
+function dialAt(e){ const r = dial.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = (e.clientY - (r.top + r.height / 2 + 4)) / .55; let a = Math.atan2(y, x) * 180 / Math.PI; return a; }
+dial.addEventListener('pointerdown', e => { spin = { a0: dialAt(e), az0: S.az, h0: S.hour }; dial.setPointerCapture(e.pointerId); dial.style.cursor = 'grabbing'; e.preventDefault(); });
+dial.addEventListener('pointermove', e => { if (!spin) return; let da = dialAt(e) - spin.a0; da = ((da + 540) % 360) - 180; spin.a0 += da;
+  S.az = ((S.az + da + 540) % 360) - 180; S.hour = Math.min(21, Math.max(5, S.hour + da / 360 * 16)); sel.value = ''; applySun(); });
+dial.addEventListener('pointerup', () => { spin = null; dial.style.cursor = 'grab'; });
+sel.onchange = () => { if (sel.value === '') return; const p = PRESETS[+sel.value]; S.hour = p[1]; S.az = p[2]; applySun(); };
+
+// ---------------- Boucle qui dort : interaction / settling / sleeping, résolution adaptative ----------------
+const stateEl = document.getElementById('state'); let state = 'sleeping', ema = 16, scale = 1, idleAt = 0, raf = 0;
+function wake(s){ if (s === 'interaction') { state = 'interaction'; idleAt = performance.now() + 220; } else if (state !== 'interaction') state = 'settling'; if (!raf) raf = requestAnimationFrame(loop); }
+function loop(now){
+  raf = 0; if (state === 'interaction' && now > idleAt) state = 'settling';
+  const t0 = performance.now();
+  if (state === 'interaction') { scale = Math.min(1, Math.max(.25, scale * (ema > 22 ? .9 : 1.05))); renderer.setPixelRatio(MAXPR * Math.min(scale, .75)); }
+  else renderer.setPixelRatio(MAXPR);                           // une image posée à pleine résolution
+  const k = REDUCE ? 1 : .12; cam.cx += (look.x - cam.cx) * k; cam.cy += (look.y - cam.cy) * k; placeCam();
+  renderer.render(scene, camera);
+  ema = ema * .9 + (performance.now() - t0) * .1;
+  stateEl.textContent = state + (state === 'interaction' ? ` · ${Math.round(Math.min(scale, .75) * 100)} %` : '');
+  if (state === 'settling') { state = 'sleeping'; stateEl.textContent = 'sleeping'; return; }   // plus de rendu
+  raf = requestAnimationFrame(loop);
+}
+const cam = { cx: 0, cy: 0 };
+function placeCam(){ const port = innerWidth < innerHeight; camera.position.set(2.9 + cam.cx * .5, 1.55 - cam.cy * .25, 2.85); if (port) camera.position.set(3.0, 1.5, 2.9);
+  camera.lookAt(-1.1 + cam.cx * .3, .95, -1.4); }
+function resize(){ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 72 : 50; camera.updateProjectionMatrix(); drawDial(); wake('settling'); }
+addEventListener('resize', resize); resize();
+applySun(); bake();
+window.__demo = { set: (h, az) => { S.hour = h; S.az = az; applySun(); }, paint: (name, c) => paint(paintable.find(p => p.userData.name === name), c), state: () => state };
+</script>
+</body>
+</html>

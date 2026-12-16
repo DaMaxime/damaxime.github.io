@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · bureau d'agents en diorama (d'après @davidfromkansas)</title>
+<style>
+@font-face{font-family:Supreme;src:url(../../fonts/Supreme-500.woff2) format('woff2');font-weight:500 800;font-display:swap}
+@font-face{font-family:Supreme;src:url(../../fonts/Supreme-400.woff2) format('woff2');font-weight:400;font-display:swap}
+:root{--papier:#fcfcf3;--t1:#4c4b42;--t2:#96958c;--fond:#cfc5b8;--rose:#e9a8a1;--dot:#7ac1e1;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fond);color:var(--t1);font:400 14px/1.45 Supreme,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.lbl{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t2)}
+.card{background:var(--papier);border-radius:18px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 18px 50px rgba(70,60,40,.16),0 2px 6px rgba(70,60,40,.08)}
+#tete{position:fixed;left:20px;top:18px;display:flex;align-items:center;gap:10px;z-index:4}
+#tete b{font:700 17px Supreme;letter-spacing:-.02em}
+#compte{padding:6px 10px;border-radius:999px;background:#fcfcf3;font:500 11px var(--mono);letter-spacing:.06em}
+#compte i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dot);margin-right:6px;vertical-align:1px}
+#lancer{position:fixed;left:20px;top:64px;width:290px;padding:16px;z-index:4}
+#lancer h2{margin:0 0 12px;font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--t1)}
+#lancer textarea{width:100%;height:74px;resize:none;border:1px solid #e3e0d2;border-radius:10px;background:#fff;padding:10px;font:13px/1.5 var(--mono);color:var(--t1);outline:none}
+#lancer button{margin-top:10px;width:100%;border:0;border-radius:10px;padding:11px;background:var(--rose);color:#fff;font:600 12px var(--mono);letter-spacing:.16em;cursor:pointer}
+#lancer button:disabled{opacity:.55;cursor:default}
+#retour{margin-top:8px;font:12px var(--mono);color:var(--t2);min-height:1.4em}
+#statut{position:fixed;left:20px;bottom:44px;width:290px;padding:12px 14px;z-index:4;display:flex;gap:10px;align-items:flex-start}
+#statut .now{flex:none;font:600 9.5px var(--mono);letter-spacing:.12em;background:#faeee8;color:#c89b99;border-radius:6px;padding:3px 6px;margin-top:2px}
+#statut p{margin:0;font-size:13px}#statut small{display:block;font:11px var(--mono);color:var(--t2)}
+#boite{position:fixed;right:20px;top:18px;bottom:44px;width:310px;padding:16px 12px 12px;z-index:4;display:flex;flex-direction:column}
+#boite header{display:flex;justify-content:space-between;align-items:center;padding:0 6px 10px}
+#boite header b{font:700 17px Supreme;letter-spacing:-.02em}
+#lettres{overflow:auto;flex:1;display:flex;flex-direction:column;gap:8px;padding:2px}
+.lettre{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:11px;border-radius:12px;background:#fff;border:1px solid #efece0;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .5s}
+.lettre.neuve{transform:translateY(-10px);opacity:0}
+.av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.av i{width:14px;height:12px;border-radius:6px 6px 4px 4px;background:rgba(255,255,255,.85);box-shadow:-4px -5px 0 -3px rgba(255,255,255,.85),4px -5px 0 -3px rgba(255,255,255,.85)}
+.lettre .nom{font-weight:600;font-size:13px}.pil{font:600 9px var(--mono);letter-spacing:.12em;border-radius:5px;padding:2px 5px;margin-left:6px;vertical-align:1px}
+.pil.ok{background:#faeee8;color:#c89b99}.pil.q{background:#eef4f8;color:#6f9fb8}
+.lettre .obj{font-size:12.5px;font-weight:600;margin-top:2px;line-height:1.3}
+.lettre .apercu{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lu{position:absolute;inset:0;background:var(--papier);border-radius:18px;padding:16px;overflow:auto;display:none}
+#lu.on{display:block}
+#lu .ret{border:0;background:none;font:12px var(--mono);color:var(--t2);cursor:pointer;padding:0;margin-bottom:12px}
+#lu h3{margin:4px 0 12px;font:700 22px/1.12 Supreme;letter-spacing:-.025em}
+#lu .de{display:flex;gap:10px;align-items:center;margin-bottom:14px;font-size:13px}
+#lu .corps{font-size:13.5px}#lu .corps ul{padding-left:18px;margin:6px 0}
+#fiche{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(120,110,95,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#fiche.on{display:flex}
+#fiche .card{width:min(880px,94vw);max-height:92vh;overflow:auto;padding:0;position:relative}
+#fiche .haut{display:grid;grid-template-columns:170px 1fr auto;gap:22px;align-items:center;padding:22px;border-radius:18px 18px 0 0;background:linear-gradient(100deg,#e9f1db,#f9f0d0 55%,#f8e3d2)}
+#portrait{width:170px;height:170px;border-radius:16px;background:linear-gradient(#f1f5e8,#e2ebd6);position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.8) inset}
+#portrait canvas{width:100%;height:100%}
+#portrait .lv{position:absolute;left:8px;bottom:8px;font:600 9.5px var(--mono);letter-spacing:.1em;background:rgba(76,75,66,.75);color:#fff;border-radius:6px;padding:3px 6px}
+#fiche h1{margin:2px 0 4px;font:800 clamp(34px,6vw,60px)/.95 Supreme;letter-spacing:-.045em;color:#514b3b}
+#fiche .nowline{margin-top:12px;display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.7);border-radius:10px;padding:8px 10px;font-size:12.5px}
+.cpt{display:flex;gap:8px}.cpt div{background:rgba(255,255,255,.75);border-radius:12px;padding:10px 12px;text-align:center;min-width:76px}
+.cpt b{display:block;font:700 20px Supreme;letter-spacing:-.02em}
+#fiche .bas{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;padding:16px 22px 22px}
+.bloc{background:#fff;border:1px solid #efece0;border-radius:14px;padding:14px}
+.bloc h4{margin:0 0 10px;display:flex;gap:9px;align-items:center;font:600 14px Supreme}
+.ic{width:22px;height:22px;border-radius:7px;display:inline-block}
+.etape{display:flex;gap:9px;align-items:center;padding:7px 0;border-top:1px solid #f2efe4;font-size:13px}
+.etape .ck{width:16px;height:16px;border-radius:5px;flex:none;border:1.5px solid #cfd8c2;display:grid;place-items:center;font-size:10px;color:#fff}
+.etape.fait .ck{background:#97cdaa;border-color:#97cdaa}.etape.fait span{text-decoration:line-through;color:var(--t2)}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.tuile{background:#f7f7ef;border-radius:9px;padding:8px;font-size:12px}
+#fermer{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;border:1.5px solid #6f9fb8;background:#fff;color:#6f9fb8;font:16px/1 Supreme;cursor:pointer;z-index:2}
+#bulles{position:fixed;inset:0;pointer-events:none;z-index:3}
+.bulle{position:absolute;transform:translate(-50%,-100%);font:600 10px var(--mono);letter-spacing:.08em;padding:3px 7px;border-radius:999px;background:var(--papier);box-shadow:0 3px 10px rgba(70,60,40,.18);white-space:nowrap;transition:opacity .3s}
+.bulle.travail::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dot);margin-right:5px;vertical-align:1px;animation:pulse 1.2s ease-in-out infinite}
+.bulle.question{background:#f9f0d0;color:#8a6a1c}.bulle.livre{background:#faeee8;color:#b8807d}
+@keyframes pulse{50%{opacity:.25}}
+.bulle.travail:empty{padding:4px}.bulle.travail:empty::before{margin:0}
+#credit{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);font:10.5px var(--mono);color:#7d7768;z-index:4;white-space:nowrap}
+#credit a{color:#5d584c}
+#tabs{display:none}
+@media (max-width:760px){
+  #lancer{left:10px;right:10px;width:auto;top:auto;bottom:60px;display:none}
+  #lancer.on{display:block}
+  #boite{left:10px;right:10px;width:auto;top:auto;bottom:60px;height:62vh;display:none}
+  #boite.on{display:flex}
+  #statut{left:10px;right:10px;width:auto;top:58px;bottom:auto}
+  #tabs{display:flex;position:fixed;left:10px;right:10px;bottom:28px;gap:8px;z-index:5}
+  #tabs button{flex:1;border:0;border-radius:12px;padding:9px;background:var(--papier);color:var(--t1);font:600 11px var(--mono);letter-spacing:.1em;box-shadow:0 6px 20px rgba(70,60,40,.14)}
+  #tabs button.on{background:#4c4b42;color:#fff}
+  #credit{bottom:8px;font-size:9.5px}
+  #fiche .haut{grid-template-columns:96px 1fr;gap:12px;padding:16px}
+  #portrait{width:96px;height:96px}
+  .cpt{grid-column:1/-1}
+  #fiche .bas{grid-template-columns:1fr;padding:12px}
+}
+@media (prefers-reduced-motion:reduce){.bulle.travail::before{animation:none}.lettre{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.min.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="Bureau en diorama : chaque personnage est un agent"></canvas>
+<div id="bulles"></div>
+<div id="tete"><b>Atelier</b><span id="compte"><i></i><span id="n">0 / 6</span> agents au travail</span></div>
+<section id="lancer" class="card">
+  <h2>Lancer une tâche locale</h2>
+  <div class="lbl" style="margin-bottom:6px">Tâche</div>
+  <textarea id="tache" aria-label="Tâche">Trouve-moi le train le moins cher pour Lyon vendredi soir.</textarea>
+  <button id="go" type="button">DÉMARRER L'AGENT</button>
+  <div id="retour"></div>
+</section>
+<section id="statut" class="card"><span class="now">NOW</span><div><p id="st-p">Clique un personnage pour ouvrir sa fiche</p><small id="st-l">6 postes · 1 boîte aux lettres</small></div></section>
+<section id="boite" class="card">
+  <header><b>Courrier</b><span class="lbl" id="nl">0 lettre</span></header>
+  <div id="lettres"></div>
+  <div id="lu"></div>
+</section>
+<div id="tabs"><button type="button" data-t="lancer">+ TÂCHE</button><button type="button" data-t="boite" id="tb">COURRIER</button></div>
+<div id="fiche"><div class="card" role="dialog" aria-modal="true" aria-label="Fiche de l'agent">
+  <button id="fermer" type="button" aria-label="Fermer">×</button>
+  <div class="haut">
+    <div id="portrait"><canvas id="pc" width="340" height="340"></canvas><span class="lv" id="f-lv">LV. 07</span></div>
+    <div><div class="lbl">Personnage agent</div><h1 id="f-nom">—</h1><div class="lbl">Agent local</div>
+      <div class="nowline"><span class="pil ok" style="margin:0">NOW</span><span id="f-now">—</span></div></div>
+    <div class="cpt"><div><span class="lbl">Jetons</span><b id="f-tok">0</b></div><div><span class="lbl">Coût</span><b id="f-cout">0</b></div></div>
+  </div>
+  <div class="bas">
+    <div class="bloc"><h4><i class="ic" style="background:#97cdaa"></i>Plan d'activité <span class="lbl" id="f-plan" style="margin-left:auto">0 / 6</span></h4><div id="f-etapes"></div></div>
+    <div>
+      <div class="bloc"><h4><i class="ic" style="background:#8fbed4"></i>Équipement</h4>
+        <div class="lbl" style="margin-bottom:6px">Compétences</div>
+        <div class="tuiles"><div class="tuile">Planifier</div><div class="tuile">Chercher sur le web</div><div class="tuile">Construire et modifier</div><div class="tuile">Vérifier</div></div>
+        <div class="lbl" style="margin-bottom:6px">Connecteurs</div>
+        <div class="tuiles"><div class="tuile">Espace local</div><div class="tuile">Outils locaux</div><div class="tuile">Navigateur</div></div>
+      </div>
+      <div class="bloc" style="margin-top:10px"><h4><i class="ic" style="background:#e3c676"></i>Personnalité</h4><div id="f-perso" style="font-size:13px;color:var(--t2)"></div></div>
+    </div>
+  </div>
+</div></div>
+<div id="credit">Mécanisme vu chez <a href="https://x.com/davidfromkansas/status/2092245009810493916" target="_blank" rel="noopener">@davidfromkansas</a> — refait par l'Herbier</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// Fiche davidfromkansas-2092245009810493916 : pièce isométrique coupée sur socle sauge, tons de maison de poupée,
+// un personnage jouet par agent ; la posture et la place disent l'état. Tout est modelé ici en primitives.
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C = { sol:0xdbc287, socle:0x98a682, mur:0xf1e9d6, plinthe:0xa9b78f, bois:0xd29466, pied:0x6d5444, ecran:0x8fc8c0, chaise:0x4c4b42,
+  tapisR:0xe2c2b2, tapisV:0xa0b289, plante:0x7fa36a, pot:0xc98f6b, livres:[0xc97b6b,0x8fbed4,0xe3c676,0x97cdaa,0xb9a7d9,0xe8a27c] };
+const $ = id => document.getElementById(id);
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfc5b8);
+const cam = new THREE.OrthographicCamera(-1,1,1,-1,.1,100);
+// plongée ≈ 33°, lacet 45° : vue isométrique de maquette
+const target = new THREE.Vector3(0,0,0.4);
+function placeCam(){ const d = 30, pitch = THREE.MathUtils.degToRad(33), yaw = THREE.MathUtils.degToRad(45);
+  cam.position.set(target.x + d*Math.cos(pitch)*Math.sin(yaw), target.y + d*Math.sin(pitch), target.z + d*Math.cos(pitch)*Math.cos(yaw)); cam.lookAt(target); }
+scene.add(new THREE.HemisphereLight(0xfff8ec, 0xb9ad94, 1.55));
+const sun = new THREE.DirectionalLight(0xfff1dc, 1.35); sun.position.set(6, 14, 8); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.radius = 6; sun.shadow.bias = -.0004;
+Object.assign(sun.shadow.camera, { left:-10, right:10, top:10, bottom:-10, near:1, far:40 }); scene.add(sun);
+
+const mat = (c, r=.85) => new THREE.MeshStandardMaterial({ color:c, roughness:r, metalness:0 });
+const rbox = (w,h,d,c,r) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(w,h,d)*.34), mat(c)); m.castShadow = m.receiveShadow = true; return m; };
+const box = (w,h,d,c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat(c)); m.castShadow = m.receiveShadow = true; return m; };
+const at = (m,x,y,z) => (m.position.set(x,y,z), scene.add(m), m);
+
+// ---- La pièce : socle épais, sol miel, deux murs coupés ----
+const RW = 12.4, RD = 9.6;
+at(box(RW+.6, .7, RD+.6, C.socle), 0, -.36, 0);
+at(box(RW, .06, RD, C.sol), 0, .0, 0).receiveShadow = true;
+at(box(RW, 2.4, .25, C.mur), 0, 1.2, -RD/2-.12);
+at(box(.25, 2.4, RD, C.mur), -RW/2-.12, 1.2, 0);
+at(box(RW, .45, .27, C.plinthe), 0, .22, -RD/2-.1); at(box(.27, .45, RD, C.plinthe), -RW/2-.1, .22, 0);
+// fenêtres au fond
+for (const x of [-3.6,-1.2,1.2]){ at(box(1.7,1.05,.05,C.pied), x, 1.45, -RD/2+.03); at(box(1.52,.9,.06,0xa9d3cc), x, 1.45, -RD/2+.05); at(box(.05,.9,.07,C.pied), x, 1.45, -RD/2+.06); }
+// porte verte (entrée des agents) et boîte aux lettres
+at(box(1.2,1.95,.12,0x8fae8a), 3.7, .98, -RD/2+.06); at(box(1.0,1.8,.14,0x7a9a78), 3.7, .92, -RD/2+.08);
+const boiteAL = new THREE.Group(); boiteAL.position.set(5.2, 0, -3.7); scene.add(boiteAL);
+{ const p = box(.12,.9,.12,C.pied); p.position.y = .45; boiteAL.add(p); const b = rbox(.55,.42,.42,0xe3c676); b.position.y = 1.05; boiteAL.add(b);
+  const f = box(.32,.04,.02,0x8a6a1c); f.position.set(0,1.12,.22); boiteAL.add(f); }
+// bibliothèque contre le mur gauche
+{ const g = new THREE.Group(); g.position.set(-RW/2+.32, 0, -1.2); scene.add(g);
+  const cadre = box(.5, 1.9, 3.2, C.pied); cadre.position.y = .95; g.add(cadre);
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 13; i++){ const h = .3 + ((i*7+s*3)%5)*.03, b = box(.34, h, .19, C.livres[(i+s*2)%6]);
+    b.position.set(.12, .2 + s*.45 + h/2, -1.45 + i*.235); g.add(b); } }
+// coin salon : tapis rose, banquette verte, table basse
+const tapis = (r,c,x,z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r,r,.03,48), mat(c,1)); m.receiveShadow = true; return at(m,x,.045,z); };
+tapis(1.5, C.tapisR, -3.6, -2.9); tapis(1.1, C.tapisV, 3.2, 3.6);
+at(rbox(2.4,.45,.8,0x9fc2a4), -3.6, .3, -4.05); at(rbox(2.4,.6,.25,0x9fc2a4), -3.6, .6, -4.4);
+at(rbox(1.1,.08,.6,C.bois), -3.6, .42, -2.8); at(box(.08,.38,.08,C.pied), -3.6, .2, -2.8);
+const plante = (x,z,s=1) => { at(rbox(.4*s,.42*s,.4*s,C.pot), x, .21*s, z); for (const [dx,dy,dz,r] of [[0,.62,0,.28],[.14,.5,.08,.2],[-.12,.55,-.06,.22]]){
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r*s,1), mat(C.plante)); m.castShadow = true; at(m, x+dx*s, dy*s, z+dz*s); } };
+plante(-5.5,-4.2); plante(5.5,4.2,1.15); plante(-.2,-4.2,.9);
+
+// ---- Postes de travail : deux rangées face à face, allée au milieu ----
+const POSTES = [];
+function poste(x, z, face){ // face = +1 regarde +z, −1 regarde −z
+  const g = new THREE.Group(); g.position.set(x,0,z); scene.add(g);
+  const top = box(1.5,.07,.8,C.bois); top.position.set(0,.72,0); g.add(top);
+  for (const [px,pz] of [[-.68,-.33],[.68,-.33],[-.68,.33],[.68,.33]]){ const l = box(.06,.7,.06,C.pied); l.position.set(px,.35,pz); g.add(l); }
+  const mon = box(.62,.42,.05,0x3d3a35); mon.position.set(0,1.02,-.18*face); g.add(mon);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(.55,.35), new THREE.MeshBasicMaterial({ color:C.ecran })); scr.position.set(0,1.02,-.18*face+.03*face); scr.rotation.y = face>0?0:Math.PI; g.add(scr);
+  const kb = box(.4,.03,.14,0xe9e2cf); kb.position.set(0,.77,.12*face); g.add(kb);
+  const ch = new THREE.Group(); ch.position.set(0,0,.72*face); g.add(ch);
+  const s = rbox(.5,.08,.46,C.chaise); s.position.y = .42; ch.add(s); const b = rbox(.5,.5,.08,C.chaise); b.position.set(0,.72,.24*face); ch.add(b);
+  const p = box(.06,.4,.06,C.chaise); p.position.y = .2; ch.add(p);
+  POSTES.push({ x, z:z+.72*face, face, ecran:scr, libre:true, n:POSTES.length+1 });
+}
+for (const x of [-2.6,-.9,.8,2.5]) poste(x, -.2, -1);
+for (const x of [-2.6,-.9,.8,2.5]) poste(x, 2.4, 1);
+const ALLEE = 1.1, SALON = { x:-3.6, z:-2.6 }, BAL = { x:4.7, z:-3.2 };
+
+// ---- Personnages jouets ----
+const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(60,45,20,.35)'); g.addColorStop(1,'rgba(60,45,20,0)'); x.fillStyle = g; x.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c); })();
+function perso(couleur){
+  const g = new THREE.Group(), corps = new THREE.Group(); g.add(corps);
+  const body = rbox(.42,.46,.34,couleur); body.position.y = .62; corps.add(body);
+  const head = new THREE.Group(); head.position.y = 1.08; corps.add(head);
+  head.add(rbox(.5,.42,.42,couleur));
+  for (const s of [-1,1]){ const e = rbox(.13,.16,.1,couleur); e.position.set(.16*s,.25,0); head.add(e);
+    const o = new THREE.Mesh(new THREE.SphereGeometry(.035,12,8), mat(0x2e2a26,.4)); o.position.set(.1*s,.02,.215); head.add(o); }
+  const nez = new THREE.Mesh(new THREE.SphereGeometry(.05,12,8), mat(0xfff4e6)); nez.scale.set(1.3,.8,.6); nez.position.set(0,-.07,.21); head.add(nez);
+  const jambes = []; for (const s of [-1,1]){ const j = new THREE.Group(); j.position.set(.11*s,.4,0); const m = rbox(.15,.4,.16,new THREE.Color(couleur).multiplyScalar(.82).getHex()); m.position.y = -.2; j.add(m); corps.add(j); jambes.push(j); }
+  const bras = []; for (const s of [-1,1]){ const b = new THREE.Group(); b.position.set(.26*s,.78,0); const m = rbox(.11,.3,.12,couleur); m.position.y = -.13; b.add(m); corps.add(b); bras.push(b); }
+  const ombre = new THREE.Mesh(new THREE.PlaneGeometry(.9,.9), new THREE.MeshBasicMaterial({ map:blob, transparent:true, depthWrite:false }));
+  ombre.rotation.x = -Math.PI/2; ombre.position.y = .05; g.add(ombre);
+  g.traverse(o => { if (o.isMesh && o !== ombre) o.castShadow = true; });
+  return { g, corps, head, jambes, bras };
+}
+
+const AGENTS = [
+  { nom:'Brioche', c:0xe8a27c, lv:7, perso:'Méthodique, rend compte en une phrase, déteste les prix en cache.' },
+  { nom:'Yuzu', c:0xe8cc7a, lv:4, perso:'Rapide, pose une seule question quand le périmètre est flou.' },
+  { nom:'Pistache', c:0x9ccfae, lv:9, perso:'Vérifie deux fois, note ses sources.' },
+  { nom:'Myrtille', c:0x93c3dc, lv:5, perso:'Aime les tableaux comparatifs.' },
+  { nom:'Praline', c:0xe6a7b5, lv:3, perso:'Enjouée, signe toujours ses lettres.' },
+  { nom:'Nougat', c:0xb9a7d9, lv:6, perso:'Prudent : ajoute toujours une mise en garde.' },
+];
+AGENTS.forEach((a, i) => {
+  Object.assign(a, perso(a.c), { etat:'repos', chemin:[], tok:1200 + i*2311, cout:.04 + i*.07, plan:2 + i%4 });
+  a.g.userData.agent = a; scene.add(a.g);
+  a.bulle = document.createElement('div'); a.bulle.className = 'bulle'; $('bulles').append(a.bulle);
+});
+// état de départ : quatre au travail, une au salon, une en attente d'une réponse
+function asseoir(a, p){ p.libre = false; a.poste = p; a.g.position.set(p.x, 0, p.z); a.g.rotation.y = p.face>0 ? Math.PI : 0; a.etat = 'travail'; }
+asseoir(AGENTS[0], POSTES[0]); asseoir(AGENTS[2], POSTES[2]); asseoir(AGENTS[3], POSTES[5]); asseoir(AGENTS[5], POSTES[7]);
+AGENTS[1].g.position.set(SALON.x+.5, 0, SALON.z+.2); AGENTS[1].g.rotation.y = .6;
+asseoir(AGENTS[4], POSTES[3]); AGENTS[4].etat = 'question'; AGENTS[4].g.position.x += .55; AGENTS[4].g.rotation.y = -.8;
+
+// ---- Marcher : suite de points, vitesse constante, regard dans le sens du pas ----
+function aller(a, pts, ensuite){ a.chemin = pts.map(([x,z]) => new THREE.Vector3(x,0,z)); a.ensuite = ensuite; a.etat = 'marche'; }
+function cheminVersPoste(a, p){ const s = a.g.position; return [[s.x, Math.min(s.z, -1.6)], [-4.6, -1.6], [-4.6, ALLEE], [p.x, ALLEE], [p.x, p.z]]; }
+
+// ---- Courrier : « Livré · résultat chiffré » ou une seule question ----
+const lettres = [];
+function poster(a, type, objet, apercu, corps){
+  lettres.unshift({ a, type, objet, apercu, corps });
+  const el = document.createElement('button'); el.type = 'button'; el.className = 'lettre neuve';
+  el.innerHTML = `<span class="av" style="background:#${a.c.toString(16)}"><i></i></span><span><span class="nom">${a.nom}</span><span class="pil ${type==='q'?'q':'ok'}">${type==='q'?'QUESTION':'LIVRÉ'}</span>
+    <div class="obj">${type==='q'?'Question':'Livré'} · ${objet}</div><div class="apercu">${apercu}</div></span>`;
+  el.onclick = () => ouvrirLettre(lettres.find(l => l.objet === objet));
+  $('lettres').prepend(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('neuve')));
+  $('nl').textContent = `${lettres.length} lettre${lettres.length>1?'s':''}`; $('tb').textContent = `COURRIER (${lettres.length})`;
+}
+function ouvrirLettre(l){
+  const lu = $('lu'); lu.classList.add('on');
+  lu.innerHTML = `<button class="ret" type="button">← courrier</button><div class="lbl">Objet</div><h3>${l.type==='q'?'Question':'Livré'} · ${l.objet}</h3>
+   <div class="de"><span class="av" style="background:#${l.a.c.toString(16)}"><i></i></span><span><b>${l.a.nom}</b><br><span class="lbl">à toi · 1 min</span></span><span class="pil ${l.type==='q'?'q':'ok'}" style="margin-left:auto">${l.type==='q'?'EN ATTENTE':'TRAVAIL TERMINÉ'}</span></div>
+   <div class="corps">${l.corps}</div>`;
+  lu.querySelector('.ret').onclick = () => lu.classList.remove('on');
+}
+poster(AGENTS[2], 'ok', '4 salles libres jeudi, la moins chère à 38,50 € l’heure', 'Salle Garance, 12 places, écran, à 9 min à pied…',
+  `<p>Bonjour,</p><p>C'est fait ! J'ai comparé 11 salles autour de la gare.</p><p>4 salles libres jeudi, la moins chère à 38,50 € l'heure.</p><p><b>Meilleure option</b></p><ul><li>Salle Garance, 12 places</li><li>Jeudi 14 h – 17 h</li><li>Écran et tableau blanc</li><li>115,50 € pour 3 h</li></ul><p>Les créneaux partent vite : réserve avant demain midi.</p><p>— Pistache</p>`);
+poster(AGENTS[4], 'q', 'retour le 12 ou le 14 ?', 'Deux options changent le prix de 23 %, je préfère demander.',
+  `<p>Bonjour,</p><p>Avant de chercher, une seule question : tu rentres le 12 ou le 14 ? Le prix change de 23 % entre les deux.</p><p>— Praline</p>`);
+
+// ---- Lancer une tâche : l'agent du salon se lève, marche, s'assoit, puis livre ----
+$('go').onclick = () => {
+  const a = AGENTS.find(x => x.etat === 'repos'); const p = POSTES.find(x => x.libre);
+  if (!a || !p) { $('retour').textContent = 'Tous les agents sont occupés.'; return; }
+  $('retour').textContent = 'Agent lancé.'; $('go').disabled = true; p.libre = false; a.poste = p;
+  a.tache = $('tache').value.trim() || 'Tâche sans titre';
+  aller(a, cheminVersPoste(a, p), () => { a.g.position.set(p.x,0,p.z); a.g.rotation.y = p.face>0?Math.PI:0; a.etat = 'travail'; a.plan = 1; a.t0 = clock.elapsedTime;
+    statut(a, 'Réfléchit à la prochaine étape', `Au poste ${p.n}`); });
+  statut(a, 'Se lève et rejoint un poste', 'Depuis le salon');
+  if (matchMedia('(max-width:760px)').matches) ouvrirOnglet(null);
+};
+function livrer(a){
+  const p = a.poste; p.libre = true; a.poste = null; a.etat = 'marche';
+  statut(a, 'Dépose son courrier', 'Boîte aux lettres');
+  aller(a, [[p.x, ALLEE], [4.7, ALLEE], [BAL.x, BAL.z]], () => {
+    a.g.rotation.y = Math.PI*.75;
+    poster(a, 'ok', '3 trains directs, le moins cher à 47,80 €', 'Vendredi 18 h 34, arrivée 20 h 41, place fenêtre…',
+      `<p>Bonjour,</p><p>Mission accomplie ! Voici ce que j'ai trouvé pour « ${a.tache.replace(/</g,'&lt;').replace(/[.!?]$/,'')} ».</p><p>3 trains directs, le moins cher à 47,80 € tout compris.</p><p><b>Meilleure option</b></p><ul><li>Vendredi, départ 18 h 34</li><li>Arrivée 20 h 41</li><li>Voiture 7, place 63, fenêtre</li><li>47,80 € frais compris</li></ul><p>Les prix bougent vite : vérifie le total au paiement.</p><p>— ${a.nom}</p>`);
+    a.etat = 'livre'; a.attente = clock.elapsedTime;
+  });
+}
+
+// ---- Statut, compteur, bulles ----
+function statut(a, phrase, lieu){ $('st-p').textContent = `${a.nom} · ${phrase}`; $('st-l').textContent = lieu; }
+const LIB = { travail:'AU TRAVAIL', question:'? UNE QUESTION', livre:'✉ LIVRÉ', marche:'EN ROUTE', repos:'AU SALON' };
+
+// ---- Clic sur un personnage : fiche plein écran ----
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+canvas.addEventListener('pointerdown', e => down = { x:e.clientX, y:e.clientY });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX-down.x, e.clientY-down.y) > 8) return;
+  ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc, cam);
+  const hit = ray.intersectObjects(AGENTS.map(a => a.g), true)[0];
+  if (hit){ let o = hit.object; while (o && !o.userData.agent) o = o.parent; if (o) ouvrirFiche(o.userData.agent); }
+});
+canvas.addEventListener('pointermove', e => { ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc, cam);
+  canvas.style.cursor = ray.intersectObjects(AGENTS.map(a => a.g), true).length ? 'pointer' : 'default'; });
+const ETAPES = ['Comprendre la demande','Planifier l’approche','Rassembler le contexte','Exécuter le travail','Vérifier le résultat','Écrire la lettre'];
+let pr = null, pScene, pCam, pPerso;
+function ouvrirFiche(a){
+  $('f-nom').textContent = a.nom; $('f-lv').textContent = `LV. ${String(a.lv).padStart(2,'0')}`;
+  $('f-now').textContent = { travail:'Réfléchit à la prochaine étape', question:'Attend ta réponse', livre:'A déposé son courrier', marche:'Se déplace', repos:'Se repose au salon' }[a.etat];
+  $('f-tok').textContent = a.tok.toLocaleString('fr-FR'); $('f-cout').textContent = a.cout.toFixed(2).replace('.', ',') + ' €';
+  $('f-plan').textContent = `${a.plan} / 6`; $('f-perso').textContent = a.perso;
+  $('f-etapes').innerHTML = ETAPES.map((t,i) => `<div class="etape ${i<a.plan?'fait':''}"><span class="ck">${i<a.plan?'✓':''}</span><span>${t}</span></div>`).join('');
+  $('fiche').classList.add('on');
+  if (!pr){ pr = new THREE.WebGLRenderer({ canvas:$('pc'), antialias:true, alpha:true }); pr.setPixelRatio(1); pr.outputColorSpace = THREE.SRGBColorSpace;
+    pScene = new THREE.Scene(); pScene.add(new THREE.HemisphereLight(0xffffff, 0xc9c2ae, 2.2)); const d = new THREE.DirectionalLight(0xffffff, 1.2); d.position.set(2,3,4); pScene.add(d);
+    pCam = new THREE.PerspectiveCamera(28, 1, .1, 20); pCam.position.set(0, 1.1, 3.6); pCam.lookAt(0, .78, 0); }
+  if (pPerso) pScene.remove(pPerso.g); pPerso = perso(a.c); pPerso.g.children.at(-1).visible = false; pScene.add(pPerso.g);
+}
+$('fermer').onclick = () => $('fiche').classList.remove('on');
+$('fiche').onclick = e => { if (e.target.id === 'fiche') $('fiche').classList.remove('on'); };
+addEventListener('keydown', e => { if (e.key === 'Escape') $('fiche').classList.remove('on'); });
+function ouvrirOnglet(t){ for (const id of ['lancer','boite']) $(id).classList.toggle('on', id === t);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => ouvrirOnglet($(b.dataset.t).classList.contains('on') ? null : b.dataset.t));
+
+// ---- Taille et cadrage ----
+function resize(){
+  const w = innerWidth, h = innerHeight, mob = w < 760; MOB = mob; renderer.setSize(w, h, false);
+  const asp = w/h; let vh = 15.2, vw = vh*asp;
+  if (mob){ vw = 12.4; vh = vw/asp; } else if (vw < 25){ vw = 25; vh = vw/asp; }
+  cam.left = -vw/2; cam.right = vw/2; cam.top = vh/2; cam.bottom = -vh/2; cam.zoom = 1; cam.updateProjectionMatrix();
+  target.set(mob ? .7 : 2.2, mob ? -1.6 : -.6, mob ? -.7 : -.9); placeCam();
+}
+let MOB = false; addEventListener('resize', resize); resize();
+
+// ---- Boucle ----
+const clock = new THREE.Clock(); const v = new THREE.Vector3();
+function anim(a, t, dt){
+  const { corps, jambes, bras, head } = a;
+  let swing = 0, assis = 0, bob = 0;
+  if (a.etat === 'marche'){
+    const cible = a.chemin[0];
+    if (cible){ v.subVectors(cible, a.g.position); const d = v.length(), sp = 2.5*dt;
+      if (d <= sp){ a.g.position.copy(cible); a.chemin.shift(); }
+      else { v.multiplyScalar(sp/d); a.g.position.add(v); const want = Math.atan2(v.x, v.z);
+        let dr = want - a.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); a.g.rotation.y += dr*Math.min(1, dt*10); }
+      swing = Math.sin(t*13)*.55; bob = Math.abs(Math.sin(t*13))*.05;
+    } else { const f = a.ensuite; a.ensuite = null; f ? f() : (a.etat = 'repos'); }
+  } else if (a.etat === 'travail'){
+    assis = 1; bob = Math.sin(t*2 + a.lv)*.01;
+    bras[0].rotation.x = -1.1 + Math.sin(t*14 + a.lv)*.12; bras[1].rotation.x = -1.1 + Math.sin(t*14 + a.lv + 1.7)*.12;
+    head.rotation.x = .08 + Math.sin(t*1.3 + a.lv)*.04;
+    if (a.t0 !== undefined){ const e = t - a.t0; a.plan = Math.min(6, 1 + Math.floor(e/1.1)); if (e > 6){ a.t0 = undefined; livrer(a); } }
+  } else if (a.etat === 'question'){
+    bob = Math.abs(Math.sin(t*2.2))*.03; bras[1].rotation.z = 2.6 + Math.sin(t*5)*.25; head.rotation.z = Math.sin(t*1.6)*.12;
+  } else if (a.etat === 'livre'){
+    bras[0].rotation.z = -2.4 + Math.sin(t*8)*.3;
+    if (t - a.attente > 1.6){ a.etat = 'marche'; aller(a, [[4.7,-1.6],[SALON.x+.5,-1.6],[SALON.x+.5,SALON.z+.2]], () => { a.etat = 'repos'; a.g.rotation.y = .6; $('go').disabled = false; $('retour').textContent = ''; }); }
+  } else { bob = Math.sin(t*1.4 + a.lv)*.015; head.rotation.y = Math.sin(t*.7 + a.lv)*.3; }
+  if (a.etat !== 'travail'){ bras[0].rotation.x = swing*-.8; bras[1].rotation.x = swing*.8; head.rotation.x = 0; }
+  if (a.etat !== 'question'){ bras[1].rotation.z = 0; head.rotation.z = 0; }
+  if (a.etat !== 'livre') bras[0].rotation.z = 0;
+  jambes[0].rotation.x = assis ? -1.45 : swing; jambes[1].rotation.x = assis ? -1.45 : -swing;
+  corps.position.y = (assis ? .06 : 0) + (RM ? 0 : bob);
+  if (a.poste && a.etat === 'travail') a.poste.ecran.material.color.setHSL(.47, .35, .62 + (RM ? 0 : Math.sin(t*3 + a.lv)*.04));
+}
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+  for (const a of AGENTS){ anim(a, t, dt);
+    v.copy(a.g.position); v.y = 1.75; v.project(cam);
+    a.bulle.style.left = ((v.x+1)/2*innerWidth) + 'px'; a.bulle.style.top = ((1-v.y)/2*innerHeight) + 'px';
+    a.bulle.className = 'bulle ' + a.etat; a.bulle.textContent = (MOB && a.etat === 'travail') ? '' : `${a.nom.toUpperCase()} · ${LIB[a.etat]}`; }
+  $('n').textContent = `${AGENTS.filter(a => a.etat === 'travail').length} / ${AGENTS.length}`;
+  renderer.render(scene, cam);
+  if ($('fiche').classList.contains('on') && pr){ pPerso.g.rotation.y = RM ? -.4 : Math.sin(t*.8)*.5 - .2; pr.render(pScene, pCam); }
+});
+</script>
+</body>
+</html>

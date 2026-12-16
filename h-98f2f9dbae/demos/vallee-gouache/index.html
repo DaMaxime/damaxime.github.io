@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · vallée peinte à la gouache (d'après Number Five Over the Valley)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#1347b3;color:#fff;font:13px/1.4 Kalam,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .tag{position:fixed;z-index:3;padding:6px 12px;border-radius:999px;background:rgba(16,30,80,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #title{left:16px;top:14px;font-size:18px;font-weight:700;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+  #title small{display:block;font-weight:400;font-size:13px;opacity:.92}
+  #bells{right:16px;top:16px}
+  #split{position:fixed;top:0;bottom:0;width:44px;margin-left:-22px;z-index:4;cursor:ew-resize;touch-action:none}
+  #split::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  #split b{position:absolute;left:4px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:#fff;color:#1347b3;display:grid;place-items:center;font:700 14px system-ui}
+  #split i{position:absolute;top:58%;font-style:normal;font-size:12px;white-space:nowrap;padding:3px 8px;border-radius:999px;background:rgba(16,30,80,.5)}
+  #split .l{right:30px}#split .r{left:30px}
+  #boost{position:fixed;right:16px;bottom:44px;z-index:3;width:64px;height:64px;border-radius:50%;border:0;background:#d8392b;color:#fff;font:700 13px Kalam,system-ui;box-shadow:0 4px 0 #84322a;touch-action:none}
+  #boost.on{transform:translateY(3px);box-shadow:0 1px 0 #84322a}
+  #help{left:50%;bottom:48px;transform:translateX(-50%);white-space:nowrap}
+  #foot{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:8px 16px;font:11px/1.3 system-ui,sans-serif;color:rgba(255,255,255,.9);background:linear-gradient(transparent,rgba(10,20,60,.45));display:flex;justify-content:space-between;gap:10px}
+  #foot a{color:#fff}
+  #load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#a8c2ed;color:#1347b3;font-size:20px;transition:opacity .5s}
+  #load i{display:block;width:180px;height:4px;margin-top:10px;background:rgba(19,71,179,.2);border-radius:4px;overflow:hidden}
+  #load i::after{content:"";display:block;height:100%;width:60%;background:#d8392b;animation:ld 1s infinite alternate}
+  @keyframes ld{from{transform:translateX(-60%)}to{transform:translateX(120%)}}
+  @media (max-width:760px){ #help{display:none} #foot .r{display:none} #title{font-size:16px} }
+  @media (prefers-reduced-motion:reduce){ #load i::after{animation:none} }
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="load"><div>on peint la vallée…<i></i></div></div>
+<canvas id="c"></canvas>
+<div class="tag" id="title">Au-dessus de la vallée<small>gouache en dernière passe (Kuwahara 8 secteurs)</small></div>
+<div class="tag" id="bells">cloches 0 / 14</div>
+<div id="split"><b>⇆</b><i class="l">brut</i><i class="r">gouache</i></div>
+<button id="boost" aria-label="Accélérer">boost</button>
+<div class="tag" id="help">souris = décaler l'avion · espace ou bouton = boost · glisse la barre blanche</div>
+<div id="foot"><span>Mécanisme vu chez <a href="https://www.instagram.com/p/Dgg8gQCBUwZ/" target="_blank" rel="noopener">@coder_army9</a> (« Number Five Over the Valley » de Nyxera) — refait par l'Herbier</span><span class="r">tout est en code : terrain, arbres, torii, avion, texture de pinceau</span></div>
+<script type="module">
+import * as THREE from 'three';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SMALL = Math.min(innerWidth, innerHeight) < 600;
+
+const renderer = new THREE.WebGLRenderer({ canvas: c, antialias: false, powerPreference: 'high-performance' });
+const DPR = Math.min(devicePixelRatio, SMALL ? 1.5 : 1.25);
+renderer.setPixelRatio(DPR);
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // tout l'étalonnage est fait à la main dans la passe finale
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, .5, 2200);
+
+// ---------- Réglages relevés dans game.js (fiche valeur) ----------
+const SUN_AZ = 84 * Math.PI / 180, SUN_EL = 13.5 * Math.PI / 180;
+const SUN = new THREE.Vector3(Math.sin(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SUN_EL), -Math.cos(SUN_AZ) * Math.cos(SUN_EL)).normalize();
+const SUN_COL = new THREE.Vector3(2.25, 1.22, .46);
+const hex = h => new THREE.Color(h);
+
+// ---------- Texture de pinceau : milliers de taches en feuille, 3 couches ----------
+function brushTexture(){
+  const S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d');
+  x.fillStyle = '#808080'; x.fillRect(0, 0, S, S);
+  let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (const [n, size, alpha] of [[900, 46, .10], [2600, 22, .12], [5200, 10, .14]]) for (let i = 0; i < n; i++) {
+    const px = r() * S, py = r() * S, a = r() * Math.PI * 2, L = size * (.6 + r() * .8), W = L * (.28 + r() * .2), v = r() > .5 ? 255 : 0;
+    x.fillStyle = `rgba(${v},${v},${v},${alpha})`;
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { // tuilable
+      x.save(); x.translate(px + ox, py + oy); x.rotate(a); x.beginPath(); x.moveTo(-L / 2, 0);
+      x.bezierCurveTo(-L / 4, -W, L / 4, -W, L / 2, 0); x.bezierCurveTo(L / 4, W, -L / 4, W, -L / 2, 0); x.fill(); x.restore(); }
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; return t;
+}
+const BRUSH = brushTexture();
+
+// ---------- Matériau commun : trois tons, ombres saturées, pinceau ±8 %, AO violette, perspective aérienne ----------
+const common = {
+  uSun:{ value:SUN }, uSunCol:{ value:SUN_COL }, uBrush:{ value:BRUSH }, uCam:{ value:camera.position },
+  uFogBlue:{ value:hex('#8c9fd8') }, uFogGold:{ value:hex('#ffc77a') }, uAO:{ value:hex('#4d4285') }, uFogD:{ value:.0013 },
+};
+const shade = `
+  uniform vec3 uSun, uSunCol, uCam, uFogBlue, uFogGold, uAO; uniform sampler2D uBrush; uniform float uFogD;
+  float tone3(float x){ return 0.58 * smoothstep(-0.10, 0.20, x) + 0.42 * smoothstep(0.34, 0.82, x); }
+  vec3 paint(vec3 alb, vec3 N, vec3 W, float ao){
+    float br = texture2D(uBrush, W.xz / 15.0 + W.y / 40.0).r * 0.6 + texture2D(uBrush, W.zy / 9.0 + W.x / 33.0).r * 0.4;
+    alb *= 1.0 + (br - 0.5) * 0.16;                                  // ±8 %
+    float l = tone3(dot(N, uSun));
+    vec3 shadowC = alb * alb * 1.25 * vec3(0.78, 0.84, 1.08);        // l'ombre sature au lieu de griser
+    vec3 litC = alb * (0.55 + 0.45 * uSunCol / 1.6);
+    vec3 col = mix(shadowC, litC, l) + alb * vec3(0.05, 0.07, 0.12) * max(N.y, 0.0);
+    col = mix(col, col * uAO * 2.2, (1.0 - ao) * 0.55);              // creux teintés violet
+    vec3 V = W - uCam; float d = length(V); V /= d;
+    float g = pow(max(dot(V, normalize(vec3(uSun.x, 0.0, uSun.z))), 0.0), 5.0);
+    vec3 fogC = mix(uFogBlue, uFogGold, g * 0.85);
+    return mix(col, fogC, 1.0 - exp(-d * uFogD * (1.0 + g * 0.6)));
+  }`;
+function paintMat({ vc = false, color = '#ffffff', ao = false, fog = 1 } = {}){
+  return new THREE.ShaderMaterial({
+    uniforms:{ ...common, uColor:{ value:hex(color) }, uFogD:{ value:common.uFogD.value * fog } },
+    defines:{ VC: vc ? 1 : 0, AOATTR: ao ? 1 : 0 },
+    vertexShader:`
+      uniform vec3 uColor; varying vec3 vC, vN, vW; varying float vAO;
+      #if VC
+      attribute vec3 color;
+      #endif
+      #if AOATTR
+      attribute float aAO;
+      #endif
+      void main(){
+        vec4 p = vec4(position, 1.0); vec3 n = normal;
+        #ifdef USE_INSTANCING
+          p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
+        #endif
+        vec4 w = modelMatrix * p; vW = w.xyz; vN = normalize(mat3(modelMatrix) * n);
+        vC = uColor;
+        #if VC
+          vC *= color;
+        #endif
+        #ifdef USE_INSTANCING_COLOR
+          vC *= instanceColor;
+        #endif
+        vAO = 1.0;
+        #if AOATTR
+          vAO = aAO;
+        #endif
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: shade + `
+      varying vec3 vC, vN, vW; varying float vAO;
+      void main(){ gl_FragColor = vec4(paint(vC, normalize(vN), vW, vAO), 1.0); }`,
+  });
+}
+
+// ---------- Terrain h(x, z) : cuvette, lac, prés, collines ----------
+const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+function vnoise(x, z){ const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+  const a = hash(xi, zi), b = hash(xi + 1, zi), c2 = hash(xi, zi + 1), d = hash(xi + 1, zi + 1); return a + (b - a) * u + (c2 - a) * v + (a - b - c2 + d) * u * v; }
+const fbm = (x, z) => { let s = 0, a = .5, f = 1; for (let i = 0; i < 5; i++) { s += a * vnoise(x * f, z * f); f *= 2.03; a *= .5; } return s; };
+const CZ = -40, ell = (x, z) => Math.hypot(x, (z - CZ) / 1.55);
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function H(x, z){
+  const r = ell(x, z), n = fbm(x / 55, z / 55);
+  let h = -5 + sm(52, 80, r) * 7.5;                                   // lac puis rive
+  h += sm(80, 140, r) * (n * 6);                                       // prés ondulés
+  h += sm(120, 260, r) * (14 + n * 60 + fbm(x / 20, z / 20) * 18);      // collines
+  return h;
+}
+const WATER_Y = 0;
+{ const N = SMALL ? 170 : 240, S = 900, geo = new THREE.PlaneGeometry(S, S * 1.4, N, N); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, CZ);
+  const p = geo.attributes.position, col = new Float32Array(p.count * 3), ao = new Float32Array(p.count);
+  const C = { grass:hex('#79b34a'), lgrass:hex('#b2d45e'), dgrass:hex('#4f8a3c'), rock:hex('#c9b08a'), sand:hex('#d8c79b'), pink:hex('#f0a3bf') };
+  const tmp = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), h = H(x, z); p.setY(i, h);
+    const e = 3, sl = Math.hypot(H(x + e, z) - H(x - e, z), H(x, z + e) - H(x, z - e)) / (2 * e);
+    const n = fbm(x / 18 + 9, z / 18), r = ell(x, z);
+    tmp.copy(C.grass).lerp(C.lgrass, sm(.35, .7, n)).lerp(C.dgrass, sm(.55, .85, fbm(x / 40, z / 40 + 3)) * .7);
+    tmp.lerp(C.sand, sm(1.5, -1.5, h) * sm(40, 60, r));
+    tmp.lerp(C.rock, sm(.55, 1.0, sl));
+    col.set([tmp.r, tmp.g, tmp.b], i * 3);
+    const avg = (H(x + 9, z) + H(x - 9, z) + H(x, z + 9) + H(x, z - 9)) / 4; ao[i] = Math.min(1, Math.max(0, 1 - (avg - h) * .12));
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aAO', new THREE.BufferAttribute(ao, 1)); geo.computeVertexNormals();
+  scene.add(new THREE.Mesh(geo, paintMat({ vc:true, ao:true })));
+}
+
+// ---------- Ciel : dégradé calculé, halo chaud, nuages en fbm ----------
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1900, 32, 16), new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false,
+  uniforms:{ uSun:{ value:SUN }, uH:{ value:hex('#a8c2ed') }, uZ:{ value:hex('#1347b3') }, uHalo:{ value:hex('#ffc77a') } },
+  vertexShader:`varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }`,
+  fragmentShader:`uniform vec3 uSun, uH, uZ, uHalo; varying vec3 vD;
+    float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
+    float fb(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a * n2(p); p *= 2.1; a *= 0.5; } return s; }
+    void main(){ vec3 d = normalize(vD); float y = max(d.y, 0.0);
+      vec3 c = mix(uH, uZ, pow(y, 0.55));
+      float s = max(dot(d, uSun), 0.0); c = mix(c, uHalo, pow(s, 6.0) * 0.75 + pow(s, 60.0) * 0.5);
+      vec2 q = d.xz / (d.y + 0.18) * 2.2; float cl = smoothstep(0.52, 0.78, fb(q + vec2(3.0, 1.0))) * smoothstep(0.02, 0.2, d.y);
+      vec3 cc = mix(vec3(0.83, 0.86, 0.97), vec3(1.0, 0.95, 0.88), pow(s, 2.0)); c = mix(c, cc, cl * 0.9);
+      gl_FragColor = vec4(c, 1.0); }` })));
+
+// ---------- Montagnes lointaines : pics effilés, neige, flancs lavande ----------
+{ const g = new THREE.ConeGeometry(1, 1, 7, 6); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < .49) { p.setX(i, p.getX(i) * (.85 + hash(i, 1) * .3)); p.setZ(i, p.getZ(i) * (.85 + hash(i, 2) * .3)); } } g.computeVertexNormals();
+  const yb = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const t = p.getY(i) + .5; const c2 = hex('#9a8cc4').lerp(hex('#fff6f0'), sm(.3, .5, t)); yb.set([c2.r, c2.g, c2.b], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(yb, 3));
+  const n = 34, m = new THREE.InstancedMesh(g, paintMat({ vc:true, fog:.42 }), n), o = new THREE.Object3D();
+  for (let i = 0; i < n; i++) { const a = -Math.PI * .95 + i / n * Math.PI * 1.9 + hash(i, 4) * .08, R = 820 + hash(i, 5) * 300;
+    o.position.set(Math.sin(a) * R, 10, CZ - Math.cos(a) * R * 1.1); const hh = 330 + hash(i, 6) * 300; o.scale.set(95 + hash(i, 7) * 60, hh, 95 + hash(i, 8) * 60); o.position.y = hh / 2 - 20; o.rotation.y = hash(i, 9) * 3; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }
+  scene.add(m); }
+
+// ---------- Arbres instanciés : verts et cerisiers ----------
+{ const g = new THREE.IcosahedronGeometry(1, 1); const N = SMALL ? 1400 : 2600;
+  const m = new THREE.InstancedMesh(g, paintMat(), N), o = new THREE.Object3D(), col = new THREE.Color();
+  const greens = ['#3f8f4a', '#5aa04a', '#2f7a45'].map(hex), pinks = ['#f2a6c0', '#e889b0', '#f7c3d3'].map(hex);
+  let k = 0, tries = 0;
+  while (k < N && tries < 40000) { tries++; const x = (hash(tries, 11) - .5) * 700, z = CZ + (hash(tries, 12) - .5) * 900, r = ell(x, z);
+    if (r < 128 || r > 340) continue; const h = H(x, z), f = fbm(x / 30, z / 30); if (f < .42) continue;
+    const s = 2.2 + hash(tries, 13) * 3.2; o.position.set(x, h + s * .7, z); o.scale.set(s, s * 1.1, s); o.rotation.set(hash(k, 1), hash(k, 2) * 3, 0); o.updateMatrix(); m.setMatrixAt(k, o.matrix);
+    col.copy((hash(tries, 14) > .62 ? pinks : greens)[Math.floor(hash(tries, 15) * 3)]); m.setColorAt(k, col); k++; }
+  m.count = k; scene.add(m); }
+
+// ---------- Eau du lac ----------
+const water = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.ShaderMaterial({
+  uniforms:{ ...common, uT:{ value:0 }, uDeep:{ value:hex('#4f7fa6') }, uSky:{ value:hex('#a8c2ed') } },
+  vertexShader:`varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: shade + `uniform float uT; uniform vec3 uDeep, uSky; varying vec3 vW;
+    void main(){ vec3 V = normalize(vW - uCam);
+      float w = texture2D(uBrush, vW.xz / 26.0 + vec2(uT * 0.004, uT * 0.002)).r - 0.5;
+      float fres = pow(1.0 - max(-V.y, 0.0), 3.0);
+      vec3 base = mix(uDeep, uSky, 0.35 + fres * 0.6 + w * 0.25);
+      float glint = pow(max(dot(reflect(V, vec3(0.0, 1.0, 0.0)), uSun), 0.0), 40.0) * (0.6 + w);
+      base += vec3(1.0, 0.85, 0.6) * glint * 0.7;
+      gl_FragColor = vec4(paint(base, vec3(0.0, 1.0, 0.0), vW, 1.0) * 0.5 + base * 0.5, 1.0); }` }));
+water.rotation.x = -Math.PI / 2; water.scale.set(80, 80 * 1.55, 1); water.position.set(0, WATER_Y, CZ); scene.add(water);
+
+// ---------- Rail : boucle autour du lac, ≈ 35 s à vitesse normale ----------
+const railPts = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, R = 1 + .08 * Math.sin(a * 3);
+  const x = Math.sin(a) * 96 * R, z = CZ - Math.cos(a) * 150 * R; railPts.push(new THREE.Vector3(x, Math.max(H(x, z), 0) + 24 + 10 * Math.sin(a * 2), z)); }
+const rail = new THREE.CatmullRomCurve3(railPts, true, 'centripetal');
+const RAIL_LEN = rail.getLength(), LOOP_S = 35;
+
+// ---------- Torii rouges à cheval sur le rail ----------
+const red = '#c4473a';
+for (const u of [.04, .09, .14, .52, .57]) { /* le portique est mis à l'échelle pour que l'avion passe dessous */
+  const p = rail.getPointAt(u), t = rail.getTangentAt(u), g = new THREE.Group(), base = Math.max(H(p.x, p.z), WATER_Y - 1.5);
+  const M = paintMat({ color:red }), D = paintMat({ color:'#2a2230' });
+  for (const sx of [-7, 7]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(.55, .7, 18, 10), M); post.position.set(sx, 9, 0); g.add(post); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(19, 1.1, 1.6), D); top.position.y = 18.4; g.add(top);
+  const top2 = new THREE.Mesh(new THREE.BoxGeometry(20.5, .9, 1.8), M); top2.position.y = 17.4; g.add(top2);
+  const tie = new THREE.Mesh(new THREE.BoxGeometry(16, .8, 1.1), M); tie.position.y = 14.2; g.add(tie);
+  g.position.set(p.x, base, p.z); g.rotation.y = Math.atan2(t.x, t.z) + Math.PI / 2; g.scale.setScalar(Math.max(.95, (p.y - base + 6) / 18)); scene.add(g);
+}
+
+// ---------- Cloches dorées le long du rail : aimantées sous 6 m, prises sous 2,9 m ----------
+const bells = [], bellMat = paintMat({ color:'#f2b53a' });
+for (let i = 0; i < 14; i++) { const u = (i + .5) / 14, p = rail.getPointAt(u), b = new THREE.Group();
+  const cup = new THREE.Mesh(new THREE.SphereGeometry(.9, 12, 8, 0, Math.PI * 2, 0, Math.PI * .6), bellMat); b.add(cup);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.3, 8, 6), bellMat); knob.position.y = .95; b.add(knob);
+  b.position.copy(p).add(new THREE.Vector3(Math.sin(i * 2.1) * 3, Math.cos(i * 1.7) * 2, 0)); b.userData = { u, home:b.position.clone(), got:false, k:1 };
+  scene.add(b); bells.push(b); }
+
+// ---------- Avion rouge (seule couleur vive avec les torii) ----------
+const plane = new THREE.Group(); scene.add(plane);
+{ const R = paintMat({ color:'#d24a38' }), W = paintMat({ color:'#f3ece2' }), K = paintMat({ color:'#2a2230' }), O = paintMat({ color:'#f0a04a' });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.62, .32, 4.2, 12), R); body.rotation.x = Math.PI / 2; plane.add(body);
+  const nose = new THREE.Mesh(new THREE.CylinderGeometry(.66, .66, .5, 14), W); nose.rotation.x = Math.PI / 2; nose.position.z = 2.2; plane.add(nose);
+  for (const y of [-.45, .95]) { const w = new THREE.Mesh(new THREE.BoxGeometry(7.2, .14, 1.3), y > 0 ? R : W); w.position.set(0, y, .6); plane.add(w); }
+  for (const x of [-2.6, 2.6]) { const s = new THREE.Mesh(new THREE.BoxGeometry(.08, 1.4, .08), K); s.position.set(x, .25, .6); plane.add(s); }
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(2.6, .1, .8), R); tail.position.set(0, .1, -1.9); plane.add(tail);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(.1, 1.1, .9), W); fin.position.set(0, .6, -1.9); plane.add(fin);
+  for (const x of [-.7, .7]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .18, 12), K); wh.rotation.z = Math.PI / 2; wh.position.set(x, -1.05, 1); plane.add(wh); }
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.5, 14, 10), W); head.position.set(0, 1.05, -.3); plane.add(head);
+  for (const x of [-.28, .28]) { const ear = new THREE.Mesh(new THREE.ConeGeometry(.18, .38, 4), x < 0 ? O : K); ear.position.set(x, 1.5, -.3); plane.add(ear); }
+  const prop = new THREE.Mesh(new THREE.BoxGeometry(2.6, .22, .06), K); prop.position.z = 2.5; plane.add(prop); plane.userData.prop = prop; }
+
+// ---------- Passe finale : étalonnage puis gouache (Kuwahara), comparaison brut / peint ----------
+const rt = new THREE.WebGLRenderTarget(2, 2, { type:THREE.HalfFloatType, samples:SMALL ? 0 : 4 });
+const post = new THREE.ShaderMaterial({
+  uniforms:{ tScene:{ value:rt.texture }, uTexel:{ value:new THREE.Vector2() }, uSplit:{ value:.32 }, uR:{ value:4 } },
+  vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader:`uniform sampler2D tScene; uniform vec2 uTexel; uniform float uSplit, uR; varying vec2 vUv;
+    vec3 grade(vec3 c){
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      c *= mix(vec3(0.72, 0.78, 0.86), vec3(1.08, 0.98, 0.86), smoothstep(0.0, 1.0, l)); // ombres froides, lumières chaudes
+      c = clamp(c, 0.0, 1.0); c = c * c * (3.0 - 2.0 * c) * 0.35 + c * 0.65;           // contraste en S
+      return pow(c, vec3(1.0 / 2.2)); }
+    vec3 S(vec2 o){ return grade(texture2D(tScene, vUv + o * uTexel).rgb); }
+    void main(){
+      vec2 fc = gl_FragCoord.xy * uTexel; vec3 base = S(vec2(0.0));
+      vec2 uv = vUv;
+      vec3 vig = vec3(1.0 - 0.28 * pow(length((uv - 0.5) * vec2(1.1, 1.3)), 2.2));
+      if (vUv.x < uSplit) { gl_FragColor = vec4(base * vig, 1.0); return; }
+      // Kuwahara généralisé : 8 secteurs, moyenne et variance de chacun, poids 1 / (1 + (900 var)^4)
+      vec3 acc = vec3(0.0); float wsum = 0.0;
+      for (int k = 0; k < 8; k++) {
+        float a0 = float(k) * 0.785398; vec3 m = base, m2 = base * base; float n = 1.0;
+        for (int r = 1; r <= 3; r++) for (int j = 0; j < 3; j++) {
+          float a = a0 + (float(j) - 1.0) * 0.26; vec2 o = vec2(cos(a), sin(a)) * uR * float(r) / 3.0;
+          vec3 s = S(o); m += s; m2 += s * s; n += 1.0; }
+        m /= n; vec3 v = m2 / n - m * m; float var = v.r + v.g + v.b;
+        float w = 1.0 / (1.0 + pow(900.0 * var, 4.0)); acc += m * w; wsum += w; }
+      vec3 kuw = acc / max(wsum, 1e-5);
+      gl_FragColor = vec4(mix(base, kuw, 0.86) * vig, 1.0);                         // mélangé à 86 %
+      if (abs(vUv.x - uSplit) < uTexel.x * 1.0) gl_FragColor.rgb = vec3(1.0);
+    }`, depthTest:false, depthWrite:false });
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); const postScene = new THREE.Scene(); postScene.add(quad); const postCam = new THREE.Camera();
+
+// ---------- Contrôle : décalage latéral / vertical autour du rail, rappel en ressort, boost ----------
+const ctl = { tx:0, ty:0, x:0, y:0, vx:0, vy:0, boost:false, speed:.6, fovAdd:0, active:false };
+const splitEl = document.getElementById('split'); let dragSplit = false;
+function setSplit(px){ const f = Math.min(1, Math.max(0, px / innerWidth)); post.uniforms.uSplit.value = f; splitEl.style.left = (f * 100) + '%'; dirty = true; }
+splitEl.addEventListener('pointerdown', e => { dragSplit = true; splitEl.setPointerCapture(e.pointerId); e.stopPropagation(); });
+splitEl.addEventListener('pointermove', e => { if (dragSplit) setSplit(e.clientX); });
+splitEl.addEventListener('pointerup', () => dragSplit = false);
+const isTouch = matchMedia('(pointer:coarse)').matches; let touchStart = null;
+addEventListener('pointermove', e => { if (dragSplit) return;
+  if (e.pointerType === 'mouse') { ctl.tx = (e.clientX / innerWidth - .5) * 2; ctl.ty = -(e.clientY / innerHeight - .5) * 2; ctl.active = true; }
+  else if (touchStart) { ctl.tx = Math.max(-1, Math.min(1, (e.clientX - touchStart[0]) / 90)); ctl.ty = Math.max(-1, Math.min(1, -(e.clientY - touchStart[1]) / 90)); ctl.active = true; } });
+addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.target === c) touchStart = [e.clientX, e.clientY]; });
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { touchStart = null; ctl.tx = ctl.ty = 0; } });
+document.addEventListener('mouseleave', () => { ctl.tx = ctl.ty = 0; });
+const boostBtn = document.getElementById('boost');
+const setBoost = v => { ctl.boost = v; boostBtn.classList.toggle('on', v); };
+boostBtn.addEventListener('pointerdown', e => { e.stopPropagation(); setBoost(true); }); addEventListener('pointerup', () => setBoost(false));
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); setBoost(true); } });
+addEventListener('keyup', e => { if (e.code === 'Space') setBoost(false); });
+
+// ---------- Boucle ----------
+let u = .015, last = performance.now(), dirty = true, got = 0;
+const bellsEl = document.getElementById('bells');
+const P = new THREE.Vector3(), T = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), SIDE = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4();
+function place(dt){
+  ctl.speed += ((ctl.boost ? 1.06 : .6) - ctl.speed) * (1 - Math.exp(-3 * dt));     // vitesse 0,6 → 1,06
+  ctl.fovAdd += ((ctl.boost ? 9 : 0) - ctl.fovAdd) * (1 - Math.exp(-4 * dt));        // FOV +9°
+  u = (u + dt * ctl.speed / .6 / LOOP_S) % 1;
+  // offsets : la cible suit le pointeur, la position la suit en ressort amorti
+  for (const [k, v] of [['x', 'vx'], ['y', 'vy']]) { const tgt = (k === 'x' ? ctl.tx : ctl.ty) * (k === 'x' ? 7 : 4.5);
+    ctl[v] += ((tgt - ctl[k]) * 14 - ctl[v] * 6.5) * dt; ctl[k] += ctl[v] * dt; }
+  rail.getPointAt(u, P); rail.getTangentAt(u, T); SIDE.crossVectors(T, UP).normalize();
+  const ahead = rail.getTangentAt((u + .01) % 1), turn = Math.max(-.35, Math.min(.35, SIDE.dot(ahead) * 5));
+  plane.position.copy(P).addScaledVector(SIDE, ctl.x).addScaledVector(UP, ctl.y);
+  M4.lookAt(new THREE.Vector3(), T.clone().negate(), UP); Q.setFromRotationMatrix(M4); plane.quaternion.copy(Q);
+  plane.rotateZ(-turn - ctl.vx * .04); plane.rotateX(-ctl.vy * .04);
+  plane.userData.prop.rotation.z += dt * 40;
+  // caméra : derrière l'avion, un peu au-dessus
+  const camD = 15 + (ctl.boost ? 2 : 0);
+  camera.position.copy(P).addScaledVector(T, -camD).addScaledVector(UP, 3.6).addScaledVector(SIDE, ctl.x * .55 + 2.5).addScaledVector(UP, ctl.y * .5);
+  camera.lookAt(P.clone().addScaledVector(T, 40).addScaledVector(UP, -2.5).addScaledVector(SIDE, ctl.x * .7).addScaledVector(UP, ctl.y * .6 + 1));
+  camera.fov = (SMALL && innerWidth < innerHeight ? 62 : 50) + ctl.fovAdd; camera.updateProjectionMatrix();
+  for (const b of bells) { const d = b.position.distanceTo(plane.position);
+    if (!b.userData.got) { if (d < 6) b.position.lerp(plane.position, 1 - Math.exp(-6 * dt)); if (d < 2.9) { b.userData.got = true; got++; bellsEl.textContent = `cloches ${got} / 14`; } }
+    else { b.userData.k = Math.max(0, b.userData.k - dt * 4); b.scale.setScalar(b.userData.k); if (Math.abs(((b.userData.u - u) + 1) % 1 - .5) < .02) { b.userData.got = false; b.userData.k = 1; b.scale.setScalar(1); b.position.copy(b.userData.home); } }
+    b.rotation.z = Math.sin(performance.now() / 300 + b.userData.u * 20) * .25; }
+}
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!REDUCE) { place(dt); water.material.uniforms.uT.value = now / 1000; dirty = true; }
+  if (dirty) { renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); dirty = false; }
+  requestAnimationFrame(frame);
+}
+function resize(){
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  rt.setSize(Math.round(w * DPR), Math.round(h * DPR)); post.uniforms.uTexel.value.set(1 / (w * DPR), 1 / (h * DPR));
+  post.uniforms.uR.value = 6 * DPR; setSplit(post.uniforms.uSplit.value * w); if (REDUCE) place(0); dirty = true;
+}
+addEventListener('resize', resize); resize();
+if (REDUCE) { u = .06; place(0); }
+requestAnimationFrame(t => { last = t; frame(t); const l = document.getElementById('load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
+window.__demo = { setU: v => { u = v; place(0); dirty = true; } };
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · plusieurs agents, un curseur nommé chacun (d'après @blackanger)</title>
+<style>
+:root{--bureau:#211b26;--vert:#9ec266;--coeur:#def6da;--panneau:rgba(40,63,58,.9);--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#141018;color:#d9e6cf;font:12px/1.45 var(--mono)}
+#barre{position:fixed;top:0;left:0;right:0;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11px;color:#9ec266;z-index:2}
+#ws{display:flex;gap:4px}#ws i{width:16px;height:16px;border:1px solid #5d7a3e;font-style:normal;display:grid;place-items:center;font-size:9px}#ws i.on{background:#9ec266;color:#141018}
+#bureau{position:fixed;inset:30px 8px 8px;display:grid;gap:8px;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;transition:all .5s}
+#bureau.flottant{grid-template-columns:1fr 1fr 1fr}
+.fen{background:var(--bureau);border:2px solid #4a5d39;border-radius:6px;overflow:hidden;position:relative;transition:border-color .3s,box-shadow .3s}
+.fen.active{border-color:var(--coeur);box-shadow:0 0 0 1px var(--vert),0 0 18px rgba(158,194,102,.35)}
+.fen h6{margin:0;padding:6px 10px;font:500 10.5px var(--mono);color:#8da57a;border-bottom:1px solid #2f2836;display:flex;justify-content:space-between}
+#nav{grid-row:1/3}
+#adr{margin:10px;padding:6px 10px;border:1px solid #3d3447;border-radius:6px;color:#8b8296;min-height:28px}
+#adr.focus{border-color:#5f86c4;color:#e7e0f0}
+.liste div{padding:4px 12px;border-bottom:1px solid #26202c;color:#a79fb2;display:flex;gap:10px}
+.liste div span:first-child{color:#6f9a52}
+.term{padding:8px 10px;white-space:pre-wrap;color:#c9d6bf;font-size:11.5px}
+.term .p{color:#9ec266}
+#menu{position:absolute;right:10px;bottom:10px;background:#2b2433;border:1px solid #4b4155;border-radius:6px;padding:4px;display:none;z-index:2}
+#menu div{padding:3px 10px}#menu div.sel{background:#d19eba;color:#211b26}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+.cur{position:fixed;left:0;top:0;z-index:9;pointer-events:none;will-change:transform}
+.cur svg{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.cur b{position:absolute;left:16px;top:18px;white-space:nowrap;font:600 9.5px var(--mono);letter-spacing:.06em;padding:2px 6px;border-radius:999px;color:#141018}
+#panel{position:fixed;right:16px;top:40px;width:310px;background:var(--panneau);border:1px solid rgba(222,246,218,.35);border-radius:10px;padding:10px 12px;z-index:7;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#panel h5{margin:0 0 8px;font:600 10.5px var(--mono);letter-spacing:.12em;color:var(--coeur);display:flex;justify-content:space-between}
+.ag{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:4px 0;border-top:1px solid rgba(222,246,218,.12)}
+.ag .n{font-weight:600;font-size:10.5px;letter-spacing:.08em}.ag .t{grid-column:1;font-size:10px;color:#a9bfa3}
+.ag .e{grid-row:1/3;grid-column:2;align-self:center;font:600 9.5px var(--mono);letter-spacing:.08em}
+#log{margin-top:6px;border-top:1px solid rgba(222,246,218,.25);padding-top:6px;font-size:10px}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#keys{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:7}
+.k{display:flex;gap:6px;align-items:center;transition:opacity .6s}
+.k kbd{font:600 10px var(--mono);background:#b2b6e1;color:#211b26;border-radius:5px;padding:5px 8px;box-shadow:0 3px 0 #7d80a8}
+.k span{color:#b2b6e1;font-size:10px}
+#credit{position:fixed;left:12px;bottom:8px;font-size:10px;color:#7f7a88;z-index:8}#credit a{color:#c9c2d4}
+@media (max-width:700px){
+  #bureau{inset:30px 6px 6px;grid-template-columns:1fr;grid-template-rows:1.1fr 1fr 1fr}
+  #nav{grid-row:auto}
+  #panel{left:8px;right:8px;width:auto;top:auto;bottom:30px;padding:8px 10px}
+  #log{display:none}
+  .ag{grid-template-columns:1fr auto;padding:2px 0}.ag .t{display:none}.ag .e{grid-row:auto}
+  #panel h5{margin-bottom:4px}
+  #bureau.flottant{grid-template-columns:1fr}
+  #keys{bottom:178px}
+  #credit{bottom:8px}
+}
+</style>
+</head>
+<body>
+<div id="barre"><span>herbier-bureau</span><span id="ws"><i class="on">1</i><i>2</i><i>3</i><i>4</i><i>5</i></span><span id="heure">22:41</span></div>
+<div id="bureau">
+  <div class="fen" id="nav"><h6><span>navigateur</span><span>⟳</span></h6><div id="adr">rechercher ou saisir une adresse</div>
+    <div class="liste"></div></div>
+  <div class="fen" id="t1"><h6><span>terminal 1</span><span>zsh</span></h6><div class="term" id="t1x"><span class="p">~/herbier ❯</span> </div><div id="menu"><div>Claude</div><div>Codex</div><div>Kimi</div><div>Annuler</div></div></div>
+  <div class="fen" id="t2" style="opacity:.25"><h6><span>terminal 2</span><span>zsh</span></h6><div class="term" id="t2x"></div></div>
+</div>
+<canvas id="fx"></canvas>
+<div id="panel" aria-live="polite"><h5><span>HERBIER // CUA</span><span id="nb">5 AGENTS</span></h5><div id="rows"></div><div id="log"><div style="opacity:.6;letter-spacing:.12em;margin-bottom:2px">ACTIVITY</div></div></div>
+<div id="keys"></div>
+<div id="credit">Mécanisme vu chez <a href="https://x.com/blackanger/status/2118579867671498931" target="_blank" rel="noopener">@blackanger</a> — refait par l'Herbier</div>
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, RM ? Math.min(ms, 400) : ms));
+document.querySelector('.liste').innerHTML = ['valeurs/','demos/','preuves/','catalogue.json','SCHEMA-VALEUR.md','BACKLOG.md','index.html','pack.sh','README.md'].map((f,i) => `<div><span>${f.endsWith('/') ? '▸' : '·'}</span><span>${f}</span><span style="margin-left:auto;color:#5d5568">${(i*7+3)%24}h</span></div>`).join('');
+const COUL = { THINK:'#c8de86', ACT:'#9ec266', SETTLE:'#8fbed4', WAIT:'#e3c676', DONE:'#def6da', FAILED:'#d19eba', IDLE:'#8a8496' };
+const AG = [
+  { nom:'SAUGE', c:'#6f93d6', x:.3, y:.5 }, { nom:'THYM', c:'#5fd4d0', x:.6, y:.3 },
+  { nom:'ANIS', c:'#e58fb8', x:.7, y:.7 }, { nom:'MENTHE', c:'#c8de86', x:.4, y:.8 }, { nom:'ORTIE', c:'#a99be6', x:.2, y:.25 },
+];
+// ---------- un curseur nommé par agent, pilule « NOM // ÉTAT » qui le suit ----------
+for (const a of AG){
+  a.el = document.createElement('div'); a.el.className = 'cur';
+  a.el.innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.6L20 11z" fill="${a.c}" stroke="#141018" stroke-width="1.3" stroke-linejoin="round"/></svg><b style="background:${a.c}"></b>`;
+  document.body.append(a.el); a.px = a.x*innerWidth; a.py = a.y*innerHeight; a.tx = a.px; a.ty = a.py; a.etat = 'IDLE'; a.tache = '—';
+}
+function etat(a, e, tache, cible){ a.etat = e; if (tache) a.tache = tache; a.cible = cible || '';
+  a.el.querySelector('b').textContent = `${a.nom} // ${e}${cible ? ' ' + cible : ''}`; rows(); if (e !== 'IDLE') log(e, a.nom, a.tache); }
+function rows(){ $('rows').innerHTML = AG.map(a => `<div class="ag"><span class="n" style="color:${a.c}">${a.nom}</span><span class="e" style="color:${COUL[a.etat]}">${a.etat}${a.cible ? ' ' + a.cible : ''}</span><span class="t">${a.tache}</span></div>`).join(''); }
+const LOG = [];
+function log(e, n, t){ LOG.unshift(`${e} ${n} ${t}`); LOG.length = Math.min(LOG.length, 9);
+  $('log').innerHTML = '<div style="opacity:.6;letter-spacing:.12em;margin-bottom:2px">ACTIVITY</div>' + LOG.map((l, i) => `<div style="opacity:${(1 - i*.1).toFixed(2)}">${l}</div>`).join(''); }
+// ---------- traces du geste : barre vers la cible, réticule, gerbe de caractères ; touches empilées ----------
+const fx = $('fx'), fc = fx.getContext('2d'); let DPR = 1;
+function taille(){ DPR = Math.min(2, devicePixelRatio||1); fx.width = innerWidth*DPR; fx.height = innerHeight*DPR; fx.style.width = innerWidth+'px'; fx.style.height = innerHeight+'px'; }
+taille(); addEventListener('resize', taille);
+const bars = [], parts = [], rets = [], GERBE = [...'01アイウ#*+<>{}'];
+function centre(el){ const r = el.getBoundingClientRect(); return [r.left + r.width/2, r.top + Math.min(r.height/2, 40)]; }
+async function viser(a, el, ox = 0, oy = 0){ a.suit = { el, ox, oy }; await sleep(650); } // la cible est suivie même si la fenêtre bouge
+async function clic(a, x, y){
+  const b = { a, x0:x - Math.min(innerWidth*.27, 380), x, y, t:performance.now(), d:RM ? 1 : 700 }; bars.push(b);
+  await sleep(RM ? 50 : 720);
+  rets.push({ x, y, c:a.c, t:performance.now() });
+  if (!RM) for (let i = 0; i < 26; i++) parts.push({ x:x - Math.random()*Math.min(innerWidth*.27, 380), y:y + 8, vx:(Math.random()-.5)*.6, vy:Math.random()*1.2, ch:GERBE[Math.floor(Math.random()*GERBE.length)], c:a.c, t:performance.now() });
+}
+function touches(keys, effet){ const k = document.createElement('div'); k.className = 'k'; k.innerHTML = keys.map(x => `<kbd>${x}</kbd>`).join('<span>+</span>') + `<span>→ ${effet}</span>`;
+  $('keys').append(k); [...$('keys').children].forEach((c, i, all) => c.style.opacity = i === all.length-1 ? 1 : .45);
+  if ($('keys').children.length > 3) $('keys').firstChild.remove(); }
+async function taper(el, txt){ for (const ch of txt){ el.append(ch); await sleep(55); } }
+function activer(el){ document.querySelectorAll('.fen').forEach(f => f.classList.toggle('active', f === el)); }
+function frame(now){
+  fc.setTransform(DPR,0,0,DPR,0,0); fc.clearRect(0,0,innerWidth,innerHeight);
+  for (const a of AG){ if (a.suit){ const [x, y] = centre(a.suit.el); a.tx = x + a.suit.ox; a.ty = y + a.suit.oy; } const k = RM ? 1 : .14; a.px += (a.tx - a.px)*k; a.py += (a.ty - a.py)*k; a.el.style.transform = `translate(${a.px - 3}px,${a.py - 2}px)`; const fl = a.px > innerWidth - 150; if (fl !== a.fl){ a.fl = fl; a.el.querySelector('b').style.transform = fl ? 'translateX(calc(-100% - 20px))' : ''; } }
+  for (let i = bars.length-1; i >= 0; i--){ const b = bars[i], u = Math.min(1, (now - b.t)/b.d), fade = Math.max(0, 1 - (now - b.t - b.d)/900);
+    if (fade <= 0){ bars.splice(i,1); continue; } const e = 1 - Math.pow(1-u, 3), w = (b.x - b.x0)*e;
+    fc.globalAlpha = .85*fade; fc.fillStyle = b.a.c; fc.fillRect(b.x0, b.y - 10, w, 20);
+    fc.globalAlpha = fade; fc.fillStyle = '#141018'; fc.font = `600 10px ${getComputedStyle(document.body).fontFamily}`; fc.fillText(`${b.a.nom} // ${b.a.tache}`.slice(0, Math.floor(w/6.4)), b.x0 + 6, b.y + 4); }
+  for (let i = rets.length-1; i >= 0; i--){ const r = rets[i], d = (now - r.t)/1000; if (d > 1.2){ rets.splice(i,1); continue; }
+    fc.globalAlpha = 1 - d/1.2; fc.strokeStyle = '#eef4ea'; fc.lineWidth = 2; fc.beginPath(); fc.arc(r.x, r.y, 15 + d*12, 0, 7); fc.stroke();
+    fc.strokeStyle = r.c; fc.beginPath(); for (const a of [0, 1.57, 3.14, 4.71]){ fc.moveTo(r.x + Math.cos(a)*8, r.y + Math.sin(a)*8); fc.lineTo(r.x + Math.cos(a)*24, r.y + Math.sin(a)*24); } fc.stroke(); }
+  fc.font = `10px ${getComputedStyle(document.body).fontFamily}`;
+  for (let i = parts.length-1; i >= 0; i--){ const p = parts[i], d = (now - p.t)/1000; if (d > 1.1){ parts.splice(i,1); continue; }
+    p.vy += .06; p.x += p.vx; p.y += p.vy; fc.globalAlpha = 1 - d/1.1; fc.fillStyle = p.c; fc.fillText(p.ch, p.x, p.y); }
+  fc.globalAlpha = 1; requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+// ---------- scénario : cinq agents en parallèle, chacun THINK → ACT → SETTLE → DONE / FAILED / WAIT ----------
+const fini = {};
+async function SAUGE(a){
+  etat(a, 'THINK', 'Mettre le focus sur la barre d’adresse'); await sleep(1300);
+  etat(a, 'ACT'); await viser(a, $('adr')); const [x,y] = centre($('adr')); await clic(a, x, y); activer($('nav')); $('adr').classList.add('focus'); $('adr').textContent = '';
+  etat(a, 'SETTLE'); await sleep(700);
+  etat(a, 'ACT', 'Ouvrir herbier.local/demos'); await taper($('adr'), 'herbier.local/demos'); etat(a, 'SETTLE'); await sleep(800);
+  etat(a, 'DONE'); fini.SAUGE = 1;
+}
+async function THYM(a){
+  await sleep(500); etat(a, 'THINK', 'Ouvrir le terminal 2'); await sleep(1100);
+  etat(a, 'ACT'); touches(['SUPER','RETURN'], 'Terminal'); await sleep(500); $('t2').style.opacity = 1; activer($('t2'));
+  await viser(a, $('t2x'), 0, -10); etat(a, 'SETTLE'); await sleep(800);
+  etat(a, 'ACT', 'Lancer la construction'); $('t2x').innerHTML = '<span class="p">~/herbier ❯</span> '; await taper($('t2x'), 'npm run build');
+  $('t2x').insertAdjacentHTML('beforeend', '\n✓ 26 fiches · 14 démos · 0 erreur\n'); etat(a, 'SETTLE'); await sleep(900);
+  etat(a, 'DONE'); fini.THYM = 1;
+}
+async function ANIS(a){
+  await sleep(900); etat(a, 'THINK', 'Choisir Codex dans le menu'); await sleep(1500);
+  etat(a, 'ACT'); $('menu').style.display = 'block'; await viser(a, $('menu').children[1]); const [x,y] = centre($('menu').children[1]); await clic(a, x, y);
+  $('menu').children[1].classList.add('sel'); etat(a, 'SETTLE'); await sleep(900); $('menu').style.display = 'none'; a.suit = null;
+  etat(a, 'FAILED'); // l'échec reste affiché tout du long
+}
+async function MENTHE(a){
+  await sleep(300); etat(a, 'THINK', 'Dire à THYM : la construction passe ?'); await sleep(1000);
+  etat(a, 'WAIT', null, 'thym'); a.suit = null; a.tx = innerWidth*.45; a.ty = innerHeight*.62;
+  while (!fini.THYM) await sleep(200);
+  etat(a, 'ACT'); await viser(a, $('t1x')); const [x,y] = centre($('t1x')); await clic(a, x, y); activer($('t1'));
+  await taper($('t1x'), 'echo "THYM : build ok"'); $('t1x').insertAdjacentHTML('beforeend', '\nTHYM : build ok\n'); etat(a, 'SETTLE'); await sleep(700);
+  etat(a, 'DONE');
+}
+async function ORTIE(a){
+  await sleep(1600); etat(a, 'THINK', 'Passer les fenêtres en flottant'); await sleep(1400);
+  etat(a, 'ACT'); touches(['SUPER','T'], 'disposition flottante'); $('bureau').classList.add('flottant'); a.suit = null; a.tx = innerWidth*.25; a.ty = innerHeight*.45; await sleep(600);
+  etat(a, 'SETTLE'); await sleep(1300);
+  etat(a, 'ACT', 'Revenir en tuiles'); touches(['SUPER','T'], 'disposition en tuiles'); $('bureau').classList.remove('flottant'); await sleep(600);
+  etat(a, 'DONE');
+}
+async function tour(){
+  for (const k in fini) delete fini[k];
+  $('adr').classList.remove('focus'); $('adr').textContent = 'rechercher ou saisir une adresse'; $('t1x').innerHTML = '<span class="p">~/herbier ❯</span> '; $('t2x').innerHTML = ''; $('t2').style.opacity = .25;
+  $('menu').children[1].classList.remove('sel'); activer(null);
+  AG.forEach(a => etat(a, 'IDLE', '—'));
+  await Promise.all([SAUGE(AG[0]), THYM(AG[1]), ANIS(AG[2]), MENTHE(AG[3]), ORTIE(AG[4])]);
+  await sleep(4000); tour();
+}
+rows(); tour();
+setInterval(() => { const d = new Date(); $('heure').textContent = d.toTimeString().slice(0,5); }, 10000);
+</script>
+</body>
+</html>

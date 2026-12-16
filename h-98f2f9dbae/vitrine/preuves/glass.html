@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preuve glassmorphism</title>
+<style>
+:root{
+  --g-orange:#D1762B; --g-yellow:#E7C030; --g-sky:#87BEDF; --g-lilac:#BE9DCC; --g-indigo:#4C3C93; --g-teal:#3FC7C4;
+  --g-fill:rgba(255,255,255,.16); --g-blur:28px; --g-sat:170%;
+  --g-border:rgba(255,255,255,.55); --g-radius:30px;
+  --g-hi:inset 0 1px 0 rgba(255,255,255,.75), inset 1px 0 0 rgba(255,255,255,.35), inset 0 0 18px rgba(255,255,255,.22);
+  --g-lo:inset 0 -1px 0 rgba(40,20,80,.12);
+  --g-drop:0 18px 40px -12px rgba(40,25,90,.35);
+  --g-text:#16131F; --g-ease:cubic-bezier(.2,.8,.2,1);
+  --g-tint-fill:rgba(236,150,40,.78); --g-tint-rim:rgba(163,39,5,.85); --g-tint-hi:rgba(255,190,110,.9);
+}
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:600px;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:#E7C030;position:relative}
+.bg{position:absolute;inset:0}
+.bg i{position:absolute;border-radius:44px}
+.p1{left:-40px;top:-30px;width:300px;height:360px;background:var(--g-orange)}
+.p2{left:300px;top:-60px;width:330px;height:300px;background:var(--g-lilac)}
+.p3{left:560px;top:120px;width:380px;height:420px;background:var(--g-sky)}
+.p4{left:140px;top:330px;width:340px;height:320px;background:var(--g-yellow)}
+.p5{left:-60px;top:300px;width:240px;height:280px;background:var(--g-teal)}
+.p6{left:470px;top:-20px;width:200px;height:200px;background:var(--g-indigo);border-radius:50%}
+.glass{
+  position:absolute;
+  background:var(--g-fill);
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));
+  border:1px solid var(--g-border);
+  border-radius:var(--g-radius);
+  box-shadow:var(--g-hi),var(--g-lo),var(--g-drop);
+}
+.tint{left:330px;top:40px;width:150px;height:300px;border-radius:44px;background:rgba(190,120,230,.45);border-color:rgba(120,60,170,.55)}
+.card{left:90px;top:80px;width:360px;height:420px;padding:34px;color:var(--g-text)}
+.card .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;border:1px solid currentColor;display:inline-block;padding:8px 9px;line-height:1.35}
+.card h2{font-size:34px;font-weight:500;letter-spacing:-.02em;margin-top:120px}
+.card p{font-size:13px;line-height:1.5;margin-top:10px;max-width:260px;opacity:.82}
+.btn{
+  position:absolute;display:inline-flex;align-items:center;justify-content:center;
+  height:52px;padding:0 28px;border-radius:26px;font:600 15px/1 "Helvetica Neue",sans-serif;color:#2b1200;
+  background:var(--g-tint-fill);
+  -webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);
+  border:1px solid var(--g-tint-rim);
+  box-shadow:inset 0 0 0 1.5px var(--g-tint-hi), inset 0 10px 18px -10px rgba(255,255,255,.7), 0 10px 24px -10px rgba(120,40,0,.55);
+  transition:transform .28s var(--g-ease), box-shadow .28s var(--g-ease), background-color .28s var(--g-ease);
+}
+.card .btn{position:relative;margin-top:28px}
+.btn.hover{transform:translateY(-2px);background:rgba(242,165,60,.84);box-shadow:inset 0 0 0 1.5px var(--g-tint-hi), inset 0 10px 18px -10px rgba(255,255,255,.85), 0 16px 30px -10px rgba(120,40,0,.6)}
+.btn.active{transform:translateY(1px) scale(.98);background:rgba(220,130,30,.86);box-shadow:inset 0 0 0 1.5px var(--g-tint-hi), inset 0 2px 8px rgba(120,40,0,.35), 0 4px 10px -6px rgba(120,40,0,.5)}
+.btn.focus{outline:2px solid #fff;outline-offset:3px}
+.states{position:absolute;left:520px;top:200px;display:flex;flex-direction:column;gap:22px}
+.states .btn{position:relative}
+.lab{position:absolute;left:520px;top:160px;font:500 11px/1 "Helvetica Neue";letter-spacing:.2em;color:#16131F;text-transform:uppercase}
+@media (max-width:480px){
+html{overflow-x:hidden}
+body{width:auto;height:auto;min-height:100vh;overflow-x:clip;padding:40px 20px 48px}
+.bg{position:fixed}
+.p1{left:-60px;top:-30px;width:250px;height:300px}
+.p2{left:190px;top:-50px;width:240px;height:250px}
+.p6{left:250px;top:150px;width:170px;height:170px}
+.p5{left:-70px;top:260px;width:200px;height:260px}
+.p3{left:150px;top:330px;width:280px;height:320px}
+.p4{left:-40px;top:520px;width:300px;height:330px}
+.tint{left:auto;right:18px;top:20px;width:110px;height:230px}
+.card{position:relative;left:auto;top:auto;width:auto;height:auto;padding:30px 26px 32px}
+.card .k{font-size:12px}
+.card h2{margin-top:72px}
+.card p{font-size:15px;max-width:none}
+.lab{position:relative;left:auto;top:auto;margin:32px 0 14px;font-size:12px;text-align:center}
+.states{position:relative;left:auto;top:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+</style></head><body>
+<div class="bg"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i><i class="p6"></i></div>
+<div class="glass tint"></div><div class="glass card"><span class="k">Midjo<br>urney<br>promt</span><h2>Verre dépoli</h2><p>Le panneau ne porte presque pas de couleur : il emprunte celle du fond, floutée et saturée.</p><a class="btn">Continuer</a></div>
+<div class="lab">repos · survol · appui · focus</div>
+<div class="states"><a class="btn">Continuer</a><a class="btn hover">Continuer</a><a class="btn active">Continuer</a><a class="btn focus">Continuer</a></div>
+</body></html>

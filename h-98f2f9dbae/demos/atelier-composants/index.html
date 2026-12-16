@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Démo · pile de cartes, dock magnétique, anneaux, graphique tramé (d'après @julianxuofficial)</title>
+<style>
+@font-face{font-family:Supreme;src:url(../../fonts/Supreme-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Supreme;src:url(../../fonts/Supreme-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Gloock;src:url(../../fonts/Gloock.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0d0d0f;color:#ecebe6;font:400 15px/1.5 Supreme,system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 10px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{position:relative;background:#151518;border:1px solid #25252a;border-radius:18px;min-height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 18px 74px;overflow:hidden}
+.dom{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#000;color:#fff;font:400 19px/1 Gloock,Georgia,serif;padding:9px 16px 10px;border-radius:10px;white-space:nowrap}
+.ben{position:absolute;bottom:16px;left:16px;right:16px;text-align:center;font:500 14.5px/1.35 Supreme;color:#fff}
+.ben small{display:block;font:400 11.5px ui-monospace,Menlo,monospace;color:#86858e;margin-top:4px}
+h1{grid-column:1/-1;margin:6px 0 4px;font:400 clamp(28px,4.4vw,46px)/1.05 Gloock,Georgia,serif;letter-spacing:-.01em}
+h1 + p{grid-column:1/-1;margin:0 0 8px;color:#9a99a2;max-width:620px}
+/* pile */
+#pile{position:relative;width:100%;height:320px;touch-action:manipulation;cursor:pointer}
+.carte{position:absolute;left:50%;top:50%;width:112px;height:140px;margin:-70px 0 0 -56px;border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font:400 15px/1.1 Gloock,serif;color:#141414;box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.25)}
+.carte i{font:500 10px ui-monospace,Menlo,monospace;font-style:normal;opacity:.65;margin-bottom:auto}
+/* dock */
+#dockzone{width:100%;height:220px;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+#dock{display:flex;align-items:flex-end;gap:10px;padding:10px 12px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ic{width:56px;height:56px;border-radius:14px;transform-origin:50% 100%;display:grid;place-items:center;will-change:transform}
+.ic svg{width:30px;height:30px}
+/* anneaux */
+#anneaux{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center}
+#anneaux svg{width:200px;height:200px;overflow:visible}
+#chiffres div{font:500 12px Supreme;letter-spacing:.06em;text-transform:uppercase;color:#a6a5ad;margin:4px 0}
+#chiffres b{display:block;font:500 24px/1.1 Supreme;letter-spacing:0;font-variant-numeric:tabular-nums}
+/* graphique */
+#graph{position:relative;width:100%;height:240px}
+#graph canvas{width:100%;height:100%;display:block}
+#etiq{position:absolute;left:0;right:0;top:44%;text-align:center;font:500 12px ui-monospace,Menlo,monospace;color:#b7c9ff;letter-spacing:.08em}
+button.rej{margin-top:10px;background:none;border:1px solid #34343a;color:#cfced6;border-radius:999px;padding:6px 14px;font:500 12px Supreme;cursor:pointer}
+footer{max-width:1180px;margin:0 auto;padding:18px 20px 30px;font-size:12px;color:#7c7b84;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer a{color:#d6d5dc}
+@media (max-width:760px){main{grid-template-columns:1fr;padding:20px 12px 6px}section{min-height:400px;padding-bottom:112px}.carte{width:92px;height:118px;margin:-59px 0 0 -46px;font-size:13px}#anneaux svg{width:170px;height:170px}#pile{height:290px}#dock{gap:6px;padding:8px}.ic:nth-child(6){display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Quatre composants, refaits à la main</h1>
+  <p>Les réglages viennent des fichiers de registre publics des bibliothèques montrées dans le reel ; le code et les visuels ici sont écrits pour la démo.</p>
+  <section><span class="dom">pile.herbier</span>
+    <div id="pile" aria-label="Pile de cartes : survoler ou toucher pour l'étaler"></div>
+    <p class="ben">Un paquet posé en désordre qui se range au survol.<small>rotation ±10° · 0,8 s expo.out · stagger 0,1 s · zIndex 100 − i</small></p></section>
+  <section><span class="dom">dock.herbier</span>
+    <div id="dockzone"><div id="dock"></div></div>
+    <p class="ben">Les icônes grossissent avec la main, portées par un ressort.<small>56 px · ×1,5 · rayon 150 px · ressort 20 / 300 / 0,5</small></p></section>
+  <section><span class="dom">anneaux.herbier</span>
+    <div id="anneaux"><svg viewBox="-100 -100 200 200" id="rings"></svg><div id="chiffres"></div></div>
+    <button class="rej" id="rejA" type="button">Rejouer</button>
+    <p class="ben">Le trait et le chiffre partagent la même horloge.<small>16 px · 1,2 s + 0,6 s au-delà · décalage 0,18 s · courbe (0.23, 1, 0.32, 1)</small></p></section>
+  <section><span class="dom">courbe.herbier</span>
+    <div id="graph"><canvas id="gc"></canvas><div id="etiq">CHARGEMENT</div></div>
+    <button class="rej" id="rejG" type="button">Recharger</button>
+    <p class="ben">Une couleur, un trait de 2 px, une aire tramée.<small>aire 0,4 → 0 · impulsion 2,2 s, pause 280 ms · Bayer 4×4</small></p></section>
+</main>
+<footer><span>Cartes, icônes et données inventées pour la démo.</span><span>Mécanisme vu chez <a href="https://www.instagram.com/p/DgcipPjAd7C/" target="_blank" rel="noopener">@julianxuofficial</a> (Componentry, Kokonut UI, Bklit) — refait par l'Herbier</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// courbe de Bézier cubique (x1,y1,x2,y2) → fonction t ↦ y
+function bez(x1, y1, x2, y2){ const cx = 3*x1, bx = 3*(x2-x1)-cx, ax = 1-cx-bx, cy = 3*y1, by = 3*(y2-y1)-cy, ay = 1-cy-by;
+  const X = t => ((ax*t + bx)*t + cx)*t, Y = t => ((ay*t + by)*t + cy)*t, dX = t => (3*ax*t + 2*bx)*t + cx;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x; for (let i = 0; i < 8; i++){ const d = X(t) - x; if (Math.abs(d) < 1e-5) break; t -= d/(dX(t) || 1e-6); } return Y(Math.min(1, Math.max(0, t))); }; }
+
+// ---------- 1 · pile de cartes ----------
+(() => {
+  const pile = document.getElementById('pile');
+  const C = [['Sauge','#c9d6a3','#9fb57a'],['Thym','#e9c9a6','#d49b6a'],['Anis','#d7c4ea','#a98bd0'],['Menthe','#a9e2cf','#64bfa1'],['Ortie','#e6e2a1','#c2bb57'],['Mauve','#f0b9c9','#d77f9c']];
+  const cartes = C.map(([n, a, b], i) => { const d = document.createElement('div'); d.className = 'carte'; d.style.background = `linear-gradient(160deg,${a},${b})`; d.style.zIndex = 100 - i; d.innerHTML = `<i>N° ${String(i+1).padStart(2,'0')}</i>${n}`; pile.append(d); return d; });
+  let ouvert = false;
+  function cible(i){ const W = pile.clientWidth, mob = W < 380, cols = 3, cw = mob ? 100 : Math.min(130, W/3.4), ch = mob ? 126 : 150;
+    const c = i % cols, r = Math.floor(i / cols); return { x:(c - 1)*cw, y:(r - .5)*ch }; }
+  function ranger(){ ouvert = true; gsap.to(cartes, { x:i => cible(i).x, y:i => cible(i).y, rotation:0, duration:RM ? 0 : .8, ease:'expo.out', stagger:{ amount:RM ? 0 : .1, from:'start' }, overwrite:true }); }
+  function empiler(){ ouvert = false; gsap.to(cartes, { x:0, y:0, rotation:() => gsap.utils.random(-10, 10), duration:RM ? 0 : .8, ease:'expo.out', stagger:{ amount:RM ? 0 : .1, from:'start' }, overwrite:true }); }
+  gsap.set(cartes, { rotation:() => gsap.utils.random(-10, 10) });
+  pile.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') ranger(); });
+  pile.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') empiler(); });
+  pile.addEventListener('click', () => ouvert ? empiler() : ranger());
+  addEventListener('resize', () => ouvert && ranger());
+})();
+
+// ---------- 2 · dock magnétique : distance → échelle, lissée par un ressort ----------
+(() => {
+  const dock = document.getElementById('dock'), zone = document.getElementById('dockzone');
+  const G = ['M12 3c4 3 6 7 4 12-2 4-7 5-9 2 2-1 4-4 4-8M7 17l-3 4','M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8','M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z','M19 14A8 8 0 019.5 4.5 7.5 7.5 0 1019 14z','M9 18V6l10-2v12M9 18a2 2 0 11-4 0 2 2 0 014 0zM19 16a2 2 0 11-4 0 2 2 0 014 0z','M4 7h16M4 12h10M4 17h13'];
+  const F = ['#2f3b22','#4a3415','#13324a','#2c2346','#4a1f2e','#2a2a2f'], S = ['#b5d36f','#f2b45a','#74c0f2','#b8a5ff','#f39ab5','#d8d7de'];
+  const ics = G.map((d, i) => { const e = document.createElement('div'); e.className = 'ic'; e.style.background = F[i];
+    e.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="${S[i]}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`; dock.append(e); return { e, s:1, v:0 }; });
+  let mx = null;
+  zone.addEventListener('pointermove', e => mx = e.clientX);
+  zone.addEventListener('pointerdown', e => mx = e.clientX);
+  zone.addEventListener('pointerleave', () => mx = null);
+  zone.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') mx = null; });
+  const K = 300, C = 20, M = .5;
+  let t0 = performance.now();
+  (function f(now){ let dt = Math.min(.032, (now - t0)/1000); t0 = now;
+    for (const ic of ics){ const r = ic.e.getBoundingClientRect(), base = r.left + r.width/2; // centre de l'icône (échelle depuis le bas, centre x inchangé)
+      const d = mx == null ? 999 : mx - base, cible = Math.abs(d) >= 150 ? 1 : 1 + .5*(1 - Math.abs(d)/150);
+      if (RM){ ic.s = cible; ic.v = 0; }
+      else for (let n = 0, h = dt/4; n < 4; n++){ const a = (-K*(ic.s - cible) - C*ic.v)/M; ic.v += a*h; ic.s += ic.v*h; }
+      ic.e.style.transform = `scale(${ic.s.toFixed(4)})`; ic.e.style.margin = `0 ${((ic.s - 1)*(innerWidth < 760 ? 2 : 14)).toFixed(2)}px`; }
+    requestAnimationFrame(f); })(t0);
+})();
+
+// ---------- 3 · anneaux : trait et chiffre sur la même horloge ; au-delà de l'objectif, un deuxième tour ----------
+(() => {
+  const svg = document.getElementById('rings'), NS = 'http://www.w3.org/2000/svg', ease = bez(.23, 1, .32, 1);
+  const A = [{ n:'Bouger', v:620, obj:480, u:'kcal', c:['#FF2D55','#FF6B8B'], R:92 }, { n:'Exercice', v:24, obj:30, u:'min', c:['#A3F900','#C5FF4D'], R:72 }, { n:'Debout', v:12, obj:12, u:'h', c:['#04C7DD','#4DDFED'], R:52 }];
+  svg.innerHTML = `<defs><filter id="ombre" x="-1" y="-1" width="3" height="3"><feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="#000" flood-opacity=".75"/></filter>${A.map((a, i) => `<linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.c[0]}"/><stop offset="1" stop-color="${a.c[1]}"/></linearGradient>`).join('')}</defs>`;
+  const chiffres = document.getElementById('chiffres');
+  for (const [i, a] of A.entries()){
+    const fond = document.createElementNS(NS, 'circle'); fond.setAttribute('r', a.R); fond.setAttribute('fill', 'none'); fond.setAttribute('stroke', a.c[0]); fond.setAttribute('stroke-opacity', .18); fond.setAttribute('stroke-width', 16); svg.append(fond);
+    a.L = 2*Math.PI*a.R; a.arc = document.createElementNS(NS, 'circle');
+    for (const [k, v] of [['r', a.R], ['fill', 'none'], ['stroke', `url(#g${i})`], ['stroke-width', 16], ['stroke-linecap', 'round'], ['transform', 'rotate(-90)'], ['stroke-dasharray', `0 ${a.L}`]]) a.arc.setAttribute(k, v);
+    svg.append(a.arc);
+    a.bout = document.createElementNS(NS, 'circle'); a.bout.setAttribute('r', 8); a.bout.setAttribute('fill', a.c[1]); a.bout.setAttribute('filter', 'url(#ombre)'); a.bout.style.opacity = 0; svg.append(a.bout);
+    const d = document.createElement('div'); d.innerHTML = `${a.n}<b style="color:${a.c[0]}">0 / ${a.obj} ${a.u}</b>`; chiffres.append(d); a.lab = d.querySelector('b');
+  }
+  let debut = 0;
+  function jouer(){ debut = performance.now(); }
+  function f(now){
+    for (const [i, a] of A.entries()){
+      const p = Math.min(3, a.v/a.obj), dur = (1.2 + Math.min(.6, Math.max(0, p - 1)*.6))*1000, t = RM ? 1 : Math.max(0, Math.min(1, (now - debut - i*180)/dur)), e = ease(t), q = p*e;
+      const tour = Math.min(1, q), plus = q - Math.floor(q);
+      a.arc.setAttribute('stroke-dasharray', `${(tour*a.L).toFixed(2)} ${a.L}`);
+      if (q > 1){ const ang = -Math.PI/2 + 2*Math.PI*(plus || 1); a.bout.setAttribute('cx', (Math.cos(ang)*a.R).toFixed(2)); a.bout.setAttribute('cy', (Math.sin(ang)*a.R).toFixed(2)); a.bout.style.opacity = 1; }
+      else a.bout.style.opacity = 0;
+      a.lab.textContent = `${Math.round(a.v*e)} / ${a.obj} ${a.u}`;
+    }
+    requestAnimationFrame(f);
+  }
+  document.getElementById('rejA').onclick = jouer;
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting && jouer()), { threshold:.5 }).observe(svg);
+  requestAnimationFrame(f);
+})();
+
+// ---------- 4 · graphique : trait 2 px, aire tramée (Bayer 4×4), impulsion de chargement ----------
+(() => {
+  const cv = document.getElementById('gc'), x = cv.getContext('2d'), etiq = document.getElementById('etiq');
+  const LIGNE = '#7fa2ff', ease = bez(.85, 0, .15, 1), B4 = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const data = Array.from({ length:24 }, (_, i) => 40 + 22*Math.sin(i*.55) + 14*Math.sin(i*1.7 + 1) + i*1.6);
+  let W, H, dpr, etat = 'charge', t0 = performance.now(), arrivee = 0, pts = [];
+  function taille(){ dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W*dpr; cv.height = H*dpr; }
+  taille(); addEventListener('resize', taille);
+  function points(k){ const mn = 0, mx = 110; return data.map((v, i) => [12 + i*(W - 24)/(data.length - 1), H - 16 - (k*v + (1 - k)*mx*.35 - mn)/(mx - mn)*(H - 40)]); }
+  // monotone X (Fritsch–Carlson) → segments de Bézier
+  function trace(P){ const n = P.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((P[i+1][1] - P[i][1])/(P[i+1][0] - P[i][0]));
+    m[0] = d[0]; m[n-1] = d[n-2]; for (let i = 1; i < n - 1; i++) m[i] = d[i-1]*d[i] <= 0 ? 0 : 3*(d[i-1] + d[i])/((2*d[i] + d[i-1])/d[i-1] + (d[i] + 2*d[i-1])/d[i]);
+    x.moveTo(...P[0]); for (let i = 0; i < n - 1; i++){ const h = (P[i+1][0] - P[i][0])/3; x.bezierCurveTo(P[i][0] + h, P[i][1] + m[i]*h, P[i+1][0] - h, P[i+1][1] - m[i+1]*h, ...P[i+1]); } }
+  function tramer(P, alpha){ // remplissage tramé : opacité 0,4 en haut → 0 en bas, seuil (v + 0,5) / 16, cellules de 3 px
+    const s = 3, off = document.createElement('canvas'); off.width = Math.ceil(W/s); off.height = Math.ceil(H/s); const o = off.getContext('2d'), img = o.createImageData(off.width, off.height);
+    const top = Math.min(...P.map(p => p[1])), bas = H - 16;
+    o.save(); o.scale(1/s, 1/s); o.beginPath(); o.fillStyle = '#fff';
+    o.moveTo(P[0][0], bas); for (const p of P) o.lineTo(p[0], p[1]); o.lineTo(P[P.length-1][0], bas); o.closePath(); o.fill(); o.restore();
+    const msk = o.getImageData(0, 0, off.width, off.height).data;
+    for (let j = 0; j < off.height; j++) for (let i = 0; i < off.width; i++){ const k = (j*off.width + i)*4; if (!msk[k+3]) continue;
+      const v = .4*Math.max(0, 1 - (j*s - top)/(bas - top))*alpha; if (v > (B4[(j%4)*4 + i%4] + .5)/16){ img.data[k] = 127; img.data[k+1] = 162; img.data[k+2] = 255; img.data[k+3] = 255; } }
+    o.putImageData(img, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(off, 0, 0, off.width*s, off.height*s);
+  }
+  function f(now){
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    x.strokeStyle = '#232329'; x.lineWidth = 1; for (let i = 0; i < 4; i++){ const y = 24 + i*(H - 40)/3; x.beginPath(); x.moveTo(12, y); x.lineTo(W - 12, y); x.stroke(); }
+    if (etat === 'charge'){
+      const P = points(0), cyc = 2200, t = (now - t0) % cyc, u = RM ? .5 : ease(Math.min(1, t/(cyc - 280)));
+      x.save(); x.globalAlpha = .5; x.strokeStyle = LIGNE; x.lineWidth = 2; x.beginPath(); trace(P); x.stroke(); x.restore();
+      const g = x.createLinearGradient(u*W - 120, 0, u*W + 40, 0); g.addColorStop(0, 'rgba(127,162,255,0)'); g.addColorStop(.8, 'rgba(210,225,255,1)'); g.addColorStop(1, 'rgba(127,162,255,0)');
+      x.strokeStyle = g; x.lineWidth = 2.4; x.beginPath(); trace(P); x.stroke();
+      if (now - t0 > (RM ? 600 : 2*cyc)){ etat = 'arrive'; arrivee = now; if (!RM) gsap.to(etiq, { y:30, opacity:0, duration:.45, ease:'power2.in' }); else etiq.style.opacity = 0; }
+    } else {
+      const k = RM ? 1 : Math.min(1, (now - arrivee)/900), e = 1 - Math.pow(1 - k, 3), P = points(e);
+      tramer(P, e); x.strokeStyle = LIGNE; x.lineWidth = 2; x.beginPath(); trace(P); x.stroke();
+      const q = P[P.length - 1]; x.fillStyle = LIGNE; x.beginPath(); x.arc(q[0], q[1], 3.5, 0, 7); x.fill();
+    }
+    requestAnimationFrame(f);
+  }
+  document.getElementById('rejG').onclick = () => { etat = 'charge'; t0 = performance.now(); gsap.set(etiq, { y:0, opacity:1 }); };
+  requestAnimationFrame(f);
+})();
+</script>
+</body>
+</html>

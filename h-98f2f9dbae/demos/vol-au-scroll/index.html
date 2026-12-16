@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo · vol de caméra au scroll (d'après scroll-world)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#efe5d6;--ink:#261a17;--accent:#8d70b1;--muted:rgba(38,26,23,.62)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Inter Tight",system-ui,sans-serif}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #veil{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none}
+  #track{position:relative;z-index:0}
+  header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;z-index:3}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+  .logo i{width:22px;height:22px;border-radius:50%;background:var(--accent);display:block;box-shadow:inset -4px -4px 0 rgba(0,0,0,.15)}
+  nav{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  nav button{border:0;background:none;font:inherit;font-size:12px;padding:6px 12px;border-radius:999px;color:var(--muted);cursor:pointer;transition:background .3s,color .3s}
+  nav button.on{background:var(--accent);color:#fff}
+  .cta{font-size:12px;padding:8px 14px;border-radius:999px;background:var(--ink);color:#fff;border:0;font-family:inherit}
+  #wash{position:fixed;left:0;top:0;bottom:0;width:48vw;background:linear-gradient(90deg,rgba(239,229,214,.92) 0%,rgba(239,229,214,.7) 45%,rgba(239,229,214,0) 100%);z-index:1;pointer-events:none}
+  #copy{position:fixed;left:6vw;top:50%;transform:translateY(-50%);width:min(380px,40vw);z-index:2;pointer-events:none}
+  #copy .eb{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  #copy .eb b{color:var(--ink);font-weight:600;margin-right:10px}
+  #copy h1{font-weight:500;font-size:clamp(34px,4.6vw,60px);line-height:1;letter-spacing:-.02em;margin:.25em 0 .35em}
+  #copy p{margin:0 0 14px;color:var(--muted);max-width:32ch}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tags span{font-size:11px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.7)}
+  .tags .go{background:var(--ink);color:#fff;pointer-events:auto}
+  #rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);height:38vh;width:2px;background:rgba(38,26,23,.14);z-index:2;border-radius:2px}
+  #rail i{position:absolute;left:0;top:0;width:2px;background:var(--accent);border-radius:2px}
+  #rail b{position:absolute;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--bg);border:1.5px solid rgba(38,26,23,.35)}
+  #rail b.on{border-color:var(--accent);background:var(--accent)}
+  #rail span{position:absolute;right:14px;font-size:11px;white-space:nowrap;color:var(--muted);transform:translateY(-35%)}
+  #hud{position:fixed;right:22px;bottom:44px;z-index:3;width:230px;padding:12px 12px 10px;border-radius:14px;background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:11px/1.4 ui-monospace,Menlo,monospace;color:var(--ink)}
+  #hud canvas{display:block;width:100%;height:96px;margin:6px 0}
+  #hud label{display:flex;align-items:center;gap:8px}
+  #hud input{flex:1;accent-color:var(--accent)}
+  #foot{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:9px 22px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+  #foot a{color:var(--ink);pointer-events:auto}
+  #hint{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);font-size:12px;color:var(--muted);z-index:2;transition:opacity .4s}
+  @media (max-width:760px){
+    header{padding:12px 14px}
+    nav{position:fixed;top:54px;left:14px;right:14px;justify-content:space-between;overflow:hidden}
+    nav button{padding:6px 8px;font-size:11px}
+    #wash{display:none}
+    #copy{left:16px;right:16px;width:auto;top:auto;bottom:118px;transform:none;padding:14px 16px;border-radius:16px;background:rgba(239,229,214,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    #copy h1{font-size:34px}
+    #rail{right:10px;height:28vh;top:40%}
+    #rail span{display:none}
+    #hud{left:16px;right:16px;bottom:36px;width:auto;padding:8px 12px;display:flex;align-items:center;gap:10px}
+    #hud canvas{width:70px;height:40px;margin:0;flex:none}
+    #hud .lbl{display:none}
+    #hint{display:none}
+    #foot{padding:8px 14px;font-size:10px}
+    #foot .r{display:none}
+  }
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="veil"></div>
+<header><div class="logo"><i></i>Atelier Lilas</div><nav id="nav"></nav><button class="cta">Commander</button></header>
+<div id="wash"></div><div id="copy"><div class="eb"><b id="num">01 / 04</b><span id="kick"></span></div><h1 id="title"></h1><p id="body"></p><div class="tags" id="tags"></div></div>
+<div id="rail"><i id="fill"></i></div>
+<div id="hint">fais défiler ↓</div>
+<div id="hud"><div style="flex:1"><div id="leg">jambe 1/7 · plongée</div><div class="lbl" id="map">scroll 0,00 → clip 0,00</div></div><canvas id="curve" width="460" height="192"></canvas><label><span class="lbl">linger</span><input id="L" type="range" min="0" max="0.6" step="0.05" value="0.5"><span id="Lv">0,50</span></label></div>
+<div id="foot"><span>Mécanisme vu chez <a href="https://x.com/heynavtoor/status/2083221614595051602" target="_blank" rel="noopener">@heynavtoor</a> (scroll-world d'oso95) — refait par l'Herbier</span><span class="r">décor en code, aucune image ni vidéo de l'original</span></div>
+<div id="track"></div>
+<script type="module">
+import * as THREE from 'three';
+
+// ---- Réglages de scroll-world (SKILL.md d'oso95, relevés dans la fiche valeur) ----
+const DIVE = 1.3, CONN = 0.9, FADE = 0.12;          // hauteurs d'écran par jambe, bande de fondu
+let LINGER = 0.5;                                     // L ≤ 0,6 conseillé
+const linger = (x, L) => (1 - L) * x + L * (4 * Math.pow(x - .5, 3) + .5);
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const SCENES = [
+  { id:'collines', nav:'Collines', kick:'De la feuille à la tasse', title:'Tout commence dans les collines.', body:"La caméra plonge dans les terrasses. Chaque rang a été posé en code, aucune image générée.", tags:['Récolte à la main','Petits lots'] },
+  { id:'cuisine', nav:'Cuisine', kick:'La cuisson', title:'Dans la cuisine des perles.', body:"Les marmites tournent toute la nuit. Le scroll ralentit ici pour qu'on ait le temps de lire.", tags:['Cuit lentement','Sucre brun'] },
+  { id:'cafe', nav:'Café', kick:'Le lieu', title:'Là où tout prend vie.', body:"On traverse la place, la fontaine, les parasols. Puis la caméra continue tout droit.", tags:['Ouvert tard'] },
+  { id:'tasse', nav:'Tasse', kick:'Le produit', title:'Une tasse parfaite.', body:"Dernière scène : le produit héros et l'appel à l'action.", tags:['Commander','Voir la carte'], cta:true },
+];
+// Jambes : plongée, raccord, plongée, raccord… (N plongées, N−1 raccords)
+const LEGS = []; { let s = 0; SCENES.forEach((sc, i) => { LEGS.push({ kind:'dive', i, s0:s, len:DIVE }); s += DIVE; if (i < SCENES.length - 1) { LEGS.push({ kind:'conn', i, s0:s, len:CONN }); s += CONN; } }); }
+const TOTAL = LEGS.at(-1).s0 + LEGS.at(-1).len;
+document.getElementById('track').style.height = `calc(${TOTAL * 100}vh + 100vh)`;
+
+// ---- Rendu ----
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const BG = new THREE.Color('#efe5d6');
+const scene = new THREE.Scene(); scene.background = BG; scene.fog = new THREE.Fog(BG, 30, 90);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 200);
+scene.add(new THREE.HemisphereLight(0xfff4e2, 0xb9a27b, 1.1));
+const sun = new THREE.DirectionalLight(0xffdcb0, 2.4); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, { left:-9, right:9, top:9, bottom:-9, near:1, far:40 });
+scene.add(sun, sun.target);
+
+// Préambule de style recopié pour chaque scène : argile mate, low-poly, lumière chaude.
+const clay = (hex, o = {}) => new THREE.MeshStandardMaterial({ color:hex, roughness:.92, metalness:0, flatShading:true, ...o });
+const M = { earth:clay('#9a7352'), earth2:clay('#7d5a3f'), grass:clay('#8f9a5a'), bush:clay('#5f7d3a'), bush2:clay('#738f45'), cream:clay('#eadcc5'), wood:clay('#b9a27b'), roof:clay('#8d70b1'), roof2:clay('#937693'), leaf:clay('#56723a'), water:clay('#86a8a2', { roughness:.3, flatShading:false }), stone:clay('#cfc2ad'), pot:clay('#5a4c48'), lilac:clay('#b9a3d1'), pearl:clay('#2b1d1f', { roughness:.4, flatShading:false }), tea:clay('#c9a27e', { flatShading:false }), glass:new THREE.MeshPhysicalMaterial({ color:'#efe6f4', roughness:.15, transmission:.0, transparent:true, opacity:.42, clearcoat:1 }) };
+const add = (g, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+const rand = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+
+function island(top = M.grass){
+  const g = new THREE.Group();
+  const prof = [[0,-2.2],[3.8,-2.0],[5.3,-1.2],[5.9,-.45],[6,0],[0,0]].map(p => new THREE.Vector2(p[0], p[1]));
+  add(g, new THREE.LatheGeometry(prof, 28), M.earth);
+  add(g, new THREE.CylinderGeometry(6, 6, .22, 40), top, 0, .1, 0);
+  for (let k = 0; k < 44; k++) { const a = k / 44 * Math.PI * 2 + rand() * .1, rr = 5.25 + rand() * .25; const r = add(g, new THREE.DodecahedronGeometry(.3 + rand() * .3, 0), rand() > .5 ? M.earth2 : M.earth, Math.cos(a) * rr, -.35 - rand() * 1.1, Math.sin(a) * rr); r.scale.set(1, .55 + rand() * .4, 1); r.rotation.y = rand() * 3; }
+  // touffes et fleurs semées sur le bord, pour que le dessus ne soit jamais vide
+  for (let k = 0; k < 70; k++) { const a = rand() * 6.283, rr = 4.6 + rand() * 1.2; if (rr > 5.8) continue;
+    const f = add(g, new THREE.IcosahedronGeometry(.12 + rand() * .14, 0), rand() > .75 ? M.lilac : (rand() > .5 ? M.bush : M.bush2), Math.cos(a) * rr, .28, Math.sin(a) * rr); f.scale.y = .7; }
+  return g;
+}
+function tree(g, x, z, s = 1){ add(g, new THREE.CylinderGeometry(.08 * s, .12 * s, .7 * s, 6), M.earth2, x, .55 * s, z); add(g, new THREE.IcosahedronGeometry(.6 * s, 0), M.leaf, x, 1.15 * s, z); add(g, new THREE.IcosahedronGeometry(.42 * s, 0), M.bush2, x + .25 * s, 1.45 * s, z - .1 * s); }
+function house(g, x, z, rot = 0, s = 1){
+  const h = new THREE.Group(); h.position.set(x, .2, z); h.rotation.y = rot; h.scale.setScalar(s); g.add(h);
+  add(h, new THREE.BoxGeometry(2, 1.1, 1.4), M.cream, 0, .55, 0);
+  const roof = add(h, new THREE.CylinderGeometry(0, 1.35, .8, 4, 1), M.roof, 0, 1.5, 0); roof.rotation.y = Math.PI / 4; roof.scale.set(1.12, 1, .82);
+  add(h, new THREE.BoxGeometry(.35, .6, .05), M.wood, .3, .3, .72);
+  add(h, new THREE.BoxGeometry(.3, .3, .05), M.stone, -.5, .7, .72);
+  return h;
+}
+function person(g, x, z){ add(g, new THREE.CapsuleGeometry(.11, .22, 2, 6), M.cream, x, .45, z); const hat = add(g, new THREE.ConeGeometry(.2, .1, 8), M.wood, x, .72, z); }
+
+const worlds = [];
+// 1. Collines : terrasses en arcs, maison au toit lilas, mare.
+{ const g = island();
+  for (let r = 1.9, k = 0; r < 5.4; r += .48, k++) for (let a = 2.2; a < 5.1; a += .34 / r) { const b = add(g, new THREE.BoxGeometry(.3, .28 + k * .03, .3), k % 2 ? M.bush : M.bush2, Math.cos(a) * r, .32 + k * .015, Math.sin(a) * r); b.rotation.y = -a; }
+  house(g, 1.6, -1.6, -.4);
+  add(g, new THREE.CylinderGeometry(1.35, 1.4, .1, 18), M.stone, 2.6, .22, 1.6); add(g, new THREE.CylinderGeometry(1.15, 1.15, .06, 18), M.water, 2.6, .27, 1.6);
+  for (let k = 0; k < 9; k++) add(g, new THREE.CylinderGeometry(.13, .13, .03, 8), M.bush2, 2.6 + (rand() - .5) * 1.6, .31, 1.6 + (rand() - .5) * 1.6);
+  for (let k = 0; k < 16; k++) { const u = k / 15; const pth = add(g, new THREE.CylinderGeometry(.36, .36, .03, 8), clay('#cdb38c'), -.6 + u * 2.4 + Math.sin(u * 4) * .3, .22, 4.5 - u * 5.2); }
+  [[3.9,-.6],[-.3,-3.8],[3.2,-3.2],[4.4,1.2]].forEach(p => tree(g, p[0], p[1], .9));
+  for (let k = 0; k < 5; k++) person(g, -1 - k * .6, 1.2 + (k % 2) * .9);
+  [[0,0],[.6,-.5]].forEach(p => add(g, new THREE.BoxGeometry(.9, .14, .5), M.wood, .6 + p[0], .28, .5 + p[1]));
+  worlds.push({ g, focus:new THREE.Vector3(1.6, 1, -1.4) }); }
+// 2. Cuisine : sol de tomettes, marmites, tables, cuisiniers.
+{ const g = island(clay('#d9c3a5'));
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, x = Math.cos(a) * 2.8, z = Math.sin(a) * 2.8;
+    add(g, new THREE.CylinderGeometry(.75, .62, .8, 12), M.pot, x, .6, z); add(g, new THREE.CylinderGeometry(.68, .68, .05, 12), M.lilac, x, 1.0, z); person(g, x * 1.38, z * 1.38); }
+  add(g, new THREE.CylinderGeometry(1.2, 1.0, 1.2, 14), M.pot, 0, .8, 0); add(g, new THREE.CylinderGeometry(1.1, 1.1, .06, 14), M.pearl, 0, 1.38, 0);
+  for (let i = 0; i < 14; i++) add(g, new THREE.SphereGeometry(.09, 8, 6), M.pearl, (rand() - .5) * 1.6, 1.43, (rand() - .5) * 1.6);
+  add(g, new THREE.BoxGeometry(3, .14, .8), M.wood, -1.2, .75, 4.3); add(g, new THREE.BoxGeometry(2.4, .14, .8), M.wood, 3.6, .75, -2.6);
+  house(g, -3.4, -2.6, .6, .8); tree(g, -4.6, .9, .8);
+  worlds.push({ g, focus:new THREE.Vector3(0, 1.4, 0) }); }
+// 3. Café : place, fontaine, parasols lilas, bâtiment à arcades.
+{ const g = island(clay('#cdb99a'));
+  const b = house(g, -1.8, -2.4, .25, 1.5);
+  add(g, new THREE.CylinderGeometry(1.1, 1.25, .4, 16), M.stone, 1, .4, .6); add(g, new THREE.CylinderGeometry(.95, .95, .06, 16), M.water, 1, .6, .6);
+  add(g, new THREE.CylinderGeometry(.15, .2, .9, 8), M.stone, 1, .9, .6); add(g, new THREE.CylinderGeometry(.5, .35, .15, 10), M.stone, 1, 1.35, .6);
+  [[-2.4,1.8],[-.4,3.4],[3.4,2.4],[3.8,-1.2]].forEach((p, i) => { add(g, new THREE.CylinderGeometry(.04, .04, 1.4, 6), M.wood, p[0], .85, p[1]); add(g, new THREE.ConeGeometry(.9, .45, 8), i % 2 ? M.roof : M.cream, p[0], 1.6, p[1]); add(g, new THREE.CylinderGeometry(.4, .4, .06, 10), M.wood, p[0], .6, p[1]); person(g, p[0] + .6, p[1] + .2); });
+  [[4.3,1],[-4.5,-.5],[2.6,-3.9]].forEach(p => tree(g, p[0], p[1], 1));
+  worlds.push({ g, focus:new THREE.Vector3(1, 1.1, .6) }); }
+// 4. Tasse : le produit héros, perles et feuilles en suspension.
+{ const g = new THREE.Group();
+  const cup = [[0,0],[1.55,0],[1.62,.1],[2.05,3.6],[2.12,3.72],[2.0,3.72],[1.95,3.6],[1.5,.18],[0,.18]].map(p => new THREE.Vector2(p[0], p[1]));
+  add(g, new THREE.LatheGeometry(cup, 40), M.glass);
+  add(g, new THREE.CylinderGeometry(1.9, 1.68, 1.9, 40), M.tea, 0, 2.2, 0).material = clay('#c8a6d4', { flatShading:false });
+  add(g, new THREE.CylinderGeometry(1.95, 1.95, .35, 40), clay('#efe2d0', { flatShading:false }), 0, 3.2, 0);
+  for (let i = 0; i < 70; i++) { const a = rand() * 6.28, y = .38 + rand() * .85, r = Math.sqrt(rand()) * (1.32 + y * .1); add(g, new THREE.SphereGeometry(.2, 12, 8), M.pearl, Math.cos(a) * r, y, Math.sin(a) * r); }
+  const straw = add(g, new THREE.CylinderGeometry(.16, .16, 5.2, 14), M.roof2, .5, 4, -.2); straw.rotation.z = -.22;
+  const floaters = new THREE.Group(); g.add(floaters);
+  for (let i = 0; i < 14; i++) { const leaf = i % 3 === 0; const m = add(floaters, leaf ? new THREE.IcosahedronGeometry(.4, 0) : new THREE.SphereGeometry(.22, 12, 8), leaf ? M.leaf : M.pearl, (rand() - .5) * 7.5, .8 + rand() * 3.6, (rand() - .5) * 5 + 1); if (leaf) m.scale.set(1.4, .25, .7); m.userData.ph = rand() * 6; }
+  add(g, new THREE.CylinderGeometry(3.2, 3.2, .05, 40), clay('#e6d6c2'), 0, -.03, 0).castShadow = false;
+  worlds.push({ g, focus:new THREE.Vector3(0, 3.3, 0), floaters }); }
+// Les mondes sont posés loin les uns des autres : le raccord se fait par un voile, comme le fondu court de l'original.
+worlds.forEach((w, i) => { w.g.position.set(i * 120, 0, 0); w.g.visible = false; scene.add(w.g); w.focus.add(w.g.position); w.center = w.g.position.clone().add(new THREE.Vector3(0, .6, 0)); });
+
+// Caméra iso verrouillée : même angle haut, aucune rotation ; elle avance tout droit.
+const DIR = new THREE.Vector3(-.62, -.78, -1).normalize();
+let FAR = 30, NEAR = 11;
+const tmp = new THREE.Vector3(), tgt = new THREE.Vector3();
+function poseAt(world, dist, k){ tgt.lerpVectors(world.center, world.focus, k); camera.position.copy(tgt).addScaledVector(DIR, -dist); camera.lookAt(tgt); }
+
+// ---- Scrub : scroll → jambe → progression locale → "temps du clip" ----
+const ui = { nav:document.getElementById('nav'), kick:document.getElementById('kick'), title:document.getElementById('title'), body:document.getElementById('body'), tags:document.getElementById('tags'), copy:document.getElementById('copy'), veil:document.getElementById('veil'), fill:document.getElementById('fill'), rail:document.getElementById('rail'), leg:document.getElementById('leg'), map:document.getElementById('map'), hint:document.getElementById('hint') };
+SCENES.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.nav; b.onclick = () => { const L = LEGS.find(l => l.kind === 'dive' && l.i === i); scrollTo({ top:(L.s0 + L.len * .5) * innerHeight, behavior: REDUCE ? 'auto' : 'smooth' }); }; ui.nav.appendChild(b);
+  const d = document.createElement('b'), y = (LEGS.find(l => l.kind === 'dive' && l.i === i).s0 + DIVE * .5) / TOTAL * 100; d.style.top = y + '%'; ui.rail.appendChild(d);
+  const t = document.createElement('span'); t.textContent = s.nav; t.style.top = y + '%'; ui.rail.appendChild(t); });
+let shown = -1;
+function setCopy(i){ if (i === shown) return; shown = i; const s = SCENES[i];
+  document.getElementById('num').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(SCENES.length).padStart(2, '0'); ui.kick.textContent = s.kick; ui.title.textContent = s.title; ui.body.textContent = s.body;
+  ui.tags.innerHTML = s.tags.map((t, k) => `<span class="${s.cta && k === 0 ? 'go' : ''}">${t}</span>`).join('');
+  [...ui.nav.children].forEach((b, k) => b.classList.toggle('on', k === i)); [...ui.rail.querySelectorAll('b')].forEach((b, k) => b.classList.toggle('on', k <= i)); }
+
+const sm = t => t * t * (3 - 2 * t), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+let sView = 0;
+function frame(time){
+  const sTarget = scrollY / innerHeight;
+  sView = REDUCE ? sTarget : sView + (sTarget - sView) * .14;   // lissage du scroll (coupé en mouvement réduit)
+  if (Math.abs(sTarget - sView) < 1e-4) sView = sTarget;
+  ui.copy.dataset.s = sView.toFixed(3);
+  const s = cl(sView, 0, TOTAL - 1e-6);
+  const leg = LEGS.find(l => s >= l.s0 && s < l.s0 + l.len) || LEGS.at(-1);
+  const x = cl((s - leg.s0) / leg.len);
+  let veil = 0, fogK = 0, active;
+  if (leg.kind === 'dive') {
+    const t = linger(x, LINGER);                         // le clip ralentit au milieu, là où le texte est lu
+    active = leg.i; poseAt(worlds[leg.i], FAR + (NEAR - FAR) * t, sm(t));
+  } else {
+    // raccord : la caméra continue tout droit dans la scène i, voile, puis arrive par derrière sur la scène i+1
+    if (x < .5) { active = leg.i; poseAt(worlds[leg.i], NEAR - (NEAR - 4) * sm(x * 2), 1); }
+    else { active = leg.i + 1; poseAt(worlds[leg.i + 1], FAR + 16 * (1 - sm((x - .5) * 2)), 0); }
+    veil = sm(cl(1 - Math.abs(x - .5) * CONN / FADE));     // fondu de 0,12 hauteur d'écran autour de la coupe
+    fogK = sm(cl(1 - Math.abs(x - .5) * 2));               // la brume crème avale la scène avant le voile
+  }
+  worlds.forEach((w, k) => w.g.visible = k === active);
+  const W = worlds[active]; sun.position.copy(W.center).add(new THREE.Vector3(6, 10, 4)); sun.target.position.copy(W.center);
+  if (W.floaters && !REDUCE) W.floaters.children.forEach(m => { m.position.y += Math.sin(time / 900 + m.userData.ph) * .002; m.rotation.y += .004; });
+  scene.fog.near = 30 - 28 * fogK; scene.fog.far = 90 - 82 * fogK;
+  ui.veil.style.opacity = veil;
+  // texte : entre en fondu sur 0,12 hauteur d'écran, plein pendant le ralenti du milieu
+  const di = LEGS.find(l => l.kind === 'dive' && l.i === active), a0 = di.s0 + .12 * DIVE, a1 = di.s0 + .88 * DIVE;
+  const op = active === SCENES.length - 1 ? cl((s - a0) / FADE) : cl((s - a0) / FADE) * cl((a1 - s) / FADE);
+  setCopy(active); ui.copy.style.opacity = op;
+  document.getElementById('wash').style.opacity = op;
+  ui.fill.style.height = (s / TOTAL * 100) + '%';
+  ui.hint.style.opacity = s > .05 ? 0 : 1;
+  const legIdx = LEGS.indexOf(leg);
+  ui.leg.textContent = `jambe ${legIdx + 1}/${LEGS.length} · ${leg.kind === 'dive' ? 'plongée ' + DIVE + ' vh' : 'raccord ' + CONN + ' vh'}`;
+  const cx = leg.kind === 'dive' ? linger(x, LINGER) : x;
+  ui.map.textContent = `scroll ${x.toFixed(2).replace('.', ',')} → clip ${cx.toFixed(2).replace('.', ',')}`;
+  drawCurve(x, leg.kind === 'dive');
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+// Petit tracé de la courbe linger f(x, L) avec le point courant.
+const cv = document.getElementById('curve'), cx2 = cv.getContext('2d');
+function drawCurve(x, dive){
+  const W = cv.width, H = cv.height, p = 14; cx2.clearRect(0, 0, W, H);
+  cx2.strokeStyle = 'rgba(38,26,23,.15)'; cx2.lineWidth = 2; cx2.beginPath(); cx2.moveTo(p, H - p); cx2.lineTo(W - p, p); cx2.stroke();
+  cx2.strokeStyle = '#8d70b1'; cx2.lineWidth = 4; cx2.beginPath();
+  for (let k = 0; k <= 60; k++) { const u = k / 60, v = linger(u, LINGER); const X = p + u * (W - 2 * p), Y = H - p - v * (H - 2 * p); k ? cx2.lineTo(X, Y) : cx2.moveTo(X, Y); } cx2.stroke();
+  const v = dive ? linger(x, LINGER) : x; cx2.fillStyle = dive ? '#261a17' : 'rgba(38,26,23,.35)';
+  cx2.beginPath(); cx2.arc(p + x * (W - 2 * p), H - p - v * (H - 2 * p), 9, 0, 6.3); cx2.fill();
+}
+const Lin = document.getElementById('L'), Lv = document.getElementById('Lv');
+Lin.oninput = () => { LINGER = +Lin.value; Lv.textContent = LINGER.toFixed(2).replace('.', ','); };
+
+function resize(){
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h;
+  camera.fov = w < h ? 44 : 30; camera.updateProjectionMatrix();
+  FAR = w < h ? 34 : 30; NEAR = w < h ? 14 : 11;
+  // sur ordinateur, l'île se décale à droite pour laisser le texte à gauche
+  camera.clearViewOffset(); if (w > 760) camera.setViewOffset(w, h, -w * .1, 0, w, h); else camera.setViewOffset(w, h, 0, h * .17, w, h);
+}
+addEventListener('resize', resize); resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
