@@ -12,7 +12,29 @@
 :root{--paper:#E6DFBE;--paper-2:#DCD4AF;--ink:#17170F;--ink-2:#6E6B54;--rule:#B9B293;--ghost:#8E8A70;--face:#EFE9CC;--grid:#CFC8A3}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:13px/1.5 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow:hidden}
-#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:22px 40px 14px;gap:14px;max-width:1240px;margin:0 auto}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:22px 40px 14px;gap:14px;max-width:1320px;margin:0 auto}
+#main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;min-height:0}
+aside{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:2px 4px 4px 2px}
+.stats{display:flex;gap:14px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.stats b{display:block;font:500 15px/1.2 "IBM Plex Mono",monospace;letter-spacing:0;color:var(--ink);font-variant-numeric:tabular-nums}
+#index{border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:var(--paper);padding:10px 12px}
+#index .kick{color:var(--ink-2);margin-bottom:6px}
+.chap{padding:6px 0;border-top:1px solid var(--rule)}
+.chap:first-of-type{border-top:0}
+.chap h3{margin:0;font:500 11.5px "IBM Plex Mono",monospace;letter-spacing:.02em;text-transform:uppercase;display:flex;gap:8px;cursor:pointer}
+.chap h3 span{font-size:10.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.chap h3 em{font-style:normal}.chap.cur h3 em{background:var(--ink);color:var(--paper);padding:0 4px}
+.chap.fut{color:var(--ghost)}.chap.fut h3 span{color:var(--ghost)}
+.it{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;margin-top:5px;cursor:pointer;align-items:start}
+.it i{font:600 9px/16px "IBM Plex Mono",monospace;font-style:normal;text-align:center;border:1px solid currentColor;height:16px}
+.it b{font-weight:500;font-size:11.5px}
+.it p{grid-column:2;margin:0;font-size:11px;line-height:1.4;color:var(--ink-2)}
+.chap.fut .it{cursor:default}
+.it.new i{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.it.pinned b{background:var(--ink);color:var(--paper);padding:0 3px}
+.fl text{font:500 8px "IBM Plex Mono",monospace;letter-spacing:.04em;fill:var(--ink-2)}
+.fl rect{fill:var(--paper)}
+.mpk{fill:var(--ink)}
 header{display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:start}
 .kick{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
 h1{grid-column:1;margin:0;font:500 clamp(19px,2.1vw,26px)/1.2 inherit;letter-spacing:-.01em}
@@ -39,9 +61,9 @@ svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 .grid line{stroke:var(--grid);stroke-width:.8}
 .pk{cursor:pointer}.pk rect{fill:var(--ink)}.pk text{font:500 8.5px "IBM Plex Mono",monospace;fill:var(--paper)}
 #tip{position:absolute;max-width:330px;padding:9px 12px;background:var(--ink);color:var(--paper);font-size:12.5px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .15s;z-index:3}
-#panel{position:absolute;left:14px;top:14px;width:min(430px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;background:var(--paper);border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:16px;display:none;z-index:4}
+#panel{background:var(--paper);border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:14px;display:none;flex:none}
 #panel.on{display:block}
-#panel h2{margin:0 0 2px;font:500 18px inherit}
+#panel h2{margin:0 0 2px;font:500 18px "IBM Plex Mono",monospace}
 #panel p{margin:8px 0}
 mark{background:var(--ink);color:var(--paper);padding:0 3px}
 details{border-top:1px solid var(--rule);padding:8px 0}
@@ -63,8 +85,16 @@ footer{display:flex;justify-content:space-between;gap:12px;font-size:10px;letter
 footer a{color:var(--ink)}
 @media (max-width:700px){
   #app{padding:14px 14px 10px;gap:10px}
+  #main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:10px}
+  aside{max-height:36vh;overflow:auto}
+  #frame{min-height:300px}
+  .chap:not(.cur){display:none}
+  .chap h3{cursor:default}
+  #index{padding:8px 10px}
+  .stats{gap:10px;font-size:9.5px}.stats b{font-size:13px}
+  aside.pinned #stats,aside.pinned #index{display:none}
+  #panel{padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}#panel h2{font-size:16px}#panel p{margin:5px 0}
   #pips i{width:9px;height:9px}
-  #panel{top:auto;bottom:62px;max-height:58%}
   #payload{top:auto;bottom:62px}
   footer{flex-direction:column;gap:2px;font-size:9px}
   button.b{font-size:10.5px;padding:6px 9px}
@@ -75,6 +105,7 @@ footer a{color:var(--ink)}
 <body>
 <div id="app">
   <header><span class="kick">system atlas</span><div id="pips"></div><h1 id="ttl">l'herbier, une pièce à la fois</h1><p id="lede"></p></header>
+  <div id="main">
   <div id="frame">
     <svg id="map" aria-label="Carte isométrique du système"><defs>
       <pattern id="hd" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#DCD4AF"/><line x1="0" y1="0" x2="0" y2="6" stroke="#17170F" stroke-width="1"/></pattern>
@@ -82,10 +113,11 @@ footer a{color:var(--ink)}
       <pattern id="hx" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="5" height="5" fill="#EFE9CC"/><line x1="0" y1="0" x2="0" y2="5" stroke="#17170F" stroke-width=".7"/></pattern>
     </defs><g id="world"></g></svg>
     <div id="tip"></div>
-    <div id="panel"></div>
     <div id="payload"></div>
     <div id="md"></div>
     <div id="nav"><button class="b" id="prev" type="button">[ retour</button><button class="b inv" id="next" type="button">suivant ]</button><span class="sp"></span><button class="b" id="twin" type="button">SYSTEM.md</button></div>
+  </div>
+  <aside><div id="panel" aria-live="polite"></div><div class="stats" id="stats"></div><div id="index"></div></aside>
   </div>
   <footer><span>atlas de l'herbier · une seule source de données</span><span>Mécanisme vu chez <a href="https://x.com/GarshytHoel/status/2091559663833924082" target="_blank" rel="noopener">@GarshytHoel</a> (system-atlas d'inkboard) — refait par l'Herbier</span></footer>
 </div>
@@ -95,6 +127,7 @@ const DATA = {
   META:{ name:"herbier", title:"l'herbier, une pièce à la fois" },
   DECISIONS:["Une fiche = une liste de valeurs, pas une page.", "Les démos tournent seules, sans build."],
   NODES:[
+    { id:"toi", name:"toi", code:"@", kind:"person", gx:-3.6, gy:.4, w:1.2, d:1.2, h:34, one:"La personne qui cherche une idée à refaire.", what:"Tu arrives avec une envie (« un rideau de texte au curseur ») et tu repars avec des <mark>réglages chiffrés</mark>.", steps:[] },
     { id:"nav", name:"navigateur", code:"N", kind:"screen", gx:0, gy:0, w:2.6, d:2, h:12, one:"Ce que tu vois : la vitrine des pièces et leurs valeurs.", what:"La porte d'entrée. Une page par pièce, une démo par valeur.", steps:["ouvrir /pieces","choisir une valeur","lancer la démo"] },
     { id:"vit", name:"vitrine", code:"V", kind:"slab", gx:4, gy:-.4, w:3.8, d:3, h:16, one:"Pages statiques générées depuis le catalogue.", what:"Lit <mark>le catalogue</mark> et écrit des pages HTML. Rien ne tourne côté serveur.", steps:["lire catalogue.json","rendre une page","publier"] },
     { id:"cat", name:"catalogue", code:"C", kind:"drums", gx:4.2, gy:4, w:3, d:3, h:34, one:"Toutes les fiches de valeurs, en JSON.", what:"Le cœur partagé. Chaque fiche dit <mark>ce qu'il y a à prendre</mark> et <mark>comment le refaire</mark>.", steps:["recevoir une fiche","valider le schéma","indexer"] },
@@ -106,6 +139,7 @@ const DATA = {
     { id:"voix", name:"recherche voix", code:"?", kind:"ghost", gx:9.4, gy:9.4, w:2.6, d:2, h:20, one:"Prévu, pas construit : chercher une valeur à la voix.", what:"Fantôme : dessiné pour qu'on le voie venir.", steps:[] },
   ],
   FLOWS:[
+    ["toi","nav","ouvre",{ geste:"clic", page:"/demos" },"xy"],
     ["nav","vit","GET /piece",{ route:"/pieces/rideau-cordes", accept:"text/html" },"xy"],
     ["vit","cat","lecture",{ lit:"catalogue.json", champs:["valeurs","demo","preuve"] },"yx"],
     ["vault","cat","extraction",{ source:"video.mp4", images:24, a:"fiche-valeur.json" },"xy"],
@@ -116,12 +150,12 @@ const DATA = {
     ["voix","mcp","plus tard",null,"yx"],
   ],
   CH:[
-    { reveal:["nav","vit"], lede:"toi et la vitrine. hover pour lire, clic pour épingler." },
-    { reveal:["cat","vault"], lede:"savoir : d'où viennent les fiches." },
-    { reveal:["mcp","tools"], lede:"faire : une IA demande, les scripts construisent." },
-    { reveal:["juge"], lede:"vérifier d'abord : rien n'entre sans verdict." },
-    { reveal:["nuit","voix"], lede:"plus tard : la nuit, et ce qui n'existe pas encore." },
-    { reveal:[], lede:"le système entier. entre dans un bloc, regarde-le tourner." },
+    { name:"toi et la vitrine", reveal:["toi","nav","vit"], lede:"toi et la vitrine. survole pour lire, touche pour épingler." },
+    { name:"savoir", reveal:["cat","vault"], lede:"savoir : d'où viennent les fiches." },
+    { name:"faire", reveal:["mcp","tools"], lede:"faire : une IA demande, les scripts construisent." },
+    { name:"vérifier d'abord", reveal:["juge"], lede:"vérifier d'abord : rien n'entre sans verdict." },
+    { name:"plus tard", reveal:["nuit","voix"], lede:"plus tard : la nuit, et ce qui n'existe pas encore." },
+    { name:"le système entier", reveal:[], lede:"le système entier. épingle un bloc, entre, regarde-le tourner." },
   ],
   QUESTIONS:{ "Q-H1":{ q:"Les démos vivent-elles dans public/ ?", r:"oui, une par dossier (2026-12-16)" }, "Q-H2":"Faut-il une version sombre de l'atlas ?", "Q-H3":{ q:"Qui relit les preuves ?", to:"juge" } },
 };
@@ -152,6 +186,7 @@ function shape(g, n){
   else if (n.kind === 'gate'){ prism(g, gx, gy, w, d, 0, h*.42); const band = prism(g, gx, gy, w, d, h*.42, h*.58); band.style.fill = 'var(--ink)';
     g.lastChild.previousSibling.style.fill = 'var(--ink)'; g.lastChild.previousSibling.previousSibling.style.fill = 'var(--ink)'; prism(g, gx, gy, w, d, h*.58, h); }
   else if (n.kind === 'screen'){ prism(g, gx, gy, w, d, 0, h); el('path', { d:'M'+pts([P(gx+.35,gy+.35,h),P(gx+w-.35,gy+.35,h),P(gx+w-.35,gy+d-.35,h),P(gx+.35,gy+d-.35,h)])+'Z', fill:'none' }, g); }
+  else if (n.kind === 'person'){ const c = .2; prism(g, gx + c, gy + c, w - 2 * c, d - 2 * c, 0, h * .62); prism(g, gx + .3, gy + .3, w - .6, d - .6, h * .7, h); }
   else if (n.kind === 'cron'){ prism(g, gx, gy, w, d, 0, h).style.fill = 'url(#hx)'; }
   else prism(g, gx, gy, w, d, 0, h);
   // code sur le dessus, nom sous le coin avant
@@ -175,15 +210,15 @@ function fit(ids){
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const id of ids){ const n = byId[id]; for (const [gx,gy,z] of [[n.gx,n.gy,n.h],[n.gx+n.w,n.gy,n.h],[n.gx,n.gy+n.d,0],[n.gx+n.w,n.gy+n.d,0],[n.gx+n.w,n.gy,0],[n.gx,n.gy+n.d,n.h]]){
     const [x,y] = P(gx,gy,z); x0 = Math.min(x0,x); y0 = Math.min(y0,y); x1 = Math.max(x1,x); y1 = Math.max(y1,y+24); } }
-  const r = svg.getBoundingClientRect(), pad = 60, mob = innerWidth < 700;
-  let w = x1-x0 + pad*2, h = y1-y0 + pad*2 + (mob ? 50 : 30);
+  const r = svg.getBoundingClientRect(), mob = innerWidth < 700, pad = mob ? 22 : 60;
+  let w = x1-x0 + pad*2, h = y1-y0 + pad*2 + (mob ? 56 : 30);
   const ar = r.width / r.height; if (w/h > ar) h = w/ar; else w = h*ar;
-  return { x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - h/2 + (mob ? 22 : 10), w, h };
+  return { x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - h/2 + (mob ? 20 : 10), w, h };
 }
 function render(){
   world.innerHTML = '';
   if (inside) return renderInside();
-  const vis = visible(), newly = new Set(DATA.CH[ch].reveal);
+  const vis = visible(), newly = new Set(DATA.CH[ch].reveal), flowLabels = []; mainPk = [];
   // grille au sol
   const gg = el('g', { class:'grid' }, world);
   for (let i = -3; i <= 15; i++){ el('line', { x1:P(i,-3)[0], y1:P(i,-3)[1], x2:P(i,15)[0], y2:P(i,15)[1] }, gg); el('line', { x1:P(-3,i)[0], y1:P(-3,i)[1], x2:P(15,i)[0], y2:P(15,i)[1] }, gg); }
@@ -192,6 +227,8 @@ function render(){
     const p = flowPath(byId[f], byId[t], bend).map(([x,y]) => P(x,y));
     el('polyline', { class:'flow' + (byId[f].kind === 'ghost' ? ' ghost' : ''), points:pts(p) }, world);
     el('circle', { cx:p[1][0], cy:p[1][1], r:2.4, fill:'var(--ink)' }, world);
+    flowLabels.push([flowPath(byId[f], byId[t], bend), label]);
+    if (byId[f].kind !== 'ghost'){ const L = Math.hypot(p[1][0]-p[0][0], p[1][1]-p[0][1]) + Math.hypot(p[2][0]-p[1][0], p[2][1]-p[1][1]); mainPk.push({ p, L, u:(mainPk.length * .37) % 1 }); }
   }
   // tri du peintre : gx + gy + w + d
   const ns = DATA.NODES.filter(n => vis.has(n.id)).sort((a,b) => (a.gx+a.gy+a.w+a.d) - (b.gx+b.gy+b.w+b.d));
@@ -201,10 +238,28 @@ function render(){
     if (newly.has(n.id) && ch < DATA.CH.length-1){ const o = .5; el('polygon', { class:'halo', points:pts([P(n.gx-o,n.gy-o),P(n.gx+n.w+o,n.gy-o),P(n.gx+n.w+o,n.gy+n.d+o),P(n.gx-o,n.gy+n.d+o)]) }, g); }
     shape(g, n);
   }
+  // étiquettes de flux au coude, au-dessus des volumes ; paquets qui circulent sur les liaisons
+  const lg = el('g', { class:'fl' }, world);
+  // l'étiquette se pose sur le premier point du trajet qui ne tombe sur aucun volume
+  const hexes = ns.map(n => [P(n.gx,n.gy,n.h),P(n.gx+n.w,n.gy,n.h),P(n.gx+n.w,n.gy,0),P(n.gx+n.w,n.gy+n.d,0),P(n.gx,n.gy+n.d,0),P(n.gx,n.gy+n.d,n.h)]);
+  const inPoly = (x, y, pl) => { let c = false; for (let i = 0, j = pl.length-1; i < pl.length; j = i++){ const [xi,yi] = pl[i], [xj,yj] = pl[j]; if ((yi > y) !== (yj > y) && x < (xj-xi)*(y-yi)/(yj-yi) + xi) c = !c; } return c; };
+  const placed = ns.map(n => { const f = P(n.gx+n.w, n.gy+n.d, 0), tw = n.name.slice(0,14).length*5.6 + 10; return [f[0]-tw/2-2, f[1]+6, f[0]+tw/2+2, f[1]+23]; });
+  const free = (x, y, tw) => { const r = [x - tw/2, y - 18, x + tw/2, y - 5];
+    if (placed.some(([a,b,c,d]) => r[2] > a && r[0] < c && r[3] > b && r[1] < d)) return false;
+    for (const pl of hexes) for (const [px,py] of [[r[0],r[1]],[r[2],r[1]],[r[0],r[3]],[r[2],r[3]],[x,(r[1]+r[3])/2]]) if (inPoly(px, py, pl)) return false;
+    return true; };
+  for (const [gp, t] of flowLabels){ const tw = t.length * 5 + 8; let best = null;
+    for (const [i, u] of [[0,.5],[1,.5],[0,.35],[1,.35],[0,.65],[1,.65],[0,.2],[1,.2],[0,.8],[1,.8],[0,.08],[1,.92]]){ const A = gp[i], B = gp[i+1], q = P(A[0] + (B[0]-A[0])*u, A[1] + (B[1]-A[1])*u); if (free(q[0], q[1], tw)){ best = q; break; } }
+    if (!best) continue; const [x, y] = best; placed.push([x - tw/2, y - 18, x + tw/2, y - 5]); el('rect', { x:x - tw/2, y:y - 17, width:tw, height:11 }, lg); el('text', { x, y:y - 9, 'text-anchor':'middle' }, lg).textContent = t; }
+  const pg = el('g', {}, world); for (const k of mainPk){ k.g = el('rect', { class:'mpk', x:-3.5, y:-3.5, width:7, height:7 }, pg); placePk(k); }
   viewT = fit([...vis]);
+  renderIndex();
 }
 // ===== vue intérieure : étapes en diagonale, paquets qui les parcourent =====
-let packets = [];
+let packets = [], mainPk = [];
+function placePk(k){ const { p, L } = k; let d = k.u * L; const a = Math.hypot(p[1][0]-p[0][0], p[1][1]-p[0][1]);
+  const [A, B, t] = d <= a ? [p[0], p[1], d / Math.max(a, 1e-6)] : [p[1], p[2], (d - a) / Math.max(L - a, 1e-6)];
+  k.g.setAttribute('transform', `translate(${A[0] + (B[0]-A[0])*t},${A[1] + (B[1]-A[1])*t})`); }
 function renderInside(){
   const n = byId[inside], steps = n.steps.map((s, i) => ({ s, gx:2 + i*3.4, gy:2 + i*.6 }));
   const gg = el('g', { class:'grid' }, world);
@@ -215,14 +270,14 @@ function renderInside(){
   steps.forEach((st, i) => { const g = el('g', { class:'n' }, world); shape(g, { gx:st.gx, gy:st.gy, w:2, d:1.6, h:14, kind:'slab', code:String(i+1), name:st.s, full:true }); });
   const pg = el('g', { id:'packets' }, world);
   const fl = DATA.FLOWS.find(f => f[1] === inside || f[0] === inside);
-  packets = [0, 1].map(k => ({ seg:0, u:0, pause: k ? 1.9 : 1.2, first:true, path, payload:{ ...(fl && fl[3] || {}), paquet:k+1, de:n.name } }));
+  packets = [0, 1].map(k => ({ seg:k, u:0, pause: k ? .35 : 1.2, first:!k, path, payload:{ ...(fl && fl[3] || {}), paquet:k+1, de:n.name } }));
   packets.forEach((pk, k) => { pk.g = el('g', { class:'pk' }, pg); el('rect', { x:-17, y:-8, width:34, height:15 }, pk.g); el('text', { x:0, y:3, 'text-anchor':'middle' }, pk.g).textContent = 'pqt ' + (k+1);
     pk.g.addEventListener('pointerup', e => { e.stopPropagation(); paused = true; const pl = $('payload'); pl.classList.add('on');
       pl.innerHTML = `<div class="kick">payload · en pause</div><pre>${JSON.stringify(pk.payload, null, 2)}</pre><div class="row"><button class="b" type="button" id="resume">reprendre</button></div>`;
       $('resume').onclick = () => { paused = false; pl.classList.remove('on'); }; }); });
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const st of steps) for (const [gx,gy,z] of [[st.gx,st.gy,14],[st.gx+2,st.gy,0],[st.gx,st.gy+1.6,0],[st.gx+2,st.gy+1.6,0]]){ const [x,y] = P(gx,gy,z); x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y+24); }
-  const r = svg.getBoundingClientRect(); let w = x1-x0+160, h = y1-y0+240; const ar = r.width/r.height; if (w/h > ar) h = w/ar; else w = h*ar;
-  viewT = { x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - h/2 + 30, w, h };
+  const r = svg.getBoundingClientRect(); let w = x1-x0+90, h = y1-y0+130; const ar = r.width/r.height; if (w/h > ar) h = w/ar; else w = h*ar;
+  viewT = { x:(x0+x1)/2 - w/2, y:(y0+y1)/2 - h/2 + 20, w, h };
 }
 function tickPackets(dt){
   for (const pk of packets){
@@ -245,21 +300,35 @@ svg.addEventListener('pointerleave', () => tip.style.opacity = 0);
 svg.addEventListener('pointerup', e => { if (inside) return; const g = e.target.closest('.n'); tip.style.opacity = 0; pin(g && g.dataset.id ? g.dataset.id : null); });
 function pin(id){
   pinned = id; render();
-  if (!id){ panel.classList.remove('on'); return; }
+  if (!id){ panel.classList.remove('on'); panel.parentElement.classList.remove('pinned'); renderIndex(); return; }
   const n = byId[id];
   panel.innerHTML = `<div class="kick">${n.kind === 'ghost' ? 'prévu · pas construit' : 'structure'} · ${n.code}</div><h2>${n.name}</h2><p>${n.one}</p>
-    <details><summary>read more</summary><p>${n.what}</p></details>
-    ${n.steps.length ? `<details><summary>steps in execution</summary><ol>${n.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>` : ''}
-    <div class="row">${n.steps.length ? '<button class="b inv" type="button" id="goin">→ go inside</button>' : ''}<button class="b" type="button" id="back">back to chapter</button></div>`;
-  panel.classList.add('on');
+    <details><summary>en savoir plus</summary><p>${n.what}</p></details>
+    ${n.steps.length ? `<details><summary>étapes</summary><ol>${n.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>` : ''}
+    <div class="row">${n.steps.length ? '<button class="b inv" type="button" id="goin">→ entrer</button>' : ''}<button class="b" type="button" id="back">fermer</button></div>`;
+  panel.classList.add('on'); panel.parentElement.classList.add('pinned'); panel.parentElement.scrollTop = 0; renderIndex();
   $('back').onclick = () => pin(null); if ($('goin')) $('goin').onclick = () => enter(id);
 }
-function enter(id){ inside = id; panel.classList.remove('on'); paused = false; render(); $('ttl').textContent = `à l'intérieur : ${byId[id].name}`; $('lede').textContent = 'clique un paquet : tout se met en pause, tu lis son contenu.'; $('prev').textContent = '← sortir'; }
+function enter(id){ inside = id; panel.classList.remove('on'); panel.parentElement.classList.remove('pinned'); paused = false; render(); $('ttl').textContent = `à l'intérieur : ${byId[id].name}`; $('lede').textContent = 'clique un paquet : tout se met en pause, tu lis son contenu.'; $('prev').textContent = '← sortir'; }
 function exit(){ inside = null; $('payload').classList.remove('on'); paused = false; packets = []; $('prev').textContent = '[ retour'; chapter(ch); }
+
+// ===== index : chapitres et structures, le nouveau surligné, l'avenir en gris =====
+function renderIndex(){
+  const vis = visible(), nFlows = DATA.FLOWS.filter(([f, t]) => vis.has(f) && vis.has(t)).length;
+  $('stats').innerHTML = `<span><b>${vis.size}/${DATA.NODES.length}</b>structures</span><span><b>${nFlows}/${DATA.FLOWS.length}</b>flux</span><span><b>${Object.keys(DATA.QUESTIONS).length}</b>questions</span>`;
+  $('index').innerHTML = '<div class="kick">index · chapitre ' + (ch+1) + '/' + DATA.CH.length + '</div>' + DATA.CH.map((c, k) => {
+    const ids = k === DATA.CH.length-1 ? [] : c.reveal, cls = k === ch ? 'cur' : k > ch ? 'fut' : 'past';
+    return `<div class="chap ${cls}" data-ch="${k}"><h3><span>${String(k+1).padStart(2,'0')}</span><em>${c.name}</em></h3>` + ids.map(id => { const n = byId[id];
+      return `<div class="it${k === ch ? ' new' : ''}${pinned === id ? ' pinned' : ''}" data-id="${id}"><i>${n.code}</i><b>${n.name}</b>${k === ch || pinned === id ? `<p>${n.one}</p>` : ''}</div>`; }).join('')
+      + (k === DATA.CH.length-1 && k === ch ? '<div class="it"><i>∗</i><b>tout est là</b><p>épingle un bloc puis « entrer » : un paquet parcourt ses étapes.</p></div>' : '') + '</div>'; }).join('');
+}
+$('index').addEventListener('click', e => { const it = e.target.closest('.it[data-id]'), h = e.target.closest('.chap h3');
+  if (it && !inside && visible().has(it.dataset.id)) pin(it.dataset.id === pinned ? null : it.dataset.id);
+  else if (h && !inside){ chapter(+h.parentElement.dataset.ch); } });
 
 // ===== chapitres =====
 function chapter(i){
-  ch = Math.max(0, Math.min(DATA.CH.length-1, i)); pinned = null; panel.classList.remove('on');
+  ch = Math.max(0, Math.min(DATA.CH.length-1, i)); pinned = null; panel.classList.remove('on'); panel.parentElement.classList.remove('pinned');
   $('ttl').textContent = DATA.META.title; $('lede').textContent = `${ch+1}/${DATA.CH.length} — ${DATA.CH[ch].lede}`;
   $('pips').innerHTML = DATA.CH.map((_, k) => `<i class="${k <= ch ? 'on' : ''}"></i>`).join('');
   $('next').textContent = ch === DATA.CH.length-1 ? 'début ]' : 'suivant ]'; render();
@@ -295,6 +364,7 @@ function loop(t){
   if (viewT){ const k = RM ? 1 : 1 - Math.exp(-dt*6); for (const key of ['x','y','w','h']) view[key] += (viewT[key] - view[key])*k;
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); }
   if (inside && !paused) tickPackets(RM ? dt*.5 : dt);
+  if (!inside && !RM) for (const k of mainPk){ k.u = (k.u + dt * 46 / Math.max(80, k.L)) % 1; placePk(k); }
   requestAnimationFrame(loop);
 }
 addEventListener('resize', () => render());

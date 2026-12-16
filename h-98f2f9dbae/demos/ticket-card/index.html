@@ -3,32 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Démo · carte qu'on tient (d'après @elaineyustudio)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a52d4'/%3E%3Crect x='6' y='9' width='20' height='14' rx='2' fill='%23fff'/%3E%3Ccircle cx='20' cy='16' r='4' fill='none' stroke='%23c8001e' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%;background:#1a52d4;overflow:hidden;font:12px/1.4 ui-monospace,Menlo,monospace;color:#fff}
-  canvas{display:block}
+  :root{--bleu:#1a52d4;--bleu2:#153fb0;--encre:#1a2744;--rouge:#c8001e;--clair:#8fb0f2}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bleu);overflow:hidden;font:12px/1.4 "Space Mono",ui-monospace,Menlo,monospace;color:#fff;-webkit-tap-highlight-color:transparent}
+  body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.10),rgba(0,0,0,0) 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 28px);pointer-events:none}
+  #gl{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}
+  #gl.drag{cursor:grabbing}
   #fx{position:fixed;inset:0;pointer-events:none}
-  #v{position:fixed;left:16px;right:16px;top:14px;opacity:.85}
-  #v b{font-weight:600}
-  #pill{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);color:#1a2744}
+  #top{position:fixed;left:0;right:0;top:0;padding:16px 20px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+  #top h1{margin:0;font:700 13px/1.2 "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+  #top h1 span{display:block;font-weight:400;opacity:.7;text-transform:none;letter-spacing:0;margin-top:3px}
+  #vals{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:640px;margin:0;padding:0;list-style:none}
+  #vals li{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);color:rgba(255,255,255,.72);font-size:11px;transition:background .35s,color .35s,border-color .35s}
+  #vals li i{width:14px;height:14px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-style:normal;font-size:9px;line-height:1}
+  #vals li.vu{background:#fff;color:var(--encre);border-color:#fff}
+  #vals li.vu i{background:var(--bleu);border-color:var(--bleu);color:#fff}
+  #vals li.vu i::after{content:"✓"}
+  #vals li.flash{background:var(--rouge);color:#fff;border-color:var(--rouge)}
+  #vals li.flash i{background:#fff;border-color:#fff;color:var(--rouge)}
+  #bas{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+  #ctl{display:flex;align-items:center;gap:8px;pointer-events:auto}
+  #hint{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.96);color:var(--encre);font-size:12px;box-shadow:0 6px 20px rgba(5,16,70,.25);transition:background .3s}
+  #hint.ok{background:var(--rouge);color:#fff}
+  #ctl button{font:700 12px "Space Mono",monospace;padding:9px 14px;border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer}
+  #ctl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  #ctl button.plein{background:#fff;color:var(--bleu)}
+  footer{font:11px/1.4 "Space Mono",monospace;color:rgba(255,255,255,.78);text-align:center;pointer-events:auto}
+  footer a{color:#fff}
+  @media (max-width:700px){
+    #top{flex-direction:column;gap:10px;padding:14px 14px 0}
+    #vals{justify-content:flex-start;gap:5px}
+    #vals li{font-size:10px;padding:4px 8px 4px 5px}
+    #ctl{flex-wrap:wrap;justify-content:center}
+    #hint{width:100%;text-align:center;font-size:11.5px}
+    footer{font-size:10px}
+  }
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<canvas id="gl"></canvas><canvas id="fx"></canvas>
-<div id="v">Valeurs démontrées : <b>1</b> couleurs exactes + vernis · <b>2</b> inertie du lancer · <b>3</b> balancement au repos · <b>4</b> inclinaison au survol · <b>5</b> impact du tampon · <b>6</b> ombre peinte</div>
-<div id="pill">glisse pour tourner · clique sur le billet pour tamponner · espace retourne</div>
+<canvas id="gl" aria-label="Carte en 3D : glisser pour la tourner, toucher le billet pour le tamponner"></canvas><canvas id="fx"></canvas>
+<div id="top">
+  <h1>Une carte qu'on tient<span>une page web devenue objet</span></h1>
+  <ul id="vals" aria-label="Valeurs démontrées">
+    <li data-k="vernis"><i></i>couleurs exactes + vernis</li>
+    <li data-k="repos"><i></i>balancement au repos</li>
+    <li data-k="survol"><i></i>inclinaison au survol</li>
+    <li data-k="lancer"><i></i>lancer avec inertie</li>
+    <li data-k="tampon"><i></i>impact du tampon</li>
+    <li data-k="ombre"><i></i>ombre peinte</li>
+    <li data-k="verrou"><i></i>verrou du récit</li>
+  </ul>
+</div>
+<div id="bas">
+  <div id="ctl"><span id="hint" aria-live="polite"></span><button id="flip" type="button" class="plein">Retourner</button><button id="reset" type="button">Recommencer</button></div>
+  <footer>Carte, billet et sons faits en code pour la démo. Mécanisme vu chez <a href="https://www.instagram.com/p/Dd_b3Nvh9vj/" target="_blank" rel="noopener">@elaineyustudio</a> — refait par l'Herbier</footer>
+</div>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// Valeurs relevées dans ela1ne0/ticket-card (src/scene.js, src/interactive.js, src/config.js), 15/12/2026.
-const FOV = 30, CW = 1, CH = 0.75, T = 0.016, R = 0.03;
-const C = { blue:'#1a52d4', ink:'#1a2744', stamp:'#c8001e', cream:'#f5f0e6' };
-const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+// Valeurs relevées dans ela1ne0/ticket-card (scene.js, interactive.js, config.js) et la fiche valeur, 15/12/2026.
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOUCH = matchMedia('(hover: none)').matches;
+const FOV = 30, T = 0.016, R = 0.035;
+const C = { bleu:'#1a52d4', bleu2:'#153fb0', encre:'#1a2744', rouge:'#c8001e', clair:'#8fb0f2', pale:'#dfe7ff' };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const $ = id => document.getElementById(id);
 
-const gl = document.getElementById('gl'), fx = document.getElementById('fx'), fxc = fx.getContext('2d');
+// ---------- valeurs : chaque pastille se coche quand on la voit à l'œuvre ----------
+const vu = new Set();
+function voir(k, flash){ const li = document.querySelector(`#vals li[data-k="${k}"]`); if (!li) return;
+  if (flash){ li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 700); }
+  if (!vu.has(k)){ vu.add(k); li.classList.add('vu'); } }
+if (TOUCH) document.querySelector('#vals li[data-k="survol"]').lastChild.textContent = 'inclinaison (souris)';
+
+// ---------- rendu ----------
+const gl = $('gl'), fx = $('fx'), fxc = fx.getContext('2d');
 const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
 const scene = new THREE.Scene();
@@ -39,151 +96,264 @@ const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 30);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x9bb4ff, 0.35));
 const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(-1.6, 2.2, 3.2); scene.add(key);
 const sheen = new THREE.PointLight(0xffffff, 2.2, 8, 2); scene.add(sheen);
+const rig = new THREE.Group(); scene.add(rig);
+const card = new THREE.Group(); rig.add(card);
 
-// Carte : forme à coins arrondis, deux faces + tranche.
-const shape = new THREE.Shape(); {
-  const x=-CW/2,y=-CH/2,w=CW,h=CH;
-  shape.moveTo(x+R,y); shape.lineTo(x+w-R,y); shape.absarc(x+w-R,y+R,R,-Math.PI/2,0);
-  shape.lineTo(x+w,y+h-R); shape.absarc(x+w-R,y+h-R,R,0,Math.PI/2);
-  shape.lineTo(x+R,y+h); shape.absarc(x+R,y+h-R,R,Math.PI/2,Math.PI);
-  shape.lineTo(x,y+R); shape.absarc(x+R,y+R,R,Math.PI,Math.PI*1.5);
+// ---------- billet peint en code (aucun dessin de l'autrice, réservés) ----------
+let CW = 1, CH = .68, PORTRAIT = false, TW = 2048, TH = 1392;
+const front = { c:document.createElement('canvas') }, back = { c:document.createElement('canvas') };
+for (const f of [front, back]){ f.x = f.c.getContext('2d'); f.t = new THREE.CanvasTexture(f.c); f.t.colorSpace = THREE.SRGBColorSpace; f.t.anisotropy = 8; }
+let stampP = null, TK = null, ZONE = null;
+const mono = (w, s) => `${w} ${s}px "Space Mono", ui-monospace, Menlo, monospace`;
+const main = (w, s) => `${w} ${s}px Caveat, "Bradley Hand", cursive`;
+const dateFR = new Date().toLocaleDateString('fr-FR', { day:'numeric', month:'short' });
+const heure = new Date().toTimeString().slice(0, 5);
+
+function collines(x, ox, oy, w, h, col){ // petite vue au trait : collines, rails, soleil
+  x.save(); x.translate(ox, oy); x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = Math.max(4, w * .012);
+  x.beginPath(); x.arc(w * .76, h * .36, h * .16, 0, Math.PI * 2); x.stroke();
+  for (let i = 0; i < 3; i++){ x.beginPath(); x.moveTo(0, h * (.62 + i * .1)); x.bezierCurveTo(w * .25, h * (.42 + i * .1), w * .45, h * (.78 + i * .05), w, h * (.55 + i * .12)); x.stroke(); }
+  x.beginPath(); x.moveTo(w * .18, h); x.lineTo(w * .46, h * .62); x.moveTo(w * .62, h); x.lineTo(w * .5, h * .62); x.stroke();
+  for (let i = 0; i < 4; i++){ const k = i / 4, y = h * (.66 + k * .34), a = w * (.45 - k * .27), b = w * (.51 + k * .11); x.beginPath(); x.moveTo(a, y); x.lineTo(b, y); x.stroke(); }
+  x.restore();
 }
-const faceGeo = new THREE.ShapeGeometry(shape, 14);
-{ const p=faceGeo.attributes.position, uv=faceGeo.attributes.uv; for(let i=0;i<p.count;i++) uv.setXY(i,p.getX(i)/CW+.5,p.getY(i)/CH+.5); }
-const edgeGeo = new THREE.ExtrudeGeometry(shape,{depth:T,bevelEnabled:false,curveSegments:14}); edgeGeo.translate(0,0,-T/2);
-const mkTex = () => { const c=document.createElement('canvas'); c.width=2048; c.height=1536; const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return {c,x:c.getContext('2d'),t}; };
-const front = mkTex(), back = mkTex();
-// Valeur 1 : couleur presque noire + emissiveMap = la texture. Les couleurs peintes restent exactes, la lumière n'ajoute que le vernis.
-const faceMat = t => new THREE.MeshPhysicalMaterial({ map:t, color:0x1e1e1e, emissive:0xffffff, emissiveMap:t, emissiveIntensity:1,
-  roughness:.5, metalness:0, clearcoat:.55, clearcoatRoughness:.2, envMapIntensity:.7, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 });
-const card = new THREE.Group();
-const fm = new THREE.Mesh(faceGeo, faceMat(front.t)); fm.position.z = T/2+.0004;
-const bm = new THREE.Mesh(faceGeo, faceMat(back.t)); bm.rotation.y = Math.PI; bm.position.z = -T/2-.0004;
-card.add(new THREE.Mesh(edgeGeo, new THREE.MeshStandardMaterial({color:0xdfe7ff,roughness:.6})), fm, bm);
-scene.add(card);
-
-// Valeur 6 : ombre peinte (rectangle flou en canvas), pas d'ombre temps réel.
-const shC = document.createElement('canvas'); shC.width=shC.height=256;
-{ const c=shC.getContext('2d'); c.filter='blur(16px)'; c.fillStyle='rgba(5,16,70,1)'; c.beginPath(); c.roundRect(48,60,160,136,14); c.fill(); }
-const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shC),transparent:true,opacity:.5,depthWrite:false}));
-shadow.position.set(.05,-.09,-.4); scene.add(shadow);
-
-// Faces : billet peint en code (pas de dessin d'Elaine Yu, qui est réservé).
-const TK = { x:300, y:420, w:1448, h:560 };
-let stampP = null;
+function champ(x, lab, val, px, py, big){ x.fillStyle = C.bleu; x.font = mono('700', TW * .0145); x.fillText(lab, px, py); x.font = mono('700', big || TW * .03); x.fillText(val, px, py + (big || TW * .03) * 1.15); }
 function paintFront(){
-  const x = front.x; x.fillStyle='#fff'; x.fillRect(0,0,2048,1536);
-  x.fillStyle=C.ink; x.font='600 54px ui-monospace,Menlo,monospace'; x.fillText('PLT-01  ·  DÉMO', 120, 150);
-  x.font='500 110px "Comic Sans MS","Bradley Hand",cursive'; x.fillStyle='#8fb0f2'; x.textAlign='center'; x.fillText('CLICK  TO  STAMP', 1024, 330); x.textAlign='left';
-  x.fillStyle='#fff'; x.beginPath(); x.roundRect(TK.x,TK.y,TK.w,TK.h,28); x.fill();
-  x.strokeStyle=C.blue; x.lineWidth=10; x.stroke();
-  x.fillStyle=C.blue; for (const yy of [TK.y, TK.y+TK.h]) { x.beginPath(); x.arc(TK.x+1080, yy, 34, 0, 6.283); x.fill(); }
-  x.strokeStyle='#9db6ee'; x.lineWidth=4; x.setLineDash([14,14]); x.beginPath(); x.moveTo(TK.x+1080,TK.y+30); x.lineTo(TK.x+1080,TK.y+TK.h-30); x.stroke(); x.setLineDash([]);
-  x.fillStyle=C.blue; x.font='600 30px ui-monospace,Menlo,monospace'; x.fillText('FROM', TK.x+70, TK.y+80); x.fillText('TO', TK.x+430, TK.y+80);
-  x.font='700 80px ui-monospace,Menlo,monospace'; x.fillText('HOME →', TK.x+70, TK.y+165); x.fillText('PLAY', TK.x+430, TK.y+165);
-  x.font='600 56px ui-monospace,Menlo,monospace'; x.fillStyle=C.blue;
-  const d = new Date();
-  x.fillText('you!', TK.x+70, TK.y+330); x.fillText(d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}).toUpperCase(), TK.x+430, TK.y+330); x.fillText('• '+d.toTimeString().slice(0,5), TK.x+760, TK.y+330);
-  x.font='600 30px ui-monospace,Menlo,monospace'; x.fillText('PASSENGER', TK.x+70, TK.y+255); x.fillText('TODAY', TK.x+430, TK.y+255); x.fillText('NOW', TK.x+760, TK.y+255);
-  if (stampP){ // empreinte : rouge #c8001e, rotation −14°, 22 éclaboussures à graine fixe
-    let s = 7; const rnd = () => (s = (s*16807)%2147483647)/2147483647;
-    x.save(); x.translate(stampP.x, stampP.y); x.rotate(-14*Math.PI/180); x.globalAlpha=.88;
-    x.strokeStyle=C.stamp; x.fillStyle=C.stamp; x.lineWidth=12; x.beginPath(); x.arc(0,0,130,0,Math.PI*2); x.stroke();
-    x.font='700 60px ui-monospace,Menlo,monospace'; x.textAlign='center'; x.fillText('VALID',0,22);
-    for(let i=0;i<22;i++){ const a=rnd()*6.283, r=150+rnd()*90, z=4+rnd()*12; x.beginPath(); x.arc(Math.cos(a)*r,Math.sin(a)*r,z,0,6.283); x.fill(); }
-    x.restore();
+  const x = front.x, W = TW, H = TH; x.setTransform(1, 0, 0, 1, 0, 0);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  // grain de papier très léger, en bleu
+  let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = 'rgba(26,82,212,.05)'; for (let i = 0; i < 2200; i++){ x.fillRect(rnd() * W, rnd() * H, 2, 2); }
+  const m = W * .06;
+  x.fillStyle = C.bleu; x.font = mono('700', W * .026); x.textBaseline = 'alphabetic'; x.fillText('HERBIER EXPRESS', m, m + W * .02);
+  x.font = mono('400', W * .016); x.fillText('billet n° 0412 · aller simple', m, m + W * .048);
+  const ill = PORTRAIT ? { x:W * .56, y:m * .7, w:W * .36, h:H * .13 } : { x:W * .72, y:m * .45, w:W * .22, h:H * .14 };
+  collines(x, ill.x, ill.y, ill.w, ill.h, C.bleu);
+  // le billet
+  TK = PORTRAIT ? { x:m, y:H * .2, w:W - 2 * m, h:H * .72 } : { x:m, y:H * .3, w:W - 2 * m, h:H * .6 };
+  const r = W * .02; x.fillStyle = '#fff'; x.strokeStyle = C.bleu; x.lineWidth = W * .006;
+  x.beginPath(); x.roundRect(TK.x, TK.y, TK.w, TK.h, r); x.fill(); x.stroke();
+  // perforation + encoches
+  const cut = PORTRAIT ? TK.y + TK.h * .7 : TK.x + TK.w * .71;
+  x.fillStyle = C.bleu; const nr = W * .02;
+  if (PORTRAIT){ for (const xx of [TK.x, TK.x + TK.w]){ x.beginPath(); x.arc(xx, cut, nr, 0, 7); x.fill(); } }
+  else { for (const yy of [TK.y, TK.y + TK.h]){ x.beginPath(); x.arc(cut, yy, nr, 0, 7); x.fill(); } }
+  x.strokeStyle = C.clair; x.lineWidth = W * .003; x.setLineDash([W * .009, W * .009]); x.beginPath();
+  if (PORTRAIT){ x.moveTo(TK.x + nr * 1.6, cut); x.lineTo(TK.x + TK.w - nr * 1.6, cut); } else { x.moveTo(cut, TK.y + nr * 1.6); x.lineTo(cut, TK.y + TK.h - nr * 1.6); }
+  x.stroke(); x.setLineDash([]);
+  // champs
+  const p = W * .035, L = { x:TK.x + p, y:TK.y + p * 1.5 };
+  if (PORTRAIT){
+    champ(x, 'DÉPART', 'Maison', L.x, L.y, W * .07); champ(x, 'ARRIVÉE', 'Ailleurs', L.x, L.y + H * .12, W * .07);
+    x.strokeStyle = C.bleu; x.lineWidth = W * .006; x.beginPath(); x.moveTo(L.x + W * .58, L.y + H * .035); x.lineTo(L.x + W * .58, L.y + H * .115); x.lineTo(L.x + W * .55, L.y + H * .095); x.moveTo(L.x + W * .58, L.y + H * .115); x.lineTo(L.x + W * .61, L.y + H * .095); x.stroke();
+    const y2 = L.y + H * .27; champ(x, 'PASSAGER', 'toi !', L.x, y2, W * .045); champ(x, 'DATE', dateFR, L.x + W * .38, y2, W * .045);
+    champ(x, 'HEURE', heure, L.x, y2 + H * .09, W * .045); champ(x, 'VOIE', '4', L.x + W * .38, y2 + H * .09, W * .045);
+    ZONE = { x:TK.x + TK.w * .5, y:cut + (TK.y + TK.h - cut) / 2, r:Math.min(TK.w, TK.y + TK.h - cut) * .32 };
+  } else {
+    champ(x, 'DÉPART', 'Maison', L.x, L.y, W * .05); champ(x, 'ARRIVÉE', 'Ailleurs', L.x + W * .3, L.y, W * .05);
+    x.strokeStyle = C.bleu; x.lineWidth = W * .005; const ay = L.y + W * .04; x.beginPath(); x.moveTo(L.x + W * .21, ay); x.lineTo(L.x + W * .27, ay); x.lineTo(L.x + W * .25, ay - W * .015); x.moveTo(L.x + W * .27, ay); x.lineTo(L.x + W * .25, ay + W * .015); x.stroke();
+    const y2 = L.y + TK.h * .4; champ(x, 'PASSAGER', 'toi !', L.x, y2); champ(x, 'DATE', dateFR, L.x + W * .2, y2); champ(x, 'HEURE', heure, L.x + W * .38, y2);
+    champ(x, 'VOIE', '4', L.x, y2 + TK.h * .27); champ(x, 'CLASSE', 'curieuse', L.x + W * .2, y2 + TK.h * .27);
+    ZONE = { x:cut + (TK.x + TK.w - cut) / 2, y:TK.y + TK.h * .5, r:(TK.x + TK.w - cut) * .34 };
   }
+  // zone de contrôle sur le talon
+  x.strokeStyle = C.clair; x.lineWidth = W * .0035; x.setLineDash([W * .012, W * .01]); x.beginPath(); x.arc(ZONE.x, ZONE.y, ZONE.r, 0, 7); x.stroke(); x.setLineDash([]);
+  x.fillStyle = C.clair; x.font = mono('700', W * .014); x.textAlign = 'center'; x.fillText('CONTRÔLE', ZONE.x, ZONE.y + W * .005); x.textAlign = 'left';
+  // écriture à la main
+  if (!stampP){ x.fillStyle = C.clair; x.font = main('700', W * .055); x.textAlign = 'center';
+    const hx = PORTRAIT ? W * .5 : ZONE.x, hy = PORTRAIT ? TK.y - H * .02 : TK.y - H * .045; x.fillText('tamponne-moi !', hx, hy); x.textAlign = 'left'; }
+  // code-barres
+  s = 11; x.fillStyle = C.bleu;
+  if (PORTRAIT){ let bx = TK.x + p; const by = TK.y + TK.h - p - H * .03; while (bx < TK.x + TK.w * .3){ const bw = 3 + Math.floor(rnd() * 3) * 4; x.fillRect(bx, by, bw, H * .03); bx += bw + 6 + rnd() * 8; } }
+  else { let by = TK.y + p; const bx = TK.x + TK.w - p - W * .03; while (by < TK.y + TK.h * .28){ const bh = 3 + Math.floor(rnd() * 3) * 4; x.fillRect(bx, by, W * .03, bh); by += bh + 6 + rnd() * 8; } }
+  // empreinte : rouge, seule couleur hors du bleu
+  if (stampP){ s = 7;
+    x.save(); x.translate(stampP.x, stampP.y); x.rotate(-14 * Math.PI / 180); x.globalAlpha = .9;
+    const sr = W * .075; x.strokeStyle = C.rouge; x.fillStyle = C.rouge; x.lineWidth = W * .007;
+    x.beginPath(); x.arc(0, 0, sr, 0, 7); x.stroke(); x.lineWidth = W * .0025; x.beginPath(); x.arc(0, 0, sr * .82, 0, 7); x.stroke();
+    x.font = mono('700', W * .03); x.textAlign = 'center'; x.fillText('VALIDÉ', 0, W * .006); x.font = mono('700', W * .013); x.fillText(dateFR.toUpperCase() + ' · ' + heure, 0, W * .032);
+    for (let i = 0; i < 26; i++){ const a = rnd() * 6.283, rr = sr * (1.12 + rnd() * .5), z = W * (.002 + rnd() * .006); x.beginPath(); x.arc(Math.cos(a) * rr, Math.sin(a) * rr, z, 0, 6.283); x.fill(); }
+    x.restore(); }
   front.t.needsUpdate = true;
 }
 function paintBack(){
-  const x = back.x; x.fillStyle=C.blue; x.fillRect(0,0,2048,1536);
-  x.fillStyle='#fff'; x.font='italic 500 110px Georgia,serif'; x.textAlign='center';
-  x.fillText(stampP ? "let's go somewhere good." : 'stamp your ticket to board.', 1024, 790); x.textAlign='left';
-  back.t.needsUpdate = true;
+  const x = back.x, W = TW, H = TH; x.setTransform(1, 0, 0, 1, 0, 0);
+  x.fillStyle = C.bleu; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 2; for (let i = 0; i < W; i += 56){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let j = 0; j < H; j += 56){ x.beginPath(); x.moveTo(0, j); x.lineTo(W, j); x.stroke(); }
+  collines(x, W * .3, H * (PORTRAIT ? .14 : .1), W * .4, H * (PORTRAIT ? .2 : .32), stampP ? '#fff' : 'rgba(255,255,255,.4)');
+  x.fillStyle = '#fff'; x.textAlign = 'center';
+  const big = W * (PORTRAIT ? .1 : .075);
+  x.font = main('700', big);
+  if (stampP){ x.fillText('En voiture !', W / 2, H * .6); x.font = mono('400', W * .022); x.fillText('trajet débloqué · bon voyage', W / 2, H * .6 + big * .75); }
+  else { const l = PORTRAIT ? ['Tamponne ton', 'billet pour', 'embarquer.'] : ['Tamponne ton billet', 'pour embarquer.'];
+    l.forEach((t, i) => x.fillText(t, W / 2, H * (PORTRAIT ? .52 : .58) + i * big * 1.05));
+    x.font = mono('400', W * .022); x.globalAlpha = .75; x.fillText('verrouillé · retourne la carte et tamponne d\'abord', W / 2, H * (PORTRAIT ? .52 : .58) + l.length * big * 1.05 + W * .01); x.globalAlpha = 1;
+    // cadenas
+    const cx = W / 2, cy = H * (PORTRAIT ? .4 : .46) - big * .1, u = W * .03; x.strokeStyle = '#fff'; x.lineWidth = u * .28;
+    x.beginPath(); x.arc(cx, cy - u * .3, u * .7, Math.PI, 0); x.lineTo(cx + u * .7, cy + u * .3); x.moveTo(cx - u * .7, cy - u * .3); x.lineTo(cx - u * .7, cy + u * .3); x.stroke();
+    x.fillStyle = '#fff'; x.beginPath(); x.roundRect(cx - u, cy + u * .2, u * 2, u * 1.4, u * .25); x.fill(); }
+  x.textAlign = 'left'; back.t.needsUpdate = true;
 }
-paintFront(); paintBack();
 
-// Taille : la carte remplit 84 % de la largeur ou 70 % de la hauteur.
-let D0 = 3.5, cardPx = 600;
+// Valeur « couleurs exactes » : couleur presque noire + emissiveMap = la texture ; la lumière n'ajoute que le vernis.
+const faceMat = t => new THREE.MeshPhysicalMaterial({ map:t, color:0x1e1e1e, emissive:0xffffff, emissiveMap:t, emissiveIntensity:1,
+  roughness:.5, metalness:0, clearcoat:.55, clearcoatRoughness:.2, envMapIntensity:.7, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 });
+const fm = new THREE.Mesh(undefined, faceMat(front.t)), bm = new THREE.Mesh(undefined, faceMat(back.t));
+const edge = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial({ color:0xdfe7ff, roughness:.6 }));
+bm.rotation.y = Math.PI; card.add(edge, fm, bm);
+function build(){
+  [CW, CH] = PORTRAIT ? [.7, 1] : [1, .68]; [TW, TH] = PORTRAIT ? [1392, 2048] : [2048, 1392];
+  for (const f of [front, back]){ f.c.width = TW; f.c.height = TH; f.t.dispose(); }
+  const shape = new THREE.Shape(), x0 = -CW / 2, y0 = -CH / 2;
+  shape.moveTo(x0 + R, y0); shape.lineTo(x0 + CW - R, y0); shape.absarc(x0 + CW - R, y0 + R, R, -Math.PI / 2, 0);
+  shape.lineTo(x0 + CW, y0 + CH - R); shape.absarc(x0 + CW - R, y0 + CH - R, R, 0, Math.PI / 2);
+  shape.lineTo(x0 + R, y0 + CH); shape.absarc(x0 + R, y0 + CH - R, R, Math.PI / 2, Math.PI);
+  shape.lineTo(x0, y0 + R); shape.absarc(x0 + R, y0 + R, R, Math.PI, Math.PI * 1.5);
+  const fg = new THREE.ShapeGeometry(shape, 14); { const p = fg.attributes.position, uv = fg.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / CW + .5, p.getY(i) / CH + .5); }
+  const eg = new THREE.ExtrudeGeometry(shape, { depth:T, bevelEnabled:false, curveSegments:14 }); eg.translate(0, 0, -T / 2);
+  fm.geometry?.dispose(); edge.geometry?.dispose(); fm.geometry = fg; bm.geometry = fg; edge.geometry = eg;
+  fm.position.z = T / 2 + .0004; bm.position.z = -T / 2 - .0004;
+  shadow.scale.set(CW * 1.7, CH * 1.7, 1);
+  paintFront(); paintBack();
+}
+
+// Valeur « ombre peinte » : rectangle flou dessiné une fois dans un canvas, posé derrière la carte.
+const shC = document.createElement('canvas'); shC.width = shC.height = 256;
+{ const c = shC.getContext('2d'); c.filter = 'blur(16px)'; c.fillStyle = 'rgba(5,16,70,1)'; c.beginPath(); c.roundRect(48, 60, 160, 136, 14); c.fill(); }
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(shC), transparent:true, opacity:.5, depthWrite:false }));
+shadow.position.set(.05, -.09, -.4); rig.add(shadow);
+
+// ---------- tampon en volume : descend en 0,24 s, frappe, remonte ----------
+const stampObj = new THREE.Group(); card.add(stampObj); stampObj.visible = false;
+{ const blue = new THREE.MeshStandardMaterial({ color:C.bleu2, roughness:.45 }), red = new THREE.MeshStandardMaterial({ color:C.rouge, roughness:.7 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .03, 40), blue); base.rotation.x = Math.PI / 2; base.position.z = .025;
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .01, 40), red); pad.rotation.x = Math.PI / 2; pad.position.z = .006;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.025, .035, .1, 24), blue); neck.rotation.x = Math.PI / 2; neck.position.z = .09;
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.05, 24, 16), blue); knob.position.z = .16; knob.scale.set(1, 1, .8);
+  stampObj.add(base, pad, neck, knob); }
+
+// ---------- taille : la carte remplit la bande entre le haut et le bas ----------
+let D0 = 3.5, cardPx = 600, unit = .005;
 function resize(){
-  const w=innerWidth,h=innerHeight, dpr=Math.min(2,devicePixelRatio);
-  renderer.setPixelRatio(dpr); renderer.setSize(w,h,false); renderer.domElement.style.width=w+"px"; renderer.domElement.style.height=h+"px"; fx.width=w*dpr; fx.height=h*dpr; fx.style.width=w+'px'; fx.style.height=h+'px'; fxc.setTransform(dpr,0,0,dpr,0,0);
-  camera.aspect=w/h; camera.updateProjectionMatrix();
-  const th=Math.tan(FOV*Math.PI/360); D0=Math.max(CW/.84/2/(th*camera.aspect), CH/.7/2/th);
-  cardPx = w*.84;
+  const w = innerWidth, h = innerHeight, dpr = Math.min(2, devicePixelRatio);
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); gl.style.width = w + 'px'; gl.style.height = h + 'px';
+  fx.width = w * dpr; fx.height = h * dpr; fx.style.width = w + 'px'; fx.style.height = h + 'px'; fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const p = h > w * 1.05; if (p !== PORTRAIT || !TK){ PORTRAIT = p; build(); }
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const top = $('top').getBoundingClientRect().bottom + 12, bot = h - $('bas').getBoundingClientRect().top + 12, band = Math.max(200, h - top - bot);
+  const th = Math.tan(FOV * Math.PI / 360);
+  D0 = Math.max(CW / (PORTRAIT ? .86 : Math.min(.62, 900 / w)) / 2 / (th * camera.aspect), CH / (band / h * .9) / 2 / th);
+  unit = 2 * D0 * th / h; rig.position.y = -(top - bot) / 2 * unit;
+  cardPx = CW / unit;
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize);
 
-// Valeur 2 : rotation par quaternions, vitesse lissée, plafonnée à 14 rad/s, amortie en exp(−2,8 t).
+// ---------- interaction ----------
 const q = new THREE.Quaternion(), angVel = new THREE.Vector3(), v3 = new THREE.Vector3(), tq = new THREE.Quaternion();
-let drag = null, anim = null, now = 0, idle = 0, stampAt = -9;
+let drag = null, anim = null, now = 0, idle = 0, stampAt = -9, stampLocal = null, stampXY = [0, 0], idleT = 0, maxSpin = 0;
 const hover = { x:0, y:0, ax:0, ay:0, amt:0, inside:false };
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-gl.addEventListener('pointerdown', e => { gl.setPointerCapture(e.pointerId); drag = { lx:e.clientX, ly:e.clientY, t0:e.timeStamp, lt:e.timeStamp, moved:0 }; angVel.set(0,0,0); });
+gl.addEventListener('pointerdown', e => { gl.setPointerCapture(e.pointerId); gl.classList.add('drag'); drag = { lx:e.clientX, ly:e.clientY, t0:e.timeStamp, lt:e.timeStamp, moved:0 }; angVel.set(0, 0, 0); anim = null; idleT = 0; });
 gl.addEventListener('pointermove', e => {
-  hover.inside = true; hover.ax = (e.clientX/innerWidth-.5)*2; hover.ay = (e.clientY/innerHeight-.5)*2;
+  if (e.pointerType === 'mouse'){ hover.inside = true; hover.ax = (e.clientX / innerWidth - .5) * 2; hover.ay = (e.clientY / innerHeight - .5) * 2; if (!drag && now > .8) voir('survol'); }
   if (!drag) return;
-  const dx=e.clientX-drag.lx, dy=e.clientY-drag.ly; drag.lx=e.clientX; drag.ly=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
-  if (drag.moved<3) return; const len=Math.hypot(dx,dy); if(!len) return;
-  const k=Math.PI/cardPx; v3.set(dy,dx,0).normalize(); tq.setFromAxisAngle(v3,len*k); q.premultiply(tq).normalize();
-  const dt=Math.max((e.timeStamp-drag.lt)/1000,1/240), w=Math.min(len*k/dt,14);
-  angVel.multiplyScalar(.5).addScaledVector(v3,w*.5); drag.lt=e.timeStamp;
+  const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+  if (drag.moved < 3) return; const len = Math.hypot(dx, dy); if (!len) return;
+  // rotation par quaternions autour de l'axe perpendiculaire au geste ; angle par pixel = π / largeur de la carte
+  const k = Math.PI / cardPx; v3.set(dy, dx, 0).normalize(); tq.setFromAxisAngle(v3, len * k); q.premultiply(tq).normalize();
+  const dt = Math.max((e.timeStamp - drag.lt) / 1000, 1 / 240), w = Math.min(len * k / dt, 14);
+  angVel.multiplyScalar(.5).addScaledVector(v3, w * .5); drag.lt = e.timeStamp;
 });
-gl.addEventListener('pointerleave', () => hover.inside = false);
-gl.addEventListener('pointerup', e => {
-  if (!drag) return;
-  if (e.timeStamp-drag.lt>90) angVel.set(0,0,0);            // vitesse périmée : pas de lancer
-  if (e.timeStamp-drag.t0<500 && drag.moved<6) clickAt(e);   // clic si < 500 ms et < 6 px
-  drag = null;
-});
+gl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover.inside = false; });
+const fin = e => {
+  if (!drag) return; gl.classList.remove('drag');
+  if (e.timeStamp - drag.lt > 90) angVel.set(0, 0, 0);               // vitesse périmée : pas de lancer
+  if (e.timeStamp - drag.t0 < 500 && drag.moved < 6) clickAt(e);     // clic si < 500 ms et < 6 px
+  else if (angVel.length() > 3){ voir('lancer', true); maxSpin = 0; }
+  drag = null; idleT = 0;
+};
+gl.addEventListener('pointerup', fin); gl.addEventListener('pointercancel', fin);
 function clickAt(e){
-  ndc.set(e.clientX/innerWidth*2-1, -e.clientY/innerHeight*2+1); ray.setFromCamera(ndc,camera);
-  const hit = ray.intersectObject(fm)[0]; if(!hit) return;
-  const px = hit.uv.x*2048, py = (1-hit.uv.y)*1536;
-  if (px<TK.x||px>TK.x+TK.w||py<TK.y||py>TK.y+TK.h) return;
-  stampP = { x:clamp(px,TK.x+150,TK.x+TK.w-150), y:clamp(py,TK.y+150,TK.y+TK.h-150) }; stampAt = now; stampXY = [e.clientX,e.clientY];
-  paintFront(); paintBack(); beep();
+  ndc.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects([fm, bm])[0]; if (!hit) return;
+  if (hit.object === bm){ say(stampP ? 'Le billet est déjà tamponné.' : 'C\'est le dos : retourne la carte pour tamponner.'); return; }
+  if (stampAt > now - .7) return;
+  const px = hit.uv.x * TW, py = (1 - hit.uv.y) * TH, m = TW * .1;
+  if (px < TK.x || px > TK.x + TK.w || py < TK.y || py > TK.y + TK.h){ say('Touche le billet, dans le cadre bleu.'); return; }
+  const sp = { x:clamp(px, TK.x + m, TK.x + TK.w - m), y:clamp(py, TK.y + m, TK.y + TK.h - m) };
+  stampLocal = new THREE.Vector3((sp.x / TW - .5) * CW, (.5 - sp.y / TH) * CH, 0);
+  pending = sp; stampAt = now + .24; stampXY = [e.clientX, e.clientY]; stampObj.visible = true; tone('woosh');
 }
-let stampXY = [0,0];
-addEventListener('keydown', e => { if (e.code==='Space'){ e.preventDefault(); const to=q.clone().premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI)); anim={from:q.clone(),to,t0:now,dur:1.25}; } });
+let pending = null;
+function impact(){ stampP = pending; pending = null; paintFront(); paintBack(); tone('thud'); voir('tampon', true); say('Tamponné. Retourne la carte.', true); }
+function flip(){ if (anim) return;
+  const to = q.clone().premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+  anim = { from:q.clone(), to, t0:now, dur:RM ? .01 : 1.25 }; idleT = 0; angVel.set(0, 0, 0); voir('ombre');
+  setTimeout(() => { const backOn = faceVisible() === 'dos'; voir('verrou', backOn);
+    if (backOn) { if (stampP){ tone('chime'); say('Trajet débloqué. Lance la carte d\'un geste vif.', true); } else say('Verrouillé : le dos attend le tampon.'); }
+    else if (!stampP) say(TOUCH ? 'Touche le billet pour le tamponner.' : 'Clique sur le billet pour le tamponner.'); }, RM ? 30 : 1100);
+}
+const nrm = new THREE.Vector3();
+function faceVisible(){ nrm.set(0, 0, 1).applyQuaternion(q); return nrm.z >= 0 ? 'face' : 'dos'; }
+$('flip').onclick = flip;
+$('reset').onclick = () => { stampP = null; pending = null; stampAt = -9; q.identity(); angVel.set(0, 0, 0); anim = null; paintFront(); paintBack(); say(TOUCH ? 'Touche le billet pour le tamponner.' : 'Clique sur le billet pour le tamponner.'); };
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body){ e.preventDefault(); flip(); } });
+let sayT; function say(t, ok){ const h = $('hint'); h.textContent = t; h.classList.toggle('ok', !!ok); clearTimeout(sayT); if (ok) sayT = setTimeout(() => h.classList.remove('ok'), 1600); }
+say(TOUCH ? 'Glisse pour tourner · touche le billet pour tamponner' : 'Glisse pour tourner · clique le billet pour tamponner · espace retourne');
 
-// Son synthétisé (pas de fichier) : bruit sourd filtré à 160 Hz.
-let ac; function beep(){ ac ??= new AudioContext(); const n=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate), d=n.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.04));
-  const s=ac.createBufferSource(); s.buffer=n; const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=160; const g=ac.createGain(); g.gain.value=1.6; s.connect(f).connect(g).connect(ac.destination); s.start(); }
+// ---------- sons faits en code, sans fichier ----------
+let ac; function tone(kind){ try { ac ??= new AudioContext(); } catch { return; } const t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
+  if (kind === 'chime'){ [784, 587].forEach((f, i) => { const o = ac.createOscillator(), gg = ac.createGain(); o.frequency.value = f; o.type = 'sine'; gg.gain.setValueAtTime(0, t + i * .18); gg.gain.linearRampToValueAtTime(.18, t + i * .18 + .01); gg.gain.exponentialRampToValueAtTime(.001, t + i * .18 + .7); o.connect(gg).connect(ac.destination); o.start(t + i * .18); o.stop(t + i * .18 + .75); }); return; }
+  const len = kind === 'thud' ? .25 : .22, n = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = n.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (kind === 'thud' ? Math.exp(-i / (ac.sampleRate * .04)) : Math.sin(Math.PI * i / d.length) * .35);
+  const s = ac.createBufferSource(); s.buffer = n; const f = ac.createBiquadFilter(); f.type = kind === 'thud' ? 'lowpass' : 'bandpass'; f.frequency.value = kind === 'thud' ? 160 : 1800;
+  g.gain.value = kind === 'thud' ? 1.6 : .25; s.connect(f).connect(g); s.start(); }
 
-const ease = f => f<.5 ? 4*f*f*f : 1-Math.pow(-2*f+2,3)/2;
+// ---------- boucle : tout se calcule à partir du temps ----------
+const ease = f => f < .5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
 const qd = new THREE.Quaternion(), E = new THREE.Euler();
 let last = performance.now();
-renderer.setAnimationLoop(t => {
-  const dt = Math.min(.05,(t-last)/1000); last = t; now += dt;
+function loop(t){
+  const dt = Math.min(.05, (t - last) / 1000); last = t; now += dt; idleT += dt;
+  if (pending && now >= stampAt) impact();
   let lift = 0;
-  if (anim){ const f=clamp((now-anim.t0)/anim.dur); q.copy(anim.from).slerp(anim.to,ease(f)); lift=Math.sin(Math.PI*f); if(f>=1) anim=null; }
-  else if (!drag){ const sp=angVel.length(); if(sp>.02){ v3.copy(angVel).normalize(); tq.setFromAxisAngle(v3,sp*dt); q.premultiply(tq).normalize(); angVel.multiplyScalar(Math.exp(-dt*2.8)); } else angVel.set(0,0,0); }
-  // Valeur 3 : balancement au repos, somme de deux sinus, qui s'efface quand on manipule.
-  const calm = !drag && !anim && angVel.length()<.15 ? 1 : 0; idle += (calm-idle)*Math.min(1,dt*2);
-  const sway = (.085*Math.sin(now*.85)+.022*Math.sin(now*1.9+1))*idle, swayP = .05*Math.sin(now*.62+1.3)*idle;
-  // Valeur 4 : la carte s'incline vers la souris (0,18 et 0,12 rad au plus).
-  hover.amt += ((hover.inside&&!drag?1:0)-hover.amt)*Math.min(1,dt*5);
-  hover.x += (hover.ax-hover.x)*Math.min(1,dt*8); hover.y += (hover.ay-hover.y)*Math.min(1,dt*8);
-  // Valeur 5 : impact = recul amorti exp(−7d)·cos(26d) + tremblement caméra exp(−11d) à 55-70 Hz.
-  const d = now-stampAt; let kz=0,kx=0,sx=0,sy=0,sr=0,punch=1;
-  if (d>0 && d<2){ const env=Math.exp(-d*7), e2=Math.exp(-d*11);
-    kz=-.07*env*Math.cos(d*26); kx=.05*env*Math.cos(d*24+.5);
-    sx=.010*e2*Math.sin(d*70); sy=.013*e2*Math.cos(d*62); sr=.009*e2*Math.sin(d*55); punch=1+.05*e2; }
-  E.set(swayP+kx-hover.y*hover.amt*.12, sway+hover.x*hover.amt*.18, .014*Math.sin(now*.5)*idle, 'XYZ');
+  if (anim){ const f = clamp((now - anim.t0) / anim.dur); q.copy(anim.from).slerp(anim.to, ease(f)); lift = Math.sin(Math.PI * f); if (f >= 1) anim = null; }
+  else if (!drag){ const sp = angVel.length(); if (sp > .02){ v3.copy(angVel).normalize(); tq.setFromAxisAngle(v3, sp * dt); q.premultiply(tq).normalize(); angVel.multiplyScalar(Math.exp(-dt * 2.8)); } else angVel.set(0, 0, 0); }
+  // balancement au repos : lacet 0,085 sin(0,85 t) + 0,022 sin(1,9 t + 1), tangage 0,05 sin(0,62 t + 1,3), roulis 0,014 sin(0,5 t)
+  const calm = !RM && !drag && !anim && angVel.length() < .15 ? 1 : 0; idle += (calm - idle) * Math.min(1, dt * 2);
+  if (idle > .8 && idleT > 2) voir('repos');
+  const sway = (.085 * Math.sin(now * .85) + .022 * Math.sin(now * 1.9 + 1)) * idle, swayP = .05 * Math.sin(now * .62 + 1.3) * idle;
+  // inclinaison vers la souris : 0,18 et 0,12 rad au plus
+  hover.amt += ((hover.inside && !drag ? 1 : 0) - hover.amt) * Math.min(1, dt * 5);
+  hover.x += (hover.ax - hover.x) * Math.min(1, dt * 8); hover.y += (hover.ay - hover.y) * Math.min(1, dt * 8);
+  // impact : recul −0,07·exp(−7d)·cos(26d), tremblement exp(−11d) à 55, 62 et 70 Hz, coup de zoom 1 + 0,05·exp(−11d)
+  const d = now - stampAt; let kz = 0, kx = 0, sx = 0, sy = 0, sr = 0, punch = 1;
+  if (!pending && d > 0 && d < 2 && !RM){ const env = Math.exp(-d * 7), e2 = Math.exp(-d * 11);
+    kz = -.07 * env * Math.cos(d * 26); kx = .05 * env * Math.cos(d * 24 + .5);
+    sx = .010 * e2 * Math.sin(d * 70); sy = .013 * e2 * Math.cos(d * 62); sr = .009 * e2 * Math.sin(d * 55); punch = 1 + .05 * e2; }
+  E.set(swayP + kx - hover.y * hover.amt * .12, sway + hover.x * hover.amt * .18, .014 * Math.sin(now * .5) * idle, 'XYZ');
   qd.setFromEuler(E).multiply(q); card.quaternion.copy(qd);
-  card.position.set(0,0,kz+.32*lift);
-  camera.position.set(sx,sy,D0/punch); camera.rotation.z=sr;
-  sheen.position.set(Math.sin(now*.9)*1.3,.7,1.3);           // reflet qui glisse
-  shadow.position.z = -.4-card.position.z*.4; shadow.material.opacity=.5*(1-.35*lift);
-  renderer.render(scene,camera);
-  // Lignes de vitesse « manga » : 56 rayons pendant 0,32 s autour de l'impact.
-  fxc.clearRect(0,0,innerWidth,innerHeight);
-  if (d>=0 && d<=.32){ const a=1-d/.32, [cx,cy]=stampXY; fxc.fillStyle=`rgba(255,255,255,${.55*a})`;
-    for(let i=0;i<56;i++){ const g=i/56*6.283, r0=Math.max(innerWidth,innerHeight), r1=60+120*(1-a), h=.012;
-      fxc.beginPath(); fxc.moveTo(cx+Math.cos(g)*r1,cy+Math.sin(g)*r1); fxc.lineTo(cx+Math.cos(g-h)*r0,cy+Math.sin(g-h)*r0); fxc.lineTo(cx+Math.cos(g+h)*r0,cy+Math.sin(g+h)*r0); fxc.fill(); } }
-});
+  card.position.set(0, 0, kz + .32 * lift);
+  camera.position.set(sx, sy, D0 / punch); camera.rotation.z = sr;
+  sheen.position.set(Math.sin(now * .9) * 1.3, .7, 1.3);
+  shadow.position.z = -.4 - card.position.z * .4; shadow.material.opacity = .5 * (1 - .35 * lift);
+  // tampon : descente 0,24 s, contact, remontée 0,4 s
+  if (stampObj.visible && stampLocal){ const u = now - (stampAt - .24); let z;
+    if (u < .24) z = .45 * (1 - Math.pow(u / .24, 2)); else if (u < .32) z = 0; else z = .45 * Math.pow(clamp((u - .32) / .4), 1.6);
+    stampObj.position.set(stampLocal.x, stampLocal.y, T / 2 + z); stampObj.rotation.z = -14 * Math.PI / 180;
+    const sc = u > .32 ? 1 - clamp((u - .5) / .25) : 1; stampObj.scale.setScalar(Math.max(.001, sc)); if (u > .8) stampObj.visible = false; }
+  renderer.render(scene, camera);
+  // lignes de vitesse « manga » : 56 rayons pendant 0,32 s depuis le point d'impact
+  fxc.clearRect(0, 0, innerWidth, innerHeight);
+  if (!RM && !pending && d >= 0 && d <= .32){ const a = 1 - d / .32, [cx, cy] = stampXY; fxc.fillStyle = `rgba(255,255,255,${.6 * a})`;
+    for (let i = 0; i < 56; i++){ const g = i / 56 * 6.283, r0 = Math.max(innerWidth, innerHeight), r1 = 70 + 140 * (1 - a), h = .012;
+      fxc.beginPath(); fxc.moveTo(cx + Math.cos(g) * r1, cy + Math.sin(g) * r1); fxc.lineTo(cx + Math.cos(g - h) * r0, cy + Math.sin(g - h) * r0); fxc.lineTo(cx + Math.cos(g + h) * r0, cy + Math.sin(g + h) * r0); fxc.fill(); } }
+  requestAnimationFrame(loop);
+}
+resize(); voir('vernis'); voir('ombre');
+document.fonts.ready.then(() => { paintFront(); paintBack(); });
+Promise.all(['700 60px Caveat', '700 30px "Space Mono"', '400 30px "Space Mono"'].map(f => document.fonts.load(f))).then(() => { paintFront(); paintBack(); resize(); }).catch(() => {});
+requestAnimationFrame(loop);
 </script>
-<footer style="position:fixed;left:0;right:0;bottom:8px;text-align:center;font:12px/1.4 system-ui,sans-serif;color:rgba(20,20,20,.6);z-index:9;pointer-events:auto">Carte, billet et sons faits en code pour la démo. Mécanisme vu chez <a href="https://www.instagram.com/p/Dd_b3Nvh9vj/" style="color:inherit">@elaineyustudio</a> — refait par l'Herbier</footer>
 </body>
 </html>

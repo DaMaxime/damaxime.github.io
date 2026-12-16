@@ -13,7 +13,6 @@
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Inter Tight",system-ui,sans-serif}
   #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-  #veil{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none}
   #track{position:relative;z-index:0}
   header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;z-index:3}
   .logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
@@ -42,6 +41,19 @@
   #hud input{flex:1;accent-color:var(--accent)}
   #foot{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:9px 22px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;pointer-events:none}
   #foot a{color:var(--ink);pointer-events:auto}
+  #joint{position:fixed;left:6vw;top:50%;transform:translateY(-50%);width:min(400px,40vw);z-index:2;pointer-events:none;opacity:0;padding:16px 18px 14px;border-radius:18px;background:rgba(239,229,214,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(38,26,23,.08)}
+  #joint .eb{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  #joint .eb b{color:var(--accent);font-weight:600;margin-right:10px}
+  #joint h2{font-weight:500;font-size:clamp(22px,2.4vw,30px);line-height:1.05;letter-spacing:-.015em;margin:.3em 0 .35em}
+  #joint p{margin:0 0 12px;color:var(--muted);font-size:13.5px}
+  #joint .fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #joint figure{margin:0}
+  #joint canvas{display:block;width:100%;aspect-ratio:16/10;border-radius:10px;background:#e6d9c6;outline:1.5px solid rgba(38,26,23,.18);outline-offset:-1.5px;transition:outline-color .2s}
+  #joint figure.on canvas{outline:2.5px solid var(--accent);outline-offset:-2.5px}
+  #joint figcaption{font-size:11px;color:var(--muted);margin-top:5px}
+  #joint .bar{position:relative;height:3px;border-radius:3px;background:rgba(38,26,23,.12);margin:12px 0 2px}
+  #joint .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+  #joint .bar b{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(239,229,214,.9)}
   #hint{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);font-size:12px;color:var(--muted);z-index:2;transition:opacity .4s}
   @media (max-width:760px){
     header{padding:12px 14px}
@@ -50,6 +62,9 @@
     #wash{display:none}
     #copy{left:16px;right:16px;width:auto;top:auto;bottom:118px;transform:none;padding:14px 16px;border-radius:16px;background:rgba(239,229,214,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
     #copy h1{font-size:34px}
+    #joint{left:16px;right:16px;width:auto;top:auto;bottom:118px;transform:none;padding:12px 14px 10px}
+    #joint h2{font-size:22px}
+    #joint p{font-size:12.5px;margin-bottom:10px}
     #rail{right:10px;height:28vh;top:40%}
     #rail span{display:none}
     #hud{left:16px;right:16px;bottom:36px;width:auto;padding:8px 12px;display:flex;align-items:center;gap:10px}
@@ -63,9 +78,10 @@
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<canvas id="gl"></canvas><div id="veil"></div>
+<canvas id="gl"></canvas>
 <header><div class="logo"><i></i>Atelier Lilas</div><nav id="nav"></nav><button class="cta">Commander</button></header>
 <div id="wash"></div><div id="copy"><div class="eb"><b id="num">01 / 04</b><span id="kick"></span></div><h1 id="title"></h1><p id="body"></p><div class="tags" id="tags"></div></div>
+<div id="joint" aria-live="polite"><div class="eb"><b id="jnum">raccord 1 → 2</b>images-frontières</div><h2>Un seul plan, sans coupe.</h2><p id="jtxt"></p><div class="fr"><figure id="fa"><canvas width="400" height="250"></canvas><figcaption id="ca"></figcaption></figure><figure id="fb"><canvas width="400" height="250"></canvas><figcaption id="cb"></figcaption></figure></div><div class="bar"><i id="jfill"></i><b id="jdot"></b></div></div>
 <div id="rail"><i id="fill"></i></div>
 <div id="hint">fais défiler ↓</div>
 <div id="hud"><div style="flex:1"><div id="leg">jambe 1/7 · plongée</div><div class="lbl" id="map">scroll 0,00 → clip 0,00</div></div><canvas id="curve" width="460" height="192"></canvas><label><span class="lbl">linger</span><input id="L" type="range" min="0" max="0.6" step="0.05" value="0.5"><span id="Lv">0,50</span></label></div>
@@ -99,12 +115,12 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const BG = new THREE.Color('#efe5d6');
-const scene = new THREE.Scene(); scene.background = BG; scene.fog = new THREE.Fog(BG, 30, 90);
+const scene = new THREE.Scene(); scene.background = BG; scene.fog = new THREE.Fog(BG, 38, 110);
 const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 200);
 scene.add(new THREE.HemisphereLight(0xfff4e2, 0xb9a27b, 1.1));
 const sun = new THREE.DirectionalLight(0xffdcb0, 2.4); sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
-Object.assign(sun.shadow.camera, { left:-9, right:9, top:9, bottom:-9, near:1, far:40 });
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left:-15, right:15, top:15, bottom:-15, near:1, far:50 });
 scene.add(sun, sun.target);
 
 // Préambule de style recopié pour chaque scène : argile mate, low-poly, lumière chaude.
@@ -175,18 +191,23 @@ const worlds = [];
   const floaters = new THREE.Group(); g.add(floaters);
   for (let i = 0; i < 14; i++) { const leaf = i % 3 === 0; const m = add(floaters, leaf ? new THREE.IcosahedronGeometry(.4, 0) : new THREE.SphereGeometry(.22, 12, 8), leaf ? M.leaf : M.pearl, (rand() - .5) * 7.5, .8 + rand() * 3.6, (rand() - .5) * 5 + 1); if (leaf) m.scale.set(1.4, .25, .7); m.userData.ph = rand() * 6; }
   add(g, new THREE.CylinderGeometry(3.2, 3.2, .05, 40), clay('#e6d6c2'), 0, -.03, 0).castShadow = false;
-  worlds.push({ g, focus:new THREE.Vector3(0, 3.3, 0), floaters }); }
-// Les mondes sont posés loin les uns des autres : le raccord se fait par un voile, comme le fondu court de l'original.
-worlds.forEach((w, i) => { w.g.position.set(i * 120, 0, 0); w.g.visible = false; scene.add(w.g); w.focus.add(w.g.position); w.center = w.g.position.clone().add(new THREE.Vector3(0, .6, 0)); });
+  g.scale.setScalar(1.45); worlds.push({ g, focus:new THREE.Vector3(0, 3.3 * 1.45, 0), floaters, nk:1.55 }); }
+// Les mondes sont posés les uns derrière les autres, sur la ligne où la caméra avance : le raccord est un vrai vol de l'un à l'autre.
+const FWD = new THREE.Vector3(-.62, 0, -1).normalize(), GAP = 28;
+worlds.forEach((w, i) => { w.g.position.copy(FWD).multiplyScalar(i * GAP); scene.add(w.g); w.focus.add(w.g.position); w.center = w.g.position.clone().add(new THREE.Vector3(0, .6, 0)); });
 
 // Caméra iso verrouillée : même angle haut, aucune rotation ; elle avance tout droit.
 const DIR = new THREE.Vector3(-.62, -.78, -1).normalize();
-let FAR = 30, NEAR = 11;
+let FAR = 30, NEAR = 11, HOP = 12;
 const tmp = new THREE.Vector3(), tgt = new THREE.Vector3();
 function poseAt(world, dist, k){ tgt.lerpVectors(world.center, world.focus, k); camera.position.copy(tgt).addScaledVector(DIR, -dist); camera.lookAt(tgt); }
+// Raccord : part de la pose exacte de la dernière image de la plongée i (NEAR, sur le détail)
+// et finit sur la pose exacte de la première image de la plongée i+1 (FAR, au centre). Entre les deux, la caméra prend de la hauteur et avance.
+function poseJoint(i, x){ const e = sm(sm(x)); tgt.lerpVectors(worlds[i].focus, worlds[i + 1].center, e);
+  camera.position.copy(tgt).addScaledVector(DIR, -(NEAR + (FAR - NEAR) * e + HOP * Math.sin(Math.PI * x))); camera.lookAt(tgt); }
 
 // ---- Scrub : scroll → jambe → progression locale → "temps du clip" ----
-const ui = { nav:document.getElementById('nav'), kick:document.getElementById('kick'), title:document.getElementById('title'), body:document.getElementById('body'), tags:document.getElementById('tags'), copy:document.getElementById('copy'), veil:document.getElementById('veil'), fill:document.getElementById('fill'), rail:document.getElementById('rail'), leg:document.getElementById('leg'), map:document.getElementById('map'), hint:document.getElementById('hint') };
+const ui = { nav:document.getElementById('nav'), kick:document.getElementById('kick'), title:document.getElementById('title'), body:document.getElementById('body'), tags:document.getElementById('tags'), copy:document.getElementById('copy'), fill:document.getElementById('fill'), rail:document.getElementById('rail'), leg:document.getElementById('leg'), map:document.getElementById('map'), hint:document.getElementById('hint'), joint:document.getElementById('joint'), jfill:document.getElementById('jfill'), jdot:document.getElementById('jdot'), fa:document.getElementById('fa'), fb:document.getElementById('fb') };
 SCENES.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.nav; b.onclick = () => { const L = LEGS.find(l => l.kind === 'dive' && l.i === i); scrollTo({ top:(L.s0 + L.len * .5) * innerHeight, behavior: REDUCE ? 'auto' : 'smooth' }); }; ui.nav.appendChild(b);
   const d = document.createElement('b'), y = (LEGS.find(l => l.kind === 'dive' && l.i === i).s0 + DIVE * .5) / TOTAL * 100; d.style.top = y + '%'; ui.rail.appendChild(d);
   const t = document.createElement('span'); t.textContent = s.nav; t.style.top = y + '%'; ui.rail.appendChild(t); });
@@ -197,6 +218,30 @@ function setCopy(i){ if (i === shown) return; shown = i; const s = SCENES[i];
   [...ui.nav.children].forEach((b, k) => b.classList.toggle('on', k === i)); [...ui.rail.querySelectorAll('b')].forEach((b, k) => b.classList.toggle('on', k <= i)); }
 
 const sm = t => t * t * (3 - 2 * t), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+// Seuls les mondes de la jambe en cours sont dessinés : le suivant n'apparaît qu'au raccord.
+const show = (...ids) => worlds.forEach((w, k) => w.g.visible = ids.includes(k));
+// Images-frontières : on rend une fois la dernière image de chaque plongée et la première de la suivante.
+const FR = [];
+function grab(){ const ctx = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const cw = renderer.domElement.width, ch = renderer.domElement.height, tw = 400, th = 250, r = Math.max(tw / cw, th / ch);
+  const sw = tw / r, sh = th / r, sx = (cw - sw) / 2, sy = (ch - sh) / 2;
+  const snap = () => { const c = ctx(tw, th); c.getContext('2d').drawImage(renderer.domElement, sx, sy, sw, sh, 0, 0, tw, th); return c; };
+  FR.length = 0;
+  for (let i = 0; i < SCENES.length - 1; i++) {
+    show(i); poseAt(worlds[i], NEAR, 1); sun.position.copy(tgt).add(new THREE.Vector3(6, 10, 4)); sun.target.position.copy(tgt); renderer.render(scene, camera); const a = snap();
+    show(i + 1); poseAt(worlds[i + 1], FAR, 0); sun.position.copy(tgt).add(new THREE.Vector3(6, 10, 4)); sun.target.position.copy(tgt); renderer.render(scene, camera); const b = snap();
+    FR.push([a, b]); }
+  jShown = -1; }
+let jShown = -1;
+function setJoint(i, x){
+  if (i !== jShown) { jShown = i; const a = i + 1, b = i + 2;
+    document.getElementById('jnum').textContent = `raccord ${a} → ${b}`;
+    document.getElementById('jtxt').textContent = `Le raccord part de la dernière image de la plongée ${a} et finit sur la première image de la plongée ${b}. La caméra ne coupe jamais.`;
+    document.getElementById('ca').textContent = `départ = fin de « ${SCENES[i].nav} »`; document.getElementById('cb').textContent = `arrivée = début de « ${SCENES[i + 1].nav} »`;
+    if (FR[i]) { const [A, B] = FR[i]; for (const [el, src] of [[ui.fa, A], [ui.fb, B]]) { const c = el.querySelector('canvas'); c.getContext('2d').drawImage(src, 0, 0); } } }
+  ui.jfill.style.width = (x * 100) + '%'; ui.jdot.style.left = (x * 100) + '%';
+  ui.fa.classList.toggle('on', x < .08); ui.fb.classList.toggle('on', x > .92);
+}
 let sView = 0;
 function frame(time){
   const sTarget = scrollY / innerHeight;
@@ -206,22 +251,20 @@ function frame(time){
   const s = cl(sView, 0, TOTAL - 1e-6);
   const leg = LEGS.find(l => s >= l.s0 && s < l.s0 + l.len) || LEGS.at(-1);
   const x = cl((s - leg.s0) / leg.len);
-  let veil = 0, fogK = 0, active;
+  let active, jointOp = 0;
   if (leg.kind === 'dive') {
     const t = linger(x, LINGER);                         // le clip ralentit au milieu, là où le texte est lu
-    active = leg.i; poseAt(worlds[leg.i], FAR + (NEAR - FAR) * t, sm(t));
+    active = leg.i; poseAt(worlds[leg.i], FAR + (NEAR * (worlds[leg.i].nk || 1) - FAR) * t, sm(t)); show(leg.i);
   } else {
-    // raccord : la caméra continue tout droit dans la scène i, voile, puis arrive par derrière sur la scène i+1
-    if (x < .5) { active = leg.i; poseAt(worlds[leg.i], NEAR - (NEAR - 4) * sm(x * 2), 1); }
-    else { active = leg.i + 1; poseAt(worlds[leg.i + 1], FAR + 16 * (1 - sm((x - .5) * 2)), 0); }
-    veil = sm(cl(1 - Math.abs(x - .5) * CONN / FADE));     // fondu de 0,12 hauteur d'écran autour de la coupe
-    fogK = sm(cl(1 - Math.abs(x - .5) * 2));               // la brume crème avale la scène avant le voile
+    // raccord : aucune coupe ni voile, les deux mondes restent à l'écran pendant tout le vol
+    active = x < .5 ? leg.i : leg.i + 1; poseJoint(leg.i, x); show(leg.i, leg.i + 1);
+    jointOp = cl(x / FADE * CONN) * cl((1 - x) / FADE * CONN);
+    setJoint(leg.i, x);
   }
-  worlds.forEach((w, k) => w.g.visible = k === active);
-  const W = worlds[active]; sun.position.copy(W.center).add(new THREE.Vector3(6, 10, 4)); sun.target.position.copy(W.center);
+  sun.position.copy(tgt).add(new THREE.Vector3(6, 10, 4)); sun.target.position.copy(tgt);
+  const W = worlds[active];
   if (W.floaters && !REDUCE) W.floaters.children.forEach(m => { m.position.y += Math.sin(time / 900 + m.userData.ph) * .002; m.rotation.y += .004; });
-  scene.fog.near = 30 - 28 * fogK; scene.fog.far = 90 - 82 * fogK;
-  ui.veil.style.opacity = veil;
+  ui.joint.style.opacity = jointOp;
   // texte : entre en fondu sur 0,12 hauteur d'écran, plein pendant le ralenti du milieu
   const di = LEGS.find(l => l.kind === 'dive' && l.i === active), a0 = di.s0 + .12 * DIVE, a1 = di.s0 + .88 * DIVE;
   const op = active === SCENES.length - 1 ? cl((s - a0) / FADE) : cl((s - a0) / FADE) * cl((a1 - s) / FADE);
@@ -230,7 +273,7 @@ function frame(time){
   ui.fill.style.height = (s / TOTAL * 100) + '%';
   ui.hint.style.opacity = s > .05 ? 0 : 1;
   const legIdx = LEGS.indexOf(leg);
-  ui.leg.textContent = `jambe ${legIdx + 1}/${LEGS.length} · ${leg.kind === 'dive' ? 'plongée ' + DIVE + ' vh' : 'raccord ' + CONN + ' vh'}`;
+  ui.leg.textContent = `jambe ${legIdx + 1}/${LEGS.length} · ${(leg.kind === 'dive' ? 'plongée ' + DIVE + ' vh' : 'raccord ' + CONN + ' vh').replace('.', ',')}`;
   const cx = leg.kind === 'dive' ? linger(x, LINGER) : x;
   ui.map.textContent = `scroll ${x.toFixed(2).replace('.', ',')} → clip ${cx.toFixed(2).replace('.', ',')}`;
   drawCurve(x, leg.kind === 'dive');
@@ -254,11 +297,11 @@ Lin.oninput = () => { LINGER = +Lin.value; Lv.textContent = LINGER.toFixed(2).re
 function resize(){
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h;
   camera.fov = w < h ? 44 : 30; camera.updateProjectionMatrix();
-  FAR = w < h ? 34 : 30; NEAR = w < h ? 14 : 11;
+  FAR = w < h ? 34 : 30; NEAR = w < h ? 14 : 11; HOP = w < h ? 16 : 13;
   // sur ordinateur, l'île se décale à droite pour laisser le texte à gauche
   camera.clearViewOffset(); if (w > 760) camera.setViewOffset(w, h, -w * .1, 0, w, h); else camera.setViewOffset(w, h, 0, h * .17, w, h);
 }
-addEventListener('resize', resize); resize();
+let gT; addEventListener('resize', () => { resize(); clearTimeout(gT); gT = setTimeout(grab, 250); }); resize(); grab();
 requestAnimationFrame(frame);
 </script>
 </body>
