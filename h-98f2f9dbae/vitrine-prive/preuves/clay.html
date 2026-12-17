@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preuve claymorphism</title>
+<style>
+:root{
+  --c-bg:#A9EEEC; --c-turq:#45D5D1; --c-yellow:#E9F796; --c-pink:#EAC3BC; --c-lilac:#C9B6EE; --c-peach:#F9E9E2;
+  --c-face:#F3F8FA; --c-shade:108,141,150; --c-text:#23363C; --c-text-2:#4F6A72;
+  --c-accent:#EB9EA6; --c-accent-shade:180,80,95;
+  --c-radius:44px;
+  --c-clay:18px 22px 40px -6px rgba(var(--c-shade),.45), inset -14px -18px 34px rgba(var(--c-shade),.5), inset 12px 14px 24px rgba(255,255,255,.95);
+  --c-clay-accent:10px 14px 26px -6px rgba(var(--c-accent-shade),.55), inset -6px -9px 14px rgba(var(--c-accent-shade),.45), inset 6px 8px 12px rgba(255,235,238,.9);
+  --c-spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:600px;overflow:hidden;background:var(--c-bg);font-family:"Avenir Next","Helvetica Neue",sans-serif;color:var(--c-text);position:relative}
+.ball{position:absolute;border-radius:50%;box-shadow:inset -18px -22px 40px rgba(0,0,0,.12), inset 16px 18px 30px rgba(255,255,255,.55)}
+.card{position:absolute;left:90px;top:80px;width:380px;height:430px;border-radius:var(--c-radius);background:var(--c-face);box-shadow:var(--c-clay);padding:36px}
+.blob{width:96px;height:96px;border-radius:32px;background:var(--c-yellow);box-shadow:8px 10px 20px -4px rgba(140,150,60,.45), inset -6px -8px 14px rgba(140,150,40,.4), inset 6px 7px 12px rgba(255,255,240,.95)}
+h2{font-weight:700;font-size:34px;letter-spacing:-.01em;margin-top:34px}
+p{font-size:15px;line-height:1.5;margin-top:10px;color:var(--c-text-2);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:58px;padding:0 34px;border-radius:29px;background:var(--c-accent);box-shadow:var(--c-clay-accent);font:700 16px/1 "Avenir Next",sans-serif;color:#4A1520;transition:transform .35s var(--c-spring),box-shadow .35s var(--c-spring)}
+.card .btn{margin-top:30px}
+.btn.hover{transform:translateY(-3px) scale(1.03)}
+.btn.active{transform:scale(.96);box-shadow:4px 6px 12px -4px rgba(var(--c-accent-shade),.5), inset -3px -4px 8px rgba(var(--c-accent-shade),.35), inset 6px 9px 14px rgba(var(--c-accent-shade),.45)}
+.btn.focus{outline:3px solid var(--c-text);outline-offset:4px}
+.states{position:absolute;left:560px;top:120px;display:flex;flex-direction:column;gap:26px}
+.lab{position:absolute;left:560px;top:84px;font:600 11px/1 "Avenir Next";letter-spacing:.2em;text-transform:uppercase;color:var(--c-text-2)}
+@media (max-width:480px){
+html{overflow-x:hidden}
+body{width:auto;height:auto;min-height:100vh;overflow-x:clip;padding:40px 22px 56px}
+.ball:nth-of-type(1){left:-90px!important;top:300px!important;width:200px!important;height:200px!important}
+.ball:nth-of-type(2){left:250px!important;top:-70px!important;width:180px!important;height:180px!important}
+.ball:nth-of-type(3){left:270px!important;top:470px!important;width:200px!important;height:200px!important}
+.ball:nth-of-type(4){left:-50px!important;top:-60px!important;width:130px!important;height:130px!important}
+.ball:nth-of-type(5){left:30px!important;top:650px!important;width:120px!important;height:120px!important}
+.card{position:relative;left:auto;top:auto;width:auto;height:auto;padding:30px 28px 34px;border-radius:38px}
+h2{font-size:30px;margin-top:26px}
+p{font-size:15px}
+.btn{height:54px;border-radius:27px}
+.lab{position:relative;left:auto;top:auto;margin:34px 0 16px;font-size:12px;text-align:center}
+.states{position:relative;left:auto;top:auto;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.states .btn{padding:0}
+}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FAFAF7'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%230D1017' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='7' r='3.2' fill='%230D1017'/%3E%3C/svg%3E"></head><body>
+<i class="ball" style="left:-60px;top:330px;width:260px;height:260px;background:var(--c-turq)"></i>
+<i class="ball" style="left:360px;top:-80px;width:240px;height:240px;background:var(--c-pink)"></i>
+<i class="ball" style="left:700px;top:380px;width:280px;height:280px;background:var(--c-lilac)"></i>
+<i class="ball" style="left:760px;top:-40px;width:180px;height:180px;background:var(--c-yellow)"></i>
+<i class="ball" style="left:420px;top:470px;width:150px;height:150px;background:var(--c-peach)"></i>
+<div class="card"><div class="blob"></div><h2>Pâte gonflée</h2><p>Une forme, deux ombres internes et une ombre portée large : le volume vient de l'intérieur.</p><a class="btn">Commencer</a></div>
+<div class="lab">repos · survol · appui · focus</div>
+<div class="states"><a class="btn">Commencer</a><a class="btn hover">Commencer</a><a class="btn active">Commencer</a><a class="btn focus">Commencer</a></div>
+</body></html>

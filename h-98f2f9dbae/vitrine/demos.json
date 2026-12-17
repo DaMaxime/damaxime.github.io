@@ -2,6 +2,7 @@
  "demos": [
   {
    "slug": "actes-de-couleur",
+   "court": "Actes de couleur",
    "nom": "Un seul plan 3D, six actes de couleur au scroll",
    "d_apres": "le portfolio de Dominik Fojcik",
    "description": "",
@@ -22,6 +23,7 @@
   },
   {
    "slug": "anneau-colline",
+   "court": "Anneau et colline",
    "nom": "Anneau qu'on lance, colline qui avale la page, galerie en diagonale",
    "d_apres": "@juli_fella",
    "description": "",
@@ -41,6 +43,7 @@
   },
   {
    "slug": "atelier-composants",
+   "court": "Atelier de composants",
    "nom": "Pile de cartes, dock magnétique, anneaux, graphique tramé",
    "d_apres": "@julianxuofficial",
    "description": "",
@@ -60,6 +63,7 @@
   },
   {
    "slug": "atelier-lumiere",
+   "court": "Atelier lumière",
    "nom": "Tourner le soleil, peindre, voir le rebond",
    "d_apres": "Lumen Decor Studio",
    "description": "",
@@ -79,6 +83,7 @@
   },
   {
    "slug": "atlas-iso",
+   "court": "Atlas isométrique",
    "nom": "Atlas isométrique d'un système",
    "d_apres": "system-atlas",
    "description": "",
@@ -100,6 +105,7 @@
   },
   {
    "slug": "bd-encre",
+   "court": "BD à l'encre",
    "nom": "3D rendue en encre hachurée, cases de BD au scroll",
    "d_apres": "santionispirits",
    "description": "",
@@ -120,6 +126,7 @@
   },
   {
    "slug": "bureau-agents",
+   "court": "Bureau d'agents",
    "nom": "Bureau d'agents en diorama",
    "d_apres": "@davidfromkansas",
    "description": "",
@@ -140,6 +147,7 @@
   },
   {
    "slug": "chenal-nordique",
+   "court": "Chenal nordique",
    "nom": "Chenal nordique à contre-jour, préréglages exposés",
    "d_apres": "Chetan Ankola",
    "description": "",
@@ -159,6 +167,7 @@
   },
   {
    "slug": "curseurs-agents",
+   "court": "Curseurs d'agents",
    "nom": "Plusieurs agents, un curseur nommé chacun",
    "d_apres": "@blackanger",
    "description": "",
@@ -178,6 +187,7 @@
   },
   {
    "slug": "fuji-points",
+   "court": "Fuji en texte",
    "nom": "Animation en texte, draw(t) pure, look en filtre",
    "d_apres": "ASCII Magic Library",
    "description": "",
@@ -197,6 +207,7 @@
   },
   {
    "slug": "hero-video",
+   "court": "Héros vidéo",
    "nom": "Hero « cinématique » par une boucle vidéo",
    "d_apres": "@janustiu",
    "description": "",
@@ -217,6 +228,7 @@
   },
   {
    "slug": "icone-calques",
+   "court": "Icône en calques",
    "nom": "Une icône en calques, trois apparences, du verre réglé par groupe",
    "d_apres": "@ktnr23",
    "description": "",
@@ -236,6 +248,7 @@
   },
   {
    "slug": "landing-tramee",
+   "court": "Landing tramée",
    "nom": "Landing à listes fermées et héros tramé",
    "d_apres": "@elayadesigns",
    "description": "",
@@ -256,6 +269,7 @@
   },
   {
    "slug": "nuage-de-grains",
+   "court": "Nuage de grains",
    "nom": "Une image devient des grains de lumière",
    "d_apres": "Gather de DAO",
    "description": "",
@@ -274,6 +288,7 @@
   },
   {
    "slug": "revelation-fluide",
+   "court": "Révélation fluide",
    "nom": "Révélation par fluide et clip-path au défilement",
    "d_apres": "@charles.unemployed",
    "description": "",
@@ -291,6 +306,7 @@
   },
   {
    "slug": "rideau-cordes",
+   "court": "Rideau de cordes",
    "nom": "Rideau de texte en cordes",
    "d_apres": "@marina_uiux",
    "description": "",
@@ -311,6 +327,7 @@
   },
   {
    "slug": "route-sans-fin",
+   "court": "Route sans fin",
    "nom": "Route sans fin, dolly zoom fisheye, cinq ambiances",
    "d_apres": "Cloud Pass de Meng To",
    "description": "",
@@ -331,6 +348,7 @@
   },
   {
    "slug": "sequence-scroll",
+   "court": "Séquence au scroll",
    "nom": "Séquence d'images liée au scroll",
    "d_apres": "Cindy Zhu",
    "description": "",
@@ -348,6 +366,7 @@
   },
   {
    "slug": "ticket-card",
+   "court": "Carte ticket",
    "nom": "Carte qu'on tient",
    "d_apres": "@elaineyustudio",
    "description": "",
@@ -370,6 +389,7 @@
   },
   {
    "slug": "vallee-gouache",
+   "court": "Vallée gouache",
    "nom": "Vallée peinte à la gouache",
    "d_apres": "Number Five Over the Valley",
    "description": "",
@@ -389,6 +409,7 @@
   },
   {
    "slug": "vol-au-scroll",
+   "court": "Vol au scroll",
    "nom": "Vol de caméra au scroll",
    "d_apres": "scroll-world",
    "description": "",

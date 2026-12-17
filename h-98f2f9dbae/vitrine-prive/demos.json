@@ -1,0 +1,430 @@
+{
+ "demos": [
+  {
+   "slug": "actes-de-couleur",
+   "court": "Actes de couleur",
+   "nom": "Un seul plan 3D, six actes de couleur au scroll",
+   "d_apres": "le portfolio de Dominik Fojcik",
+   "description": "",
+   "fiche": "_fojciko-DfmUw6fh7Tb",
+   "auteur": "@_fojciko",
+   "url": "https://www.instagram.com/p/DfmUw6fh7Tb/",
+   "valeurs": [
+    "Site en actes de couleur",
+    "Caméra unique pilotée par le scroll",
+    "Portrait filaire, voxel puis éclaté",
+    "Fenêtre-portail vers la scène suivante",
+    "Police matricielle en petites capitales",
+    "Deux niveaux de qualité par appareil"
+   ],
+   "phrase": "Un portfolio qui est un seul plan 3D continu : la caméra, pilotée par le scroll, traverse six lieux, et chaque section a son lieu et sa couleur, du portrait voxel noir et blanc à la ruelle rouge du contact.",
+   "poster": "demos/actes-de-couleur.webp",
+   "href": "../demos/actes-de-couleur/"
+  },
+  {
+   "slug": "anneau-colline",
+   "court": "Anneau et colline",
+   "nom": "Anneau qu'on lance, colline qui avale la page, galerie en diagonale",
+   "d_apres": "@juli_fella",
+   "description": "",
+   "fiche": "juli_fella-DgIN8mMIIa0",
+   "auteur": "@juli_fella",
+   "url": "https://www.instagram.com/p/DgIN8mMIIa0/",
+   "valeurs": [
+    "Anneau de photos qu'on lance",
+    "Colline de dégradé",
+    "Galerie en diagonale",
+    "Titre serif en deux tons",
+    "Courbes et durées nommées"
+   ],
+   "phrase": "Des animations GSAP éditoriales (anneau de photos qu'on lance, colline de dégradé qui avale la page, galerie en diagonale) livrées comme composants testés qu'un agent tire par MCP.",
+   "poster": "demos/anneau-colline.webp",
+   "href": "../demos/anneau-colline/"
+  },
+  {
+   "slug": "atelier-composants",
+   "court": "Atelier de composants",
+   "nom": "Pile de cartes, dock magnétique, anneaux, graphique tramé",
+   "d_apres": "@julianxuofficial",
+   "description": "",
+   "fiche": "julianxuofficial-DgcipPjAd7C",
+   "auteur": "@julianxuofficial",
+   "url": "https://www.instagram.com/p/DgcipPjAd7C/",
+   "valeurs": [
+    "Pile de cartes qui s'étale",
+    "Dock magnétique",
+    "Anneaux qui comptent",
+    "Graphiques à trait fin",
+    "Domaine en haut, bénéfice en bas"
+   ],
+   "phrase": "Trois registres shadcn gratuits (composants animés, écrans d'app, graphiques) qu'un agent installe d'une commande, plus un agent qui assemble la page : la qualité vient de briques déjà belles.",
+   "poster": "demos/atelier-composants.webp",
+   "href": "../demos/atelier-composants/"
+  },
+  {
+   "slug": "atelier-lumiere",
+   "court": "Atelier lumière",
+   "nom": "Tourner le soleil, peindre, voir le rebond",
+   "d_apres": "Lumen Decor Studio",
+   "description": "",
+   "fiche": "andersonmancini-2080019320734679453",
+   "auteur": "@Andersonmancini",
+   "url": "https://x.com/Andersonmancini/status/2080019320734679453",
+   "valeurs": [
+    "GI écran + sonde rebakée",
+    "Attraper le soleil",
+    "Peindre et voir le rebond",
+    "Boucle qui dort au repos",
+    "Loft blanc, une couleur à la fois"
+   ],
+   "phrase": "Un loft 3D dans le navigateur dont l'éclairage a l'air précalculé, mais où l'on tourne le soleil et repeint les surfaces en direct : la couleur peinte rebondit sur les meubles voisins (illumination globale temps réel en WebGPU).",
+   "poster": "demos/atelier-lumiere.webp",
+   "href": "../demos/atelier-lumiere/"
+  },
+  {
+   "slug": "atlas-iso",
+   "court": "Atlas isométrique",
+   "nom": "Atlas isométrique d'un système",
+   "d_apres": "system-atlas",
+   "description": "",
+   "fiche": "garshythoel-2091559663833924082",
+   "auteur": "@GarshytHoel",
+   "url": "https://x.com/GarshytHoel/status/2091559663833924082",
+   "valeurs": [
+    "Une source, deux vues générées",
+    "Grille isométrique et formes par rôle",
+    "Divulgation progressive en chapitres",
+    "Papier kaki et encre, un seul surligné",
+    "Tout en IBM Plex Mono",
+    "Boutons à ombre dure",
+    "Questions suivies par ID"
+   ],
+   "phrase": "Un skill qui transforme un seul fichier de données en carte isométrique explorable d'un système logiciel (chapitres, survol, épinglage, vue intérieure, paquets inspectables, questions suivies par ID) et en jumeau Markdown, dans une DA papier kaki, encre et mono.",
+   "poster": "demos/atlas-iso.webp",
+   "href": "../demos/atlas-iso/"
+  },
+  {
+   "slug": "bd-encre",
+   "court": "BD à l'encre",
+   "nom": "3D rendue en encre hachurée, cases de BD au scroll",
+   "d_apres": "santionispirits",
+   "description": "",
+   "fiche": "jerrythewebdev-DcJqTFFRbLc",
+   "auteur": "@jerrythewebdev",
+   "url": "https://www.instagram.com/p/DcJqTFFRbLc/",
+   "valeurs": [
+    "3D rendue en encre hachurée",
+    "Rouge, noir, crème, trois liqueurs",
+    "Une scène par case",
+    "Cadre de case à bord fluide",
+    "Animation en temps saccadé",
+    "Lettrage d'affiche et texte maru"
+   ],
+   "phrase": "Un site 3D qui se lit comme une bande dessinée : des modèles 3D rendus en encre hachurée, rouge, noir et crème, enchaînés en scènes au défilement, avec trois couleurs de produit réservées.",
+   "poster": "demos/bd-encre.webp",
+   "href": "../demos/bd-encre/"
+  },
+  {
+   "slug": "bureau-agents",
+   "court": "Bureau d'agents",
+   "nom": "Bureau d'agents en diorama",
+   "d_apres": "@davidfromkansas",
+   "description": "",
+   "fiche": "davidfromkansas-2092245009810493916",
+   "auteur": "@davidfromkansas (david lietjauw)",
+   "url": "https://x.com/davidfromkansas/status/2092245009810493916",
+   "valeurs": [
+    "État d'agent rendu en mouvement",
+    "Boîte aux lettres livré / question",
+    "Fiche d'agent façon personnage",
+    "Pastels chauds de maison de poupée",
+    "Grotesque serrée + mono d'étiquettes",
+    "Diorama isométrique jouet"
+   ],
+   "phrase": "Une couche visuelle sur des agents de code existants : un bureau 3D isométrique en tons doux où des personnages jouets traduisent l'état des agents, une fiche d'agent façon personnage de jeu, et une boîte aux lettres où chaque agent dépose soit un livrable chiffré, soit une seule question.",
+   "poster": "demos/bureau-agents.webp",
+   "href": "../demos/bureau-agents/"
+  },
+  {
+   "slug": "chenal-nordique",
+   "court": "Chenal nordique",
+   "nom": "Chenal nordique à contre-jour, préréglages exposés",
+   "d_apres": "Chetan Ankola",
+   "description": "",
+   "fiche": "chetanankola-DfJmUXbOVTn",
+   "auteur": "@chetanankola",
+   "url": "https://www.instagram.com/p/DfJmUXbOVTn/",
+   "valeurs": [
+    "Nordique monochrome à contre-jour",
+    "Chenal en V, point de fuite central",
+    "Brume en couches et halo",
+    "Eau à éclats spéculaires",
+    "Préréglages d'ambiance exposés"
+   ],
+   "phrase": "Une scène three.js de chenal entre deux falaises, presque monochrome et à contre-jour, avec brume en couches, eau à éclats spéculaires, grain et préréglages d'ambiance exposés à l'écran : un rendu de moteur de jeu dans le navigateur.",
+   "poster": "demos/chenal-nordique.webp",
+   "href": "../demos/chenal-nordique/"
+  },
+  {
+   "slug": "curseurs-agents",
+   "court": "Curseurs d'agents",
+   "nom": "Plusieurs agents, un curseur nommé chacun",
+   "d_apres": "@blackanger",
+   "description": "",
+   "fiche": "blackanger-2118579867671498931",
+   "auteur": "@blackanger",
+   "url": "https://x.com/blackanger/status/2118579867671498931",
+   "valeurs": [
+    "Un curseur nommé par agent",
+    "Six états d'agent nommés",
+    "Panneau de contrôle et journal",
+    "Geste rendu visible",
+    "Vert terminal sur bureau sombre"
+   ],
+   "phrase": "Cinq agents de computer use travaillent en même temps sur un même bureau, et chacun est lisible : un nom, une couleur de curseur, un état explicite (THINK, ACT, SETTLE, WAIT, DONE, FAILED) et une trace de chaque geste à l'écran.",
+   "poster": "demos/curseurs-agents.webp",
+   "href": "../demos/curseurs-agents/"
+  },
+  {
+   "slug": "fuji-points",
+   "court": "Fuji en texte",
+   "nom": "Animation en texte, draw(t) pure, look en filtre",
+   "d_apres": "ASCII Magic Library",
+   "description": "",
+   "fiche": "animmaster_studio-DfO_u3SO9wo",
+   "auteur": "@animmaster_studio",
+   "url": "https://www.instagram.com/p/DfO_u3SO9wo/",
+   "valeurs": [
+    "Image = draw(t), sans état",
+    "Peint une fois, bouge par-dessus",
+    "Vrais objets qui bougent, jamais de scintillement",
+    "Looks interchangeables, comme un filtre",
+    "Palette par ancres interpolées"
+   ],
+   "phrase": "Des animations en texte où chaque image est une fonction pure du temps, et où le style (points de demi-teinte, ASCII, blocs, binaire) est un filtre posé par-dessus sans toucher au dessin : 734 pièces MIT, intégrables par une balise.",
+   "poster": "demos/fuji-points.webp",
+   "href": "../demos/fuji-points/"
+  },
+  {
+   "slug": "hero-video",
+   "court": "Héros vidéo",
+   "nom": "Hero « cinématique » par une boucle vidéo",
+   "d_apres": "@janustiu",
+   "description": "",
+   "fiche": "janustiu-Da0GgfHuCRr",
+   "auteur": "@janustiu (Janus Tiu)",
+   "url": "https://www.instagram.com/p/Da0GgfHuCRr/",
+   "valeurs": [
+    "Fond vidéo en boucle",
+    "Vidéo cadrée pour le titre",
+    "Boucle lente et cyclique",
+    "Verre presque invisible",
+    "Serif d'affiche sur sans système",
+    "Nuit bleue et pétales roses"
+   ],
+   "phrase": "Un site « cinématique » sans 3D : une boucle vidéo lente, cadrée pour laisser la place du titre, posée derrière un hero en verre écrit à partir d'un prompt-gabarit à variables.",
+   "poster": "demos/hero-video.webp",
+   "href": "../demos/hero-video/"
+  },
+  {
+   "slug": "icone-calques",
+   "court": "Icône en calques",
+   "nom": "Une icône en calques, trois apparences, du verre réglé par groupe",
+   "d_apres": "@ktnr23",
+   "description": "",
+   "fiche": "ktnr23-2066431870888251403",
+   "auteur": "@ktnr23",
+   "url": "https://x.com/ktnr23/status/2066431870888251403",
+   "valeurs": [
+    "Icône en calques, pas en PNG",
+    "Trois apparences, une icône",
+    "Réglage propre à l'apparence sombre",
+    "Verre Liquid Glass réglé par groupe",
+    "Démonstration muette en 22 s"
+   ],
+   "phrase": "Une icône d'app pensée en calques SVG et finie dans Apple Icon Composer, pour qu'un seul fichier .icon rende juste en clair, en sombre et en teinté, sous Liquid Glass.",
+   "poster": "demos/icone-calques.webp",
+   "href": "../demos/icone-calques/"
+  },
+  {
+   "slug": "landing-tramee",
+   "court": "Landing tramée",
+   "nom": "Landing à listes fermées et héros tramé",
+   "d_apres": "@elayadesigns",
+   "description": "",
+   "fiche": "elayadesigns-2081325937229210107",
+   "auteur": "@elayadesigns (Elaya)",
+   "url": "https://x.com/elayadesigns/status/2081325937229210107",
+   "valeurs": [
+    "Skill de design à listes fermées",
+    "Une offre, un public, une action",
+    "Courbe unique et révélations sobres",
+    "Titre serif en dégradé blanc → gris",
+    "Héros tramé façon risographie",
+    "Héros en deux moitiés, preuve en pied"
+   ],
+   "phrase": "Une landing page dont la qualité vient d'un skill de design aux interdits mesurables (listes fermées de polices, tailles, espacements, fonds, mots), avec un héros en illustration tramée animée sur fond bleu canard.",
+   "poster": "demos/landing-tramee.webp",
+   "href": "../demos/landing-tramee/"
+  },
+  {
+   "slug": "nuage-de-grains",
+   "court": "Nuage de grains",
+   "nom": "Une image devient des grains de lumière",
+   "d_apres": "Gather de DAO",
+   "description": "",
+   "fiche": "benkaluza-Dgk7sDFtwG3",
+   "auteur": "@benkaluza",
+   "url": "https://www.instagram.com/p/Dgk7sDFtwG3/",
+   "valeurs": [
+    "Grains tirés par importance",
+    "Vol sans état, en formule",
+    "Points doux en additif",
+    "Interface d'instrument de mesure"
+   ],
+   "phrase": "Une photo devient 524 288 grains de lumière posés en relief par une carte de profondeur calculée dans le navigateur ; les grains volent d'une photo à l'autre selon une formule du temps, sans simulation, et se mélangent en additif doux sur un fond presque noir.",
+   "poster": "demos/nuage-de-grains.webp",
+   "href": "../demos/nuage-de-grains/"
+  },
+  {
+   "slug": "revelation-fluide",
+   "court": "Révélation fluide",
+   "nom": "Révélation par fluide et clip-path au défilement",
+   "d_apres": "@charles.unemployed",
+   "description": "",
+   "fiche": "charles.unemployed-DgS-GIaSB0z",
+   "auteur": "@charles.unemployed",
+   "url": "https://www.instagram.com/p/DgS-GIaSB0z/",
+   "valeurs": [
+    "Déclencheur + objet + transformation",
+    "Révélation par fluide (liquid cursor reveal)",
+    "Effets de défilement en une ligne"
+   ],
+   "phrase": "Dix effets web nommés par leur déclencheur et ce qui bouge, chacun prouvé sur un vrai site de studio, dans un format vidéo liste qui se remplit : un lexique prêt à commander à un agent de code.",
+   "poster": "demos/revelation-fluide.webp",
+   "href": "../demos/revelation-fluide/"
+  },
+  {
+   "slug": "rideau-cordes",
+   "court": "Rideau de cordes",
+   "nom": "Rideau de texte en cordes",
+   "d_apres": "@marina_uiux",
+   "description": "",
+   "fiche": "marina_uiux-DauceQpoCDA",
+   "auteur": "@marina_uiux (Marina Budarina)",
+   "url": "https://www.instagram.com/p/DauceQpoCDA/",
+   "valeurs": [
+    "Rideau de texte en cordes",
+    "Un pays, une porte, un carillon",
+    "Toile beige et ombre longue",
+    "Serif d'éditeur et monospace",
+    "Beige, brun et une couleur de toit",
+    "Objet central, texte aux coins"
+   ],
+   "phrase": "Une page par pays : un toit réaliste avec sa longue ombre et, dessous, un rideau de phrases dans la langue du pays qui pend comme un carillon et se plie au passage du curseur.",
+   "poster": "demos/rideau-cordes.webp",
+   "href": "../demos/rideau-cordes/"
+  },
+  {
+   "slug": "route-sans-fin",
+   "court": "Route sans fin",
+   "nom": "Route sans fin, dolly zoom fisheye, cinq ambiances",
+   "d_apres": "Cloud Pass de Meng To",
+   "description": "",
+   "fiche": "mengto-2125995984400654658",
+   "auteur": "@MengTo (Meng To)",
+   "url": "https://x.com/MengTo/status/2125995984400654658",
+   "valeurs": [
+    "Route infinie par recyclage",
+    "Dolly zoom fisheye au scroll",
+    "Particules et nuages liés au soleil",
+    "Cinq ambiances, un seul rouge",
+    "Titre d'affiche sur le film",
+    "Une illusion, un skill, un contrôle"
+   ],
+   "phrase": "Une balade à moto sans fin en three.js tenue par trois illusions chiffrées (route recyclée en parallaxe, dolly zoom fisheye au scroll, particules et nuages liés à la lumière), chacune publiée en skill avec un script de vérification.",
+   "poster": "demos/route-sans-fin.webp",
+   "href": "../demos/route-sans-fin/"
+  },
+  {
+   "slug": "sequence-scroll",
+   "court": "Séquence au scroll",
+   "nom": "Séquence d'images liée au scroll",
+   "d_apres": "Cindy Zhu",
+   "description": "",
+   "fiche": "cindiezhu-DasLm6opzIO",
+   "auteur": "@cindiezhu",
+   "url": "https://www.instagram.com/p/DasLm6opzIO/",
+   "valeurs": [
+    "Séquence d'images liée au scroll",
+    "Deux images aux invariants verrouillés",
+    "Trois sections compagnes"
+   ],
+   "phrase": "La séquence d'images liée au scroll façon page AirPods, produite sans 3D : deux images IA (entier / éclaté) aux invariants verrouillés, interpolées en vidéo, découpées à 30 i/s et peintes sur un canvas épinglé.",
+   "poster": "demos/sequence-scroll.webp",
+   "href": "../demos/sequence-scroll/"
+  },
+  {
+   "slug": "ticket-card",
+   "court": "Carte ticket",
+   "nom": "Carte qu'on tient",
+   "d_apres": "@elaineyustudio",
+   "description": "",
+   "fiche": "elaineyustudio-Dd_b3Nvh9vj",
+   "auteur": "@elaineyustudio",
+   "url": "https://www.instagram.com/p/Dd_b3Nvh9vj/",
+   "valeurs": [
+    "Couleurs exactes sous un vernis",
+    "Lancer avec inertie",
+    "Balancement vivant au repos",
+    "Inclinaison vers la souris",
+    "Impact physique du tampon",
+    "Monochrome cobalt, rouge réservé",
+    "Ombre peinte, pas calculée",
+    "Sons synthétisés, sans fichier"
+   ],
+   "phrase": "Une page web devient un objet qu'on tient : une carte 3D vernie qu'on lance, qui se balance au repos, et un billet qu'on tamponne avec un impact physique, du son et des lignes de vitesse manga.",
+   "poster": "demos/ticket-card.webp",
+   "href": "../demos/ticket-card/"
+  },
+  {
+   "slug": "vallee-gouache",
+   "court": "Vallée gouache",
+   "nom": "Vallée peinte à la gouache",
+   "d_apres": "Number Five Over the Valley",
+   "description": "",
+   "fiche": "coder_army9-Dgg8gQCBUwZ",
+   "auteur": "@coder_army9",
+   "url": "https://www.instagram.com/p/Dgg8gQCBUwZ/",
+   "valeurs": [
+    "Passe gouache (Kuwahara)",
+    "Éclairage en trois tons, ombres saturées",
+    "Perspective aérienne vers l'or",
+    "Monde sans fichiers",
+    "Vol sur rail avec marge"
+   ],
+   "phrase": "Un jeu de vol three.js au rendu « film d'animation peint » sans aucun fichier : géométrie, terrain, musique et sons écrits en code, style obtenu par éclairage en trois tons, texture de pinceau et filtre de Kuwahara en dernière passe.",
+   "poster": "demos/vallee-gouache.webp",
+   "href": "../demos/vallee-gouache/"
+  },
+  {
+   "slug": "vol-au-scroll",
+   "court": "Vol au scroll",
+   "nom": "Vol de caméra au scroll",
+   "d_apres": "scroll-world",
+   "description": "",
+   "fiche": "heynavtoor-2083221614595051602",
+   "auteur": "@heynavtoor",
+   "url": "https://x.com/heynavtoor/status/2083221614595051602",
+   "valeurs": [
+    "Scrub qui s'attarde au milieu",
+    "Préambule de style recopié à l'octet",
+    "Palette de marque par démo",
+    "Texte à gauche, rail à droite"
+   ],
+   "phrase": "Une landing « vol de caméra au scroll » sans coupe, fabriquée par un skill : images IA au préambule de style identique, clips image-vers-vidéo raccordés sur leurs vraies images-frontières, encodés pour la recherche et pilotés par un moteur de scrub qui ralentit au milieu de chaque scène.",
+   "poster": "demos/vol-au-scroll.webp",
+   "href": "../demos/vol-au-scroll/"
+  }
+ ]
+}

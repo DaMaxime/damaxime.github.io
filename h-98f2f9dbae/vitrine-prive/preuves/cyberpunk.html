@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cyberpunk — preuve</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Chakra+Petch:ital,wght@0,500;1,500&display=block">
+<style>
+:root{
+  --adn-bg:#EEE6EE; --adn-bg-2:#F2F2F6; --adn-electric:#3B14CC; --adn-lilac:#A8A2DE; --adn-ghost:#C9C3D6;
+  --adn-ink:#141017; --adn-label-bg:#141017; --adn-label:#F4F1C9;
+  --adn-font-display:'Unbounded','Clash Display',sans-serif;
+  --adn-font-label:'Chakra Petch','Eurostile',sans-serif;
+  --adn-bar:22px; --adn-cut:28px; --adn-hair:1.5px;
+}
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:600px;overflow:hidden;background:#000}
+.hero{position:absolute;inset:0;overflow:hidden;color:var(--adn-ink);
+  background:radial-gradient(120% 90% at 50% 40%,var(--adn-bg-2) 0 40%,var(--adn-bg) 75%)}
+/* cadres anguleux : barres épaisses à coins coupés */
+.frame{position:absolute;background:var(--adn-electric)}
+.f-left{left:0;top:70px;width:var(--adn-bar);height:300px;clip-path:polygon(0 0,100% var(--adn-cut),100% 100%,0 100%)}
+.f-top{left:30px;top:0;width:280px;height:34px;clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,34px 100%)}
+.f-top2{left:420px;top:0;width:110px;height:20px}
+.f-right{right:0;top:120px;width:26px;height:480px;clip-path:polygon(0 30px,100% 0,100% 100%,0 100%)}
+.f-bot{right:0;bottom:0;width:380px;height:26px;clip-path:polygon(40px 0,100% 0,100% 100%,0 100%)}
+.f-corner{right:26px;top:330px;width:60px;height:150px;clip-path:polygon(0 0,100% 0,100% 100%,40% 100%,0 60%);opacity:.95}
+.disc{position:absolute;right:-120px;top:-90px;width:330px;height:330px;border-radius:50%;background:var(--adn-lilac);opacity:.45}
+.disc::after{content:"";position:absolute;inset:40px;border-radius:50%;border:1px solid var(--adn-electric);opacity:.6}
+/* circuit */
+svg.circ{position:absolute;inset:0;width:100%;height:100%}
+.circ path,.circ line,.circ circle,.circ rect{fill:none;stroke:var(--adn-electric);stroke-width:1.4}
+.circ .dot{fill:var(--adn-electric);stroke:none}
+.circ .thin{stroke-width:.8;opacity:.55}
+/* titre */
+.title{position:absolute;left:180px;top:232px}
+.title h1{font:800 50px/.92 var(--adn-font-display);letter-spacing:-.045em}
+.title h1 span{display:block;padding-left:118px}
+.title .ghost{position:absolute;left:150px;top:96px;font:700 30px/.9 var(--adn-font-display);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px var(--adn-ghost);text-align:right}
+.title small{position:absolute;left:0;top:58px;font:500 italic 12px/1 var(--adn-font-label);color:var(--adn-electric)}
+.title .arrow{position:absolute;left:-6px;top:70px;width:110px;height:2px;background:var(--adn-electric)}
+.title .arrow::after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left:8px solid var(--adn-electric)}
+.rule{position:absolute;left:520px;top:280px;width:340px;height:13px;background:var(--adn-ink)}
+.rule::before{content:"";position:absolute;left:-16px;top:0;width:4px;height:13px;background:var(--adn-ink);box-shadow:-7px 0 0 var(--adn-ink)}
+/* étiquettes */
+.lab{position:absolute;font:500 italic 10px/1 var(--adn-font-label);background:var(--adn-label-bg);color:var(--adn-label);padding:2px 5px;letter-spacing:.02em;white-space:nowrap}
+.box{position:absolute;border:var(--adn-hair) solid var(--adn-electric)}
+.plus{position:absolute;font:300 26px/1 sans-serif;color:var(--adn-ink)}
+.star{position:absolute;color:var(--adn-ink);font-size:24px;line-height:1}
+.code{position:absolute;font:500 10px/1.1 var(--adn-font-label);color:var(--adn-ink);letter-spacing:.04em}
+.bars{position:absolute;right:56px;top:286px;width:46px;height:20px;background:repeating-linear-gradient(0deg,var(--adn-ink) 0 2px,transparent 2px 4px)}
+.barcode{position:absolute;right:60px;bottom:40px;font:800 26px/1 var(--adn-font-display);letter-spacing:-.06em;color:var(--adn-ink)}
+.cta{position:absolute;left:52px;bottom:52px;display:flex;align-items:center;gap:10px;font:500 13px/1 var(--adn-font-label);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--adn-electric);padding:11px 22px 11px 16px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));border:0}
+.cta:hover{background:var(--adn-ink)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:multiply;
+  background:repeating-linear-gradient(0deg,#3B14CC 0 1px,transparent 1px 3px)}
+@media (max-width:480px){
+body{width:auto;height:auto;overflow:visible}
+.hero{position:relative;inset:auto;height:812px}
+svg.circ{inset:auto;left:0;top:140px;width:900px;height:600px}
+.f-top{width:240px}
+.f-top2{left:auto;right:0;width:44px}
+.f-right{top:150px;height:400px}
+.f-bot{width:250px}
+.f-corner{display:none}
+.title{left:24px;top:196px}
+.title h1{font-size:44px}
+.title h1 span{padding-left:108px}
+.title .ghost{left:100px;top:84px}
+.title small{top:52px;font-size:13px}
+.title .arrow{top:68px;width:96px}
+.rule{left:40px;top:358px;width:calc(100% - 96px)}
+.bars{right:40px;top:384px}
+.code{right:96px!important;top:344px!important}
+.lab{font-size:12px!important}
+.box[style*="left:536px"]{left:150px!important;top:84px!important;width:186px!important;height:60px!important}
+.lab[style*="top:206px"]{left:162px!important;top:92px!important}
+.lab[style*="top:222px"]{left:214px!important;top:116px!important}
+.box[style*="left:500px"]{left:36px!important;top:414px!important;width:300px!important;height:92px!important}
+.lab[style*="top:438px"]{left:48px!important;top:424px!important}
+.lab[style*="top:454px"]{left:48px!important;top:446px!important}
+.lab[style*="top:486px"]{left:48px!important;top:476px!important}
+.lab[style*="top:514px"]{left:auto!important;right:30px;top:518px!important}
+.box[style*="left:20px"]{left:20px!important;top:574px!important;width:170px!important;height:72px!important}
+.lab[style*="top:410px"]{left:56px!important;top:582px!important}
+.lab[style*="top:426px"]{left:90px!important;top:602px!important}
+.lab[style*="top:442px"]{left:32px!important;top:622px!important}
+.star[style*="left:150px"]{left:300px!important;top:176px!important}
+.star[style*="left:520px"]{left:270px!important;top:378px!important}
+.plus[style*="left:528px"]{left:120px!important;top:60px!important}
+.plus[style*="left:690px"]{left:300px!important;top:560px!important}
+.cta{left:24px;bottom:72px;min-height:48px;padding:0 22px 0 18px;font-size:14px}
+.barcode{right:40px;bottom:140px}
+}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FAFAF7'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%230D1017' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='7' r='3.2' fill='%230D1017'/%3E%3C/svg%3E"></head>
+<body>
+<section class="hero">
+  <div class="disc"></div>
+  <svg class="circ" viewBox="0 0 900 600">
+    <!-- lignes de circuit : segments à 0° et 45°, terminés par des points -->
+    <path d="M22 140 H120 L150 110 H330"/><circle class="dot" cx="330" cy="110" r="3.5"/>
+    <path d="M60 60 H230"/><path d="M230 60 L260 30 H420"/>
+    <path d="M520 20 V60 H640 L670 90 H760"/><rect x="556" y="52" width="10" height="10" class="dot"/>
+    <path d="M330 110 L360 140 H455"/>
+    <path d="M20 470 H140 L190 420 H300"/><circle class="dot" cx="300" cy="420" r="3.5"/>
+    <path d="M610 520 H760 L790 490 H874"/><path d="M380 560 H600 L620 540"/>
+    <path class="thin" d="M480 170 H800"/><path class="thin" d="M520 360 H700 L720 380 H874"/>
+    <!-- HUD circulaire bas gauche -->
+    <g transform="translate(70 500)"><circle r="40"/><circle r="70" class="thin"/><circle r="120" class="thin"/><circle r="190" class="thin"/>
+      <circle r="10" class="dot" style="opacity:.35"/><path d="M0 0 L150 -120"/><circle class="dot" cx="150" cy="-120" r="4"/><circle class="dot" cx="105" cy="-84" r="3"/><circle class="dot" cx="60" cy="-48" r="5"/></g>
+    <path d="M0 330 H170"/><path d="M60 330 V350"/>
+  </svg>
+  <div class="frame f-left"></div><div class="frame f-top"></div><div class="frame f-top2"></div>
+  <div class="frame f-right"></div><div class="frame f-bot"></div><div class="frame f-corner"></div>
+
+  <span class="star" style="left:150px;top:220px">✦</span><span class="star" style="left:520px;top:340px;font-size:18px">✧✦</span>
+  <span class="plus" style="left:528px;top:180px">+</span><span class="plus" style="left:690px;top:420px">+</span>
+
+  <div class="box" style="left:536px;top:200px;width:120px;height:46px"></div>
+  <span class="lab" style="left:560px;top:206px">when you finally</span><span class="lab" style="left:600px;top:222px">saw it comin'</span>
+
+  <div class="title"><small>galaxium &amp; more</small><span class="arrow"></span>
+    <h1>drowned<span>static</span></h1><div class="ghost">drowned<br>static</div></div>
+  <div class="rule"></div><div class="bars"></div><span class="code" style="right:110px;top:270px">_B42 ⌗</span>
+
+  <div class="box" style="left:20px;top:400px;width:150px;height:62px"></div>
+  <span class="lab" style="left:60px;top:410px">passed you by</span><span class="lab" style="left:95px;top:426px">and left your</span><span class="lab" style="left:40px;top:442px">signal drowned</span>
+
+  <div class="box" style="left:500px;top:430px;width:200px;height:72px"></div>
+  <span class="lab" style="left:510px;top:438px">"drowned"</span><span class="lab" style="left:510px;top:454px">22 tracks</span><span class="lab" style="left:510px;top:486px;font-size:7px">pressure from orbit — a lyric video series</span>
+  <span class="lab" style="left:560px;top:514px">music: when you find me — glenka</span>
+  <button class="cta">Play transmission ▸</button>
+  <span class="barcode">XX◇✕XX</span>
+</section>
+</body></html>

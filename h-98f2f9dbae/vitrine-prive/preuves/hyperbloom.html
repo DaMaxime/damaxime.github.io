@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Raleway:wght@400;500&display=block" rel="stylesheet">
+<style>
+:root{--ground:#F2CDBB;--blush:#E3A597;--flame:#E54D30;--moss:#0F3D33;--haze:#887B99;--lilac:#DAC7E9;--navy:#1C2D6A;--cobalt:#4158A2;--scarlet:#D9212D;--cream:#EFDEC5;--core:#E0189A;--ink:#141110;--blur:70px;--grain:.4;--f-display:'Unbounded',sans-serif;--f-text:'Raleway',sans-serif}
+*{margin:0;box-sizing:border-box}body{width:900px;height:600px;overflow:hidden;background:var(--ground)}
+.hero{position:relative;width:900px;height:600px;overflow:hidden;background:var(--ground);isolation:isolate}
+.blob{position:absolute;border-radius:50%;filter:blur(var(--blur));z-index:-1}
+.hero::after{content:"";position:absolute;inset:0;opacity:var(--grain);mix-blend-mode:overlay;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.type{position:absolute;left:52px;top:70px;color:var(--ink)}
+h1{font:800 46px/.92 var(--f-display);letter-spacing:-.01em;text-transform:uppercase}
+.addr{font:400 15px/1.2 var(--f-text);text-transform:uppercase;margin-top:16px;font-variant-numeric:oldstyle-nums}
+.claim{position:absolute;left:52px;top:330px;font:800 24px/1.1 var(--f-display);text-transform:uppercase}
+.date{position:absolute;left:52px;bottom:48px;font:400 18px/1.15 var(--f-text);text-transform:uppercase}
+.aura{position:absolute;right:70px;top:110px;width:300px;height:380px}
+</style><title>Preuve du style Hyperbloom, Herbier</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FAFAF7'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%230D1017' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='7' r='3.2' fill='%230D1017'/%3E%3C/svg%3E"><script>(function(){var f=function(){document.documentElement.style.zoom=innerWidth<900?innerWidth/900:""};f();addEventListener("resize",f)})()</script></head><body><div class="hero">
+<div class="blob" style="left:-120px;top:120px;width:360px;height:300px;background:var(--moss)"></div>
+<div class="blob" style="left:60px;top:-60px;width:320px;height:260px;background:var(--haze)"></div>
+<div class="blob" style="left:120px;top:330px;width:420px;height:300px;background:var(--flame)"></div>
+<div class="blob" style="left:420px;top:420px;width:380px;height:260px;background:var(--blush)"></div>
+<div class="blob" style="left:380px;top:-80px;width:300px;height:240px;background:var(--blush)"></div>
+<div class="type"><h1>Nuit des<br>fleurs lentes</h1><p class="addr">Serre du parc, allée 9<br>69006 Lyon</p></div>
+<div class="claim">Moins vite.<br>Plus près.</div>
+<div class="date">Samedi 21 mars<br>19:00 – 23:00</div>
+<svg class="aura" viewBox="0 0 300 380"><defs>
+<filter id="a" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+<path id="petal" d="M150 40 C210 30 250 90 230 140 C290 150 300 230 240 250 C260 310 200 350 160 310 C120 360 50 320 70 260 C10 250 0 170 60 150 C40 90 100 30 150 40Z"/></defs>
+<g filter="url(#a)">
+<use href="#petal" fill="var(--navy)" transform="translate(150 190) scale(1.05) translate(-150 -190)"/>
+<use href="#petal" fill="var(--cobalt)" transform="translate(150 190) scale(.9) translate(-150 -190)"/>
+<use href="#petal" fill="var(--cream)" transform="translate(150 190) scale(.74) translate(-150 -190)"/>
+<use href="#petal" fill="var(--scarlet)" transform="translate(150 190) scale(.55) translate(-150 -190)"/>
+<circle cx="150" cy="185" r="16" fill="var(--core)"/></g></svg>
+</div></body></html>

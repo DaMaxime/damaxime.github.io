@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ethereal — preuve</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&display=block">
+<style>
+:root{
+  --adn-void:#1C1D1A; --adn-leaf-deep:#243020; --adn-leaf:#4C633F; --adn-leaf-lit:#88996F; --adn-moss:#9CAC6B; --adn-halo:#CDD775;
+  --adn-light:#FFFFE8; --adn-path:#5C8987; --adn-mist:#BBC9A8; --adn-text:#F1F6E8;
+  --adn-font-display:'Fraunces','GT Super Display',serif;
+  --adn-center-x:50%; --adn-center-y:44%;
+}
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:600px;overflow:hidden;background:#000}
+.hero{position:absolute;inset:0;overflow:hidden;background:var(--adn-void)}
+/* sol clair qui part du centre */
+.path{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 100%,var(--adn-path) 0%,#456E66 40%,transparent 75%)}
+/* stries de mouvement radiales (zoom vers la lumière) */
+.rays{position:absolute;inset:-20%;
+  background:repeating-conic-gradient(from 0deg at var(--adn-center-x) var(--adn-center-y),rgba(205,215,117,.0) 0deg 1.3deg,rgba(225,235,170,.55) 1.5deg 1.8deg,rgba(205,215,117,0) 2.2deg 3.1deg,rgba(150,190,120,.35) 3.3deg 3.5deg,rgba(0,0,0,0) 3.8deg 5.2deg);
+  -webkit-mask:radial-gradient(closest-side at var(--adn-center-x) var(--adn-center-y),transparent 14%,#000 26%,#000 55%,transparent 95%);filter:blur(1.2px)}
+.rays.b{transform:rotate(1.7deg);opacity:.6;filter:blur(3px)}
+/* feuillage : taches sombres floues aux bords, quelques feuilles éclairées */
+.leaves{position:absolute;inset:0;filter:blur(2px)}
+.leaves i{position:absolute;border-radius:50% 46% 54% 50%/60% 50% 50% 40%;background:radial-gradient(circle at 35% 30%,var(--adn-leaf-lit),var(--adn-leaf) 35%,var(--adn-leaf-deep) 75%)}
+.leaves.dark i{background:radial-gradient(circle,#2A3424,#141712 70%)}
+/* ouverture de lumière */
+.glow{position:absolute;left:var(--adn-center-x);top:var(--adn-center-y);width:520px;height:340px;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,var(--adn-light) 0 30%,rgba(240,248,200,.92) 38%,rgba(205,215,117,.55) 55%,rgba(156,172,107,.2) 75%,transparent 100%)}
+.core{position:absolute;left:var(--adn-center-x);top:var(--adn-center-y);width:150px;height:92px;transform:translate(-50%,-50%);border-radius:46%;background:var(--adn-light);filter:blur(5px);box-shadow:0 0 40px 20px rgba(255,255,232,.8)}
+.who{position:absolute;left:441px;top:232px;width:18px;height:62px}
+/* aberration chromatique sur quelques stries de bord */
+.ab{position:absolute;height:3px;border-radius:3px;filter:blur(1.5px);opacity:.75}
+.title{position:absolute;left:0;right:0;top:61%;text-align:center;color:var(--adn-text)}
+.title h1{font-family:var(--adn-font-display);font-weight:600;font-size:52px;line-height:.98;letter-spacing:-.025em;font-variation-settings:'opsz' 144,'SOFT' 0;text-shadow:0 0 18px rgba(255,255,232,.35)}
+.cta{margin-top:22px;display:inline-block;font:500 13px/1 var(--adn-font-display);font-variation-settings:'opsz' 9;letter-spacing:.06em;color:var(--adn-text);border:1px solid rgba(241,246,232,.6);border-radius:999px;padding:10px 22px;background:rgba(241,246,232,.08);backdrop-filter:blur(6px)}
+.cta:hover{background:rgba(241,246,232,.9);color:var(--adn-void)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 70% at 50% 44%,transparent 42%,rgba(8,10,6,.72))}
+@media (max-width:480px){
+body{width:auto;height:auto;overflow:visible}
+.hero{position:relative;inset:auto;height:100vh;min-height:560px}
+#c{width:100%;height:100%;object-fit:cover;object-position:50% 44%}
+.who{left:50%;top:38.67%;width:3vh;height:10.33%;transform:translateX(-50%)}
+.title{top:auto;bottom:11%;padding:0 20px}
+.title h1{font-size:50px}
+.cta{margin-top:26px;font-size:14px;padding:15px 28px}
+}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FAFAF7'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%230D1017' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='7' r='3.2' fill='%230D1017'/%3E%3C/svg%3E"></head>
+<body>
+<section class="hero">
+  <canvas id="c" width="900" height="600" style="position:absolute;inset:0"></canvas>
+  <svg class="who" viewBox="0 0 18 62"><circle cx="9" cy="6" r="4.6" fill="#1E2418"/><path d="M4 12 Q9 10 14 12 L15 34 L12 36 L11 60 L8 60 L7 36 L3 34Z" fill="#1E2418"/></svg>
+  <div class="title"><h1>Follow the<br>slow light</h1><span class="cta">Begin the walk</span></div>
+  <div class="grain"></div><div class="vig"></div>
+</section>
+<script>
+// Rendu « tunnel de feuillage » : feuilles aléatoires puis flou de zoom radial vers la lumière.
+const c=document.getElementById('c'),x=c.getContext('2d'),W=900,H=600,cx=450,cy=264;
+let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+x.fillStyle='#1C1D1A';x.fillRect(0,0,W,H);
+let g=x.createRadialGradient(cx,H+80,40,cx,H,420);g.addColorStop(0,'#6E9C96');g.addColorStop(.5,'#4F7B74');g.addColorStop(1,'rgba(40,60,50,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+const greens=['#141712','#1D251B','#242D1F','#343F29','#4C633F','#56653E','#6D8E79','#88996F','#9CAC6B'];
+for(let i=0;i<2600;i++){let px=r()*W,py=r()*H;const dx=(px-cx)/W,dy=(py-cy)/H,d=Math.hypot(dx*1.3,dy*1.6);if(d<.2||(py>cy+60&&Math.abs(px-cx)<160+ (py-cy)*0.9&&r()<.85))continue;
+ const s=4+r()*26*(d+.3);x.save();x.translate(px,py);x.rotate(r()*Math.PI);x.globalAlpha=.85+r()*.15;
+ const k=Math.min(greens.length-1,Math.floor(r()*r()*r()*greens.length*1.6+ (d<.32?3:0)));x.fillStyle=greens[k];x.beginPath();x.ellipse(0,0,s,s*.55,0,0,7);x.fill();
+ if(r()<.12){x.fillStyle='#E2F3CF';x.globalAlpha=.7;x.beginPath();x.ellipse(s*.2,-s*.1,s*.25,s*.12,0,0,7);x.fill();}x.restore();}
+// flou de zoom : superposer des copies agrandies depuis le centre
+const o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(c,0,0);
+const N=26;for(let i=1;i<=N;i++){const k=1+i*.022;x.globalAlpha=.16;x.setTransform(k,0,0,k,cx*(1-k),cy*(1-k));x.drawImage(o,0,0);}
+x.setTransform(1,0,0,1,0,0);x.globalAlpha=.28;x.drawImage(o,0,0);x.globalAlpha=1;
+// stries lumineuses irrégulières
+x.globalCompositeOperation='lighter';
+for(let i=0;i<140;i++){const a=r()*Math.PI*2,r0=90+r()*120,r1=r0+40+r()*260;x.strokeStyle=r()<.5?'rgba(225,235,170,.2)':'rgba(170,205,140,.12)';x.lineWidth=.6+r()*1.8;
+ x.beginPath();x.moveTo(cx+Math.cos(a)*r0*1.4,cy+Math.sin(a)*r0);x.lineTo(cx+Math.cos(a)*r1*1.4,cy+Math.sin(a)*r1);x.stroke();}
+// ouverture de lumière
+g=x.createRadialGradient(cx,cy,10,cx,cy,230);g.addColorStop(0,'rgba(255,255,232,1)');g.addColorStop(.28,'rgba(255,255,225,.95)');g.addColorStop(.45,'rgba(205,215,117,.55)');g.addColorStop(.75,'rgba(120,150,80,.15)');g.addColorStop(1,'rgba(0,0,0,0)');
+x.setTransform(1.45,0,0,1,cx*(1-1.45),0);x.fillStyle=g;x.fillRect(0,0,W*2,H);x.setTransform(1,0,0,1,0,0);
+// aberration chromatique sur quelques stries de bord
+for(let i=0;i<14;i++){const a=r()*Math.PI*2,r0=260+r()*80,r1=r0+80+r()*120;for(const [col,off] of [['rgba(230,60,70,.5)',0],['rgba(70,160,240,.5)',3]]){x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(cx+Math.cos(a)*r0*1.4+off,cy+Math.sin(a)*r0);x.lineTo(cx+Math.cos(a)*r1*1.4+off,cy+Math.sin(a)*r1);x.stroke();}}
+x.globalCompositeOperation='source-over';
+</script>
+</body></html>

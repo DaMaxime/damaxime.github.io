@@ -1,4 +1,4 @@
-// Vitrine de l'Herbier : mise à l'échelle des preuves, démos à la demande, vidéos qui ne jouent qu'à l'écran, copier, couches.
+// Vitrine de l'Herbier : preuves à l'échelle, démos à la demande, vidéos qui ne jouent qu'à l'écran, copier, couches, calque du gabarit.
 (() => {
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -6,7 +6,7 @@
   const ro = new ResizeObserver((es) => es.forEach(({ target: p }) => p.style.setProperty('--s', p.clientWidth / +p.dataset.w)));
   document.querySelectorAll('.proof').forEach((p) => ro.observe(p));
   const setDev = (wrap, dev) => {
-    const p = wrap.parentElement.querySelector('.proof');
+    const p = wrap.closest('figure, .slot').querySelector('.proof');
     const [w, h] = dev.split('x').map(Number);
     const f = p.querySelector('iframe');
     p.dataset.w = w; p.dataset.h = h; f.width = w; f.height = h;
@@ -20,7 +20,7 @@
     if (tel && matchMedia('(max-width: 640px)').matches) setDev(wrap, '375x812');
   });
 
-  // Démos : chargées seulement quand on les lance.
+  // Démos : chargées seulement quand on les lance, sur place.
   document.querySelectorAll('.stage .play').forEach((b) => b.addEventListener('click', () => {
     const s = b.closest('.stage');
     const f = document.createElement('iframe');
@@ -53,14 +53,23 @@
     svg.querySelectorAll(`.ly[data-c="${b.dataset.ly}"]`).forEach((l) => l.classList.toggle('off', !on));
   }));
 
-  // Bandeau d'images : deux boutons pour la souris (le doigt et le pavé tactile glissent déjà).
-  document.querySelectorAll('.strip-nav').forEach((n) => {
-    const st = document.getElementById(n.dataset.for); if (!st) return;
-    const [prev, next] = n.querySelectorAll('button');
-    const maj = () => { prev.disabled = st.scrollLeft < 4; next.disabled = st.scrollLeft + st.clientWidth > st.scrollWidth - 4; };
-    n.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) st.scrollBy({ left: +b.dataset.d * st.clientWidth * .8, behavior: calme.matches ? 'auto' : 'smooth' }); });
-    st.addEventListener('scroll', maj, { passive: true }); maj();
-  });
+  // Calque : le gabarit mesuré se pose sur l'original (même format, au pixel près).
+  document.querySelectorAll('[data-calque-btn]').forEach((b) => b.addEventListener('click', () => {
+    const c = b.closest('figure').querySelector('[data-calque]');
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on);
+    b.textContent = on ? 'Retirer le gabarit' : 'Poser le gabarit';
+    c.classList.toggle('on', on);
+  }));
+
+  // Sections : montent une fois, en entrant à l'écran. Sans JS ou avec le mouvement réduit, elles sont déjà là.
+  if (!calme.matches && 'IntersectionObserver' in window) {
+    const els = [...document.querySelectorAll('main > .slot, main > .fam, main > .som, main > .blk, .gz-s, .pn')];
+    const vu = new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on }) => { if (on) { t.classList.add('vu'); vu.unobserve(t); } }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach((t) => { if (t.getBoundingClientRect().top < innerHeight) t.classList.add('vu'); else vu.observe(t); });
+    document.documentElement.classList.add('rv');
+    addEventListener('beforeprint', () => els.forEach((t) => t.classList.add('vu')));
+  }
 
   // Menu : se ferme avec Échap ou en touchant ailleurs.
   const menu = document.querySelector('.menu');
