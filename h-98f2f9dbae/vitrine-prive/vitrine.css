@@ -223,11 +223,13 @@ figcaption .why { font-size: var(--fs-s); margin: 6px 0 0; }
 .som-h + .som-g { border-top: 0; padding-top: 0; }
 .som-g h3 { margin: 2px 0 0; font-size: 12px; }
 .som-g h3 a { color: var(--fg); text-decoration: none; min-height: 44px; display: inline-flex; align-items: flex-start; }
-.tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 20px 12px; }
+.tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px 12px; }
 .tuiles.larges { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .tuiles a { display: block; text-decoration: none; }
 .tm { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: var(--well-c); }
 .tm img { width: 100%; height: 100%; object-fit: contain; transition: transform var(--d2) var(--e-out); }
+/* image portrait dans une tuile 4/3 : cadrage par défaut vers le haut (sujet, visage) */
+.tm img.po { object-fit: cover; object-position: 50% 20%; }
 .tm img.px { object-fit: cover; image-rendering: pixelated; }
 .tm.sch { display: grid; place-items: center; padding: 10px; background: #143C7D; }
 .tm.sch .schema { width: auto; height: 100%; max-width: 100%; }
@@ -248,9 +250,6 @@ figcaption .why { font-size: var(--fs-s); margin: 6px 0 0; }
 .cards { list-style: none; margin: 0; padding: 0 var(--pad); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 3vw, 48px) 12px; }
 @media (min-width: 1200px) {
   .cards { grid-template-columns: repeat(4, 1fr); column-gap: var(--gap); }
-  .cards.r2 > li:nth-last-child(-n + 2) { grid-column: span 2; }
-  .cards.r2 > li:nth-last-child(-n + 2) .card-m { aspect-ratio: auto; height: calc((100cqi - 3 * var(--gap)) / 4 * 3 / 4); }
-  .cards.r2 { container-type: inline-size; }
 }
 .card { scroll-margin-top: 76px; min-width: 0; }
 .card a { display: block; text-decoration: none; border-radius: 4px; }
@@ -569,7 +568,6 @@ details[open] summary { margin-bottom: 8px; }
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover, .menu nav a:hover, .roue:hover { text-decoration: underline; }
   html.miel-on [data-miel]:hover, html.miel-on [data-miel]:hover * { color: var(--miel-on); text-decoration-color: var(--miel-on); transition: color .15s .06s; }
-  html.miel-on .card a[data-miel]:hover * { color: var(--fg); }
   .jumpf a:hover, .jump a:hover { border-color: var(--fg); }
   .card a:hover .rec { opacity: 1; }
   .bande a:hover img, .tuiles a:hover .tm img { transform: scale(1.04); }
