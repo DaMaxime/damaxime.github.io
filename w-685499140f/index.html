@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Artefact : publier index.html, regles.js, exemple.js, app.js, puis déclarer
+     capabilities = {sample:{}, db:{}, user:{}, downloads:true}. Sans elles, la page marche sans Arsène. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>wekepia</title>
+<meta name="claude:search" content="Un atelier de candidature pour étudiants et jeunes diplômés : on discute avec Arsène, on écrit et relit son CV ligne par ligne selon la méthode de Harvard, on choisit une mise en page A4 et on écrit sa lettre de motivation. Page sobre, noir sur blanc, champs soulignés, aperçu A4 à l'échelle. Proche d'un éditeur de CV en ligne ou d'un générateur de lettre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#151412);--ink:light-dark(#1C1B18,#ECE9E2);--gris:light-dark(#6B675E,#A39E93);--filet:light-dark(#D9D6CE,#3A3833);--doux:light-dark(#F6F5F1,#1E1D1A);--table:light-dark(#EFEDE8,#0E0E0D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* ---------- haut de page ---------- */
+.haut{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--filet);display:flex;align-items:center;gap:28px;padding:0 24px;min-height:56px;flex-wrap:wrap}
+.marque{font-size:20px;font-weight:500;letter-spacing:-.01em;text-decoration:none}
+.nav{display:flex;gap:22px;flex-wrap:wrap}
+.nav a{text-decoration:none;padding:16px 0 14px;border-bottom:2px solid transparent;color:var(--gris)}
+.nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+.nav a:hover{color:var(--ink)}
+.etat{margin-left:auto;color:var(--gris);font-size:13px}
+
+/* ---------- champs ---------- */
+label{display:block;font-size:13px;color:var(--gris);margin:0 0 2px}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=date],input:not([type]),textarea,select{width:100%;background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:6px 0 5px;font-size:16px;min-height:40px}
+textarea{resize:vertical;line-height:1.45;display:block}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 10px) 55%,calc(100% - 5px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:22px}
+input:focus,textarea:focus,select:focus{outline:none;border-bottom-width:2px;padding-bottom:4px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
+.champ{margin:0 0 14px}
+.deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}
+.aide{color:var(--gris);font-size:13px;margin:4px 0 12px}
+
+/* ---------- boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;border-radius:0}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.lien{background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink)}
+a.lien{display:inline-flex;align-items:center}
+.lien.discret{color:var(--gris)}
+.lien:disabled{color:var(--gris);text-decoration:none;cursor:not-allowed}
+.icone{background:none;border:0;min-width:36px;min-height:36px;cursor:pointer;color:var(--gris);font-size:16px}
+.icone:hover{color:var(--ink)}
+.rang{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+
+/* ---------- vues ---------- */
+main{padding:0 24px 64px}
+h1.vue{font-size:28px;font-weight:400;letter-spacing:-.01em;margin:28px 0 4px;line-height:1.15}
+.sous{color:var(--gris);margin:0 0 20px;max-width:62ch}
+
+/* ---------- discussion ---------- */
+.fil{max-width:640px;margin:0 auto}
+.messages{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:18px}
+.msg{max-width:88%}
+.msg .qui{font-size:13px;color:var(--gris);display:block;margin-bottom:2px}
+.msg p{margin:0;white-space:pre-line}
+.msg.moi{justify-self:end;text-align:right}
+.msg.moi p{border-right:2px solid var(--ink);padding-right:10px}
+.msg .suite{margin-top:6px}
+.exemple-note{color:var(--gris);font-size:13px;border-top:1px solid var(--filet);padding-top:12px;margin-top:8px}
+.saisie{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:28px;position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px}
+.attente{color:var(--gris)}
+
+/* ---------- atelier ---------- */
+.atelier{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:start}
+.onglets{display:flex;gap:20px;border-bottom:1px solid var(--filet);margin:0 0 18px;flex-wrap:wrap}
+.onglets button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 0 8px;min-height:44px;cursor:pointer;color:var(--gris)}
+.onglets button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.rubrique{border:0;border-top:1px solid var(--ink);padding:10px 0 4px;margin:0 0 22px}
+.rubrique>.rtete{display:flex;align-items:end;gap:8px}
+.rubrique>.rtete .champ{flex:1;margin:0}
+.rubrique>.rtete input{font-size:18px}
+.entree{border-left:1px solid var(--filet);padding:4px 0 2px 14px;margin:14px 0 18px}
+.etete{display:flex;justify-content:space-between;align-items:center;color:var(--gris);font-size:13px}
+.puce{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:6px;align-items:start;margin:4px 0}
+.puce::before{content:"–";color:var(--gris);padding-top:9px}
+.puce textarea{min-height:40px}
+.puce .outils{display:flex}
+.puce.marquee textarea{border-bottom-style:dashed}
+.ajout{display:flex;gap:10px;align-items:end;margin-top:8px;flex-wrap:wrap}
+.ajout select{width:auto;min-width:180px}
+
+.dispos{display:grid;gap:2px;margin:0 0 18px}
+.dispo{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--filet);cursor:pointer}
+.dispo input{margin:4px 0 0;accent-color:var(--ink);width:16px;height:16px}
+.dispo b{font-weight:500}
+.dispo span{display:block;color:var(--gris);font-size:13px}
+.couleurs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.couleurs label{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px;margin:0;min-height:36px;cursor:pointer}
+.couleurs input[type=radio]{accent-color:var(--ink)}
+.pastille{width:14px;height:14px;display:inline-block;border:1px solid var(--filet)}
+.ordre{list-style:none;padding:0;margin:0 0 14px}
+.ordre li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--filet);min-height:40px}
+.reglage{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;align-items:end}
+.reglage output{font-size:14px;text-align:right;padding-bottom:8px}
+
+.remarques{list-style:none;padding:0;margin:0}
+.remarques li{border-bottom:1px solid var(--filet);padding:12px 0}
+.remarques .regle{display:block}
+.remarques q{display:block;color:var(--gris);font-size:14px;margin:4px 0 2px;quotes:"« " " »"}
+.remarques .conseil .regle{color:var(--gris)}
+.proposition{margin:8px 0 0;padding:8px 0 8px 12px;border-left:2px solid var(--ink)}
+.proposition p{margin:0 0 6px}
+.verbes summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.verbes dl{margin:0;columns:2 220px;column-gap:28px}
+.verbes dt{font-weight:500;margin-top:8px;break-after:avoid}
+.verbes dd{margin:0 0 6px;color:var(--gris);font-size:14px}
+
+/* ---------- aperçu ---------- */
+.apercu{position:sticky;top:76px}
+.apercu-tete{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.statut{font-size:14px}
+.statut.trop{font-weight:600}
+.table{background:var(--table);padding:18px;overflow:hidden}
+.feuille{transform-origin:top left;width:210mm;box-shadow:0 1px 3px rgba(0,0,0,.18);position:relative;background:#fff}
+.fin-page{position:absolute;left:0;right:0;border-top:1px dashed #6B675E;pointer-events:none}
+.fin-page span{position:absolute;right:4mm;top:1mm;font:9pt "Helvetica Neue",Arial,sans-serif;color:#6B675E;background:#fff;padding:0 4px}
+.vue-mobile{display:none}
+
+/* ---------- lettres ---------- */
+.porte{margin:6px 0 16px}
+.porte li{border-bottom:1px solid var(--filet);padding:12px 0}
+.porte q{display:block;quotes:"« " " »";margin-bottom:4px}
+.porte .manque{color:var(--gris);font-size:14px}
+.verifs{list-style:none;padding:0;margin:0 0 16px}
+.verifs li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--filet);font-size:14px}
+.verifs .ok{color:var(--gris)}
+.bloque{font-size:14px;margin:8px 0 0}
+.dialogue{border-top:1px solid var(--ink);padding:12px 0;margin:12px 0}
+
+/* ---------- candidatures ---------- */
+.c-bloc{margin:0 0 18px}
+.c-h2{font-size:18px;font-weight:400;margin:0 0 6px}
+.c-rappels{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+.c-rappels li{padding:6px 0;border-bottom:1px solid var(--filet);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.c-outils{justify-content:space-between;border-bottom:1px solid var(--filet);padding-bottom:10px;margin-bottom:6px}
+.c-tri{display:flex;align-items:center;gap:10px}.c-tri label{margin:0;white-space:nowrap}.c-tri select{width:auto;min-width:190px}
+.c-table{width:100%;border-collapse:collapse}
+.c-table th{text-align:left;font-weight:400;color:var(--gris);font-size:13px;padding:10px 12px 6px 0;border-bottom:1px solid var(--ink)}
+.c-table td{padding:6px 12px 6px 0;border-bottom:1px solid var(--filet);vertical-align:middle}
+.c-table select,.c-items select{min-height:36px;font-size:15px;width:auto;min-width:150px}
+.c-nom{text-align:left;font-weight:500}
+.c-groupe{border-top:1px solid var(--ink);padding:10px 0 4px;margin:0 0 10px}
+.c-items{list-style:none;padding:0;margin:0}
+.c-items li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto auto;gap:4px 16px;align-items:center;border-bottom:1px solid var(--filet);padding:2px 0}
+.c-items .aide{margin:0}
+.c-fiche{max-width:760px}
+.c-titre{font-size:22px;font-weight:400;margin:6px 0 14px}
+.c-histo{margin:6px 0 0;padding-left:18px;font-size:14px}
+.c-docs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;border-top:1px solid var(--ink);padding-top:10px}
+.c-doc{font-size:13px;color:var(--gris)}.c-docs p{margin:2px 0 0}
+.c-lien a{overflow-wrap:anywhere}
+
+@media (max-width:900px){
+  main{padding:0 16px 56px}
+  .haut{padding:0 16px;gap:4px 20px}
+  .etat{display:none}
+  .atelier{grid-template-columns:minmax(0,1fr);gap:0}
+  .apercu{position:static}
+  .vue-mobile{display:inline-flex}
+  .atelier[data-mobile=edition] .apercu{display:none}
+  .atelier[data-mobile=apercu] .edition{display:none}
+  .table{padding:10px}
+  .deux,.trois{grid-template-columns:minmax(0,1fr)}
+  h1.vue{font-size:24px}
+  .c-table thead{display:none}.c-table tr{display:grid;padding:8px 0;border-bottom:1px solid var(--filet)}
+  .c-table td{display:flow-root;border:0;padding:2px 0 2px 8.5em}
+  .c-table td:empty{display:none}
+  .c-table td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--gris);font-size:13px;padding-top:3px}
+  .c-items li{grid-template-columns:minmax(0,1fr);padding:8px 0}
+  .c-docs{grid-template-columns:minmax(0,1fr)}
+  .c-tri select{min-width:0}
+}
+@media (prefers-reduced-motion:no-preference){.messages .msg{animation:fondu .4s ease-out}@keyframes fondu{from{opacity:0}to{opacity:1}}}
+
+/* ---------- impression : seul le document s'imprime ---------- */
+#impression{display:none}
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff!important;color:#000}
+  body>*:not(#impression){display:none!important}
+  #impression{display:block}
+  #impression .cv,#impression .lettre{box-shadow:none;transform:none}
+}
+</style>
+<style id="css-document">
+/* ===== Le document A4 : CV et lettre. Copié tel quel dans le fichier d'impression. ===== */
+.cv,.lettre{width:210mm;min-height:297mm;background:#fff;color:#1a1a18;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow-wrap:break-word}
+.cv{--acc:#1a1a18;--fond:#EFEDE8;padding:var(--marge,14mm);font-family:var(--police);font-size:var(--taille,10.5pt);line-height:var(--il,1.25)}
+.cv *{box-sizing:border-box;margin:0;padding:0}
+.cv h1{font-size:2.05em;line-height:1.1;font-weight:600;color:var(--acc);letter-spacing:-.005em}
+.cv .cv-titre{font-size:1.05em;margin-top:.5mm}
+.cv .cv-contact{margin-top:1.2mm;font-size:.95em}
+.cv .cv-contact .sep{padding:0 .45em;color:#8a867c}
+.cv-tete{margin-bottom:calc(var(--esp,5mm) * .9)}
+.cv.a-centre .cv-tete{text-align:center}
+.cv-rub{margin-top:var(--esp,5mm);break-inside:auto}
+.cv-rub:first-child{margin-top:0}
+.cv h2{font-size:1.08em;font-weight:700;color:var(--acc);margin-bottom:1.6mm;line-height:1.2}
+.cv-ent{margin-top:2.2mm;break-inside:avoid}
+.cv-ent:first-of-type{margin-top:0}
+.cv-l1,.cv-l2{display:flex;justify-content:space-between;gap:4mm;align-items:baseline}
+.cv-org{font-weight:700}
+.cv-poste{font-style:italic}
+.cv-dates,.cv-lieu{white-space:nowrap;flex:none}
+.cv ul{margin:.8mm 0 0 4.2mm;list-style:none}
+.cv li{position:relative;margin-top:.5mm}
+.cv li::before{content:"•";position:absolute;left:-3.6mm}
+.cv .cv-items .cv-it{display:block;margin-top:.6mm}
+.cv .cv-items.en-ligne .cv-it{display:inline}
+.cv .cv-items .sep{display:none}
+.cv .cv-items.en-ligne .sep{display:inline}
+.cv .cv-it b{font-weight:700}
+.cv .cv-texte{margin-top:.5mm}
+
+/* styles de titres */
+.cv.t-capitales h2{text-transform:uppercase;letter-spacing:.06em;font-size:.98em;border-bottom:.7pt solid var(--acc);padding-bottom:.6mm}
+.cv.t-filet h2{border-bottom:.7pt solid var(--acc);padding-bottom:.6mm}
+.cv.t-simple h2{text-transform:uppercase;font-size:1em;letter-spacing:.02em}
+.cv.t-bande h2{background:var(--fond);text-align:center;padding:.8mm 2mm;font-weight:600;letter-spacing:.02em}
+.cv.t-trait h2::after{content:"";display:block;width:9mm;height:.9mm;background:var(--acc);margin-top:.8mm}
+.cv.t-centre h2{display:flex;align-items:center;gap:3mm;text-align:center;text-transform:uppercase;letter-spacing:.06em;font-size:.98em}
+.cv.t-centre h2::before,.cv.t-centre h2::after{content:"";flex:1;border-top:.6pt solid var(--acc)}
+
+/* 1. Harvard : une colonne, serif, petites capitales filetées, dates à droite */
+.cv.l-harvard .cv-contact .sep{color:#1a1a18}
+
+/* 2. Stricte (lecture automatique) : une colonne, aucun décor, ordre de lecture linéaire */
+.cv.l-ats{--acc:#000!important}
+.cv.l-ats .cv-l1,.cv.l-ats .cv-l2{display:block}
+.cv.l-ats .cv-org{font-weight:700}
+.cv.l-ats .cv-lieu::before{content:", "}
+.cv.l-ats .cv-dates{display:block;font-style:normal}
+.cv.l-ats .cv-poste{font-style:normal}
+.cv.l-ats li::before{content:"-"}
+
+/* 3. Bandeau : en-tête centré, titres dans une bande teintée */
+.cv.l-bandeau h1{font-weight:400;letter-spacing:.01em}
+
+/* 4. Marge : les dates et le lieu dans une colonne de gauche */
+.cv.l-marge .cv-ent{display:grid;grid-template-columns:30mm minmax(0,1fr);gap:0 5mm}
+.cv.l-marge .cv-quand{font-size:.92em;color:#4b4840}
+.cv.l-marge .cv-quand span{display:block}
+.cv.l-marge .cv-l1,.cv.l-marge .cv-l2{display:block}
+.cv.l-marge .cv-ent>ul{grid-column:2}
+.cv.l-marge .cv-items{margin-left:35mm}
+
+/* 5. Colonne : en-tête en haut, une colonne étroite (compétences, langues, intérêts) */
+.cv.l-colonne .cv-corps{display:grid;grid-template-columns:30% minmax(0,1fr);gap:0 7mm}
+.cv.l-colonne.cote-droite .cv-corps{grid-template-columns:minmax(0,1fr) 30%}
+.cv.l-colonne.cote-droite .cv-cote{order:2}
+.cv.l-colonne .cv-cote{border-right:.6pt solid #d6d3cb;padding-right:5mm}
+.cv.l-colonne.cote-droite .cv-cote{border-right:0;border-left:.6pt solid #d6d3cb;padding:0 0 0 5mm}
+.cv.l-colonne .cv-tete{border-bottom:.7pt solid var(--acc);padding-bottom:3mm}
+
+/* 6. Pilier : une colonne pleine hauteur teintée qui porte le nom */
+.cv.l-pilier{padding:0;display:grid;grid-template-columns:66mm minmax(0,1fr)}
+.cv.l-pilier .cv-cote{background:var(--fond);padding:var(--marge) 6mm var(--marge) var(--marge)}
+.cv.l-pilier .cv-principal{padding:var(--marge) var(--marge) var(--marge) 7mm}
+.cv.l-pilier.cote-droite{grid-template-columns:minmax(0,1fr) 66mm}
+.cv.l-pilier.cote-droite .cv-cote{order:2;padding:var(--marge) var(--marge) var(--marge) 6mm}
+.cv.l-pilier.cote-droite .cv-principal{padding:var(--marge) 7mm var(--marge) var(--marge)}
+.cv.l-pilier .cv-tete{text-align:left!important}
+.cv.l-pilier h1{font-size:1.85em}
+.cv.l-pilier .cv-contact .cv-c{display:block}
+.cv.l-pilier .cv-contact .sep{display:none}
+.cv.l-pilier .cv-cote .cv-l1,.cv.l-pilier .cv-cote .cv-l2{display:block}
+.cv.l-pilier.fonce .cv-cote{color:#fff}
+.cv.l-pilier.fonce .cv-cote h1,.cv.l-pilier.fonce .cv-cote h2{color:#fff}
+.cv.l-pilier.fonce .cv-cote h2::after{background:#fff}
+.cv.l-pilier.fonce.t-filet .cv-cote h2,.cv.l-pilier.fonce.t-capitales .cv-cote h2{border-color:#fff}
+
+/* 7. Enseigne : un bandeau plein en tête, une colonne */
+.cv.l-enseigne{padding:0}
+.cv.l-enseigne .cv-tete{background:var(--acc);color:#fff;padding:9mm var(--marge) 7mm;margin:0}
+.cv.l-enseigne .cv-tete h1{color:#fff}
+.cv.l-enseigne .cv-tete .sep{color:rgba(255,255,255,.65)}
+.cv.l-enseigne .cv-corps{padding:var(--esp) var(--marge) var(--marge)}
+
+/* cadre fin autour de la page */
+.cv.cadre::after{content:"";position:absolute;inset:5mm;border:1pt solid var(--acc);pointer-events:none}
+
+/* La lettre : A4, Times, une page (même esprit que letter_pdf) */
+.lettre{padding:22mm 22mm 20mm;font-family:"Times New Roman",Times,serif;font-size:11pt;line-height:1.32}
+.lettre *{margin:0;padding:0;box-sizing:border-box}
+.lettre .l-haut{display:flex;justify-content:space-between;gap:10mm;align-items:flex-start}
+.lettre .l-moi b{font-weight:700}
+.lettre .l-ent{text-align:right;letter-spacing:.18em;text-transform:uppercase;font-size:12.5pt}
+.lettre .l-dest{text-align:right;margin-top:9mm}
+.lettre .l-date{text-align:right;margin-top:5mm}
+.lettre .l-objet{font-weight:700;margin-top:9mm}
+.lettre .l-sal{margin-top:7mm}
+.lettre .l-corps p{margin-top:3.4mm;text-align:justify;hyphens:auto}
+.lettre .l-fin{margin-top:3.4mm}
+.lettre .l-sign{margin-top:9mm;text-align:right}
+</style>
+</head>
+<body>
+<header class="haut">
+  <a class="marque" href="#discussion">wekepia</a>
+  <nav class="nav" aria-label="Espaces">
+    <a href="#discussion" data-vue="discussion">Discussion</a>
+    <a href="#cv" data-vue="cv">Atelier CV</a>
+    <a href="#lettres" data-vue="lettres">Lettres</a>
+    <a href="#candidatures" data-vue="candidatures">Candidatures</a>
+  </nav>
+  <span class="etat" id="etat-enreg" aria-live="polite"></span>
+</header>
+
+<main>
+  <!-- ===================== DISCUSSION ===================== -->
+  <section id="vue-discussion" aria-labelledby="t-discussion">
+    <div class="fil">
+      <h1 class="vue" id="t-discussion">Arsène</h1>
+      <p class="sous">Dis-lui ce que tu cherches, colle une offre ou demande-lui de relire ton CV.</p>
+      <p class="exemple-note" id="sans-arsene" hidden>Arsène répond seulement quand cette page est ouverte dans Claude. Ici, tu vois un échange d’exemple ; les deux ateliers marchent sans lui.</p>
+      <ol class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation avec Arsène"></ol>
+      <form class="saisie" id="f-message">
+        <div>
+          <label for="message">Ton message</label>
+          <textarea id="message" rows="2" placeholder="Je cherche une alternance en marketing à Lyon"></textarea>
+        </div>
+        <button class="btn" id="envoyer" type="submit">Envoyer</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== ATELIER CV ===================== -->
+  <section id="vue-cv" aria-labelledby="t-cv" hidden>
+    <h1 class="vue" id="t-cv">Atelier CV</h1>
+    <p class="sous">Tu écris, la page A4 se met à jour à chaque frappe. La relecture suit la méthode du centre de carrières de Harvard.</p>
+    <div class="atelier" id="atelier-cv" data-mobile="edition">
+      <div class="edition">
+        <div class="onglets" role="group" aria-label="Partie de l’atelier">
+          <button type="button" data-onglet="contenu" aria-pressed="true">Contenu</button>
+          <button type="button" data-onglet="mise">Mise en page</button>
+          <button type="button" data-onglet="relecture">Relecture <span id="n-remarques"></span></button>
+          <button type="button" data-onglet="import">Importer</button>
+          <button type="button" class="vue-mobile" data-onglet="apercu">Aperçu</button>
+        </div>
+        <div id="p-contenu"></div>
+        <div id="p-mise" hidden></div>
+        <div id="p-relecture" hidden></div>
+        <div id="p-import" hidden>
+          <label for="import-texte">Le texte de ton CV</label>
+          <textarea id="import-texte" rows="12" placeholder="Copie tout le texte de ton CV (depuis Word, un PDF ou ton profil) et colle-le ici."></textarea>
+          <p class="aide" id="import-aide"></p>
+          <div class="rang">
+            <button class="btn" type="button" id="importer">Ranger dans l’atelier</button>
+            <button class="lien" type="button" id="exemple">Repartir du CV d’exemple</button>
+            <button class="lien discret" type="button" id="vider">Vider le CV</button>
+          </div>
+          <div id="import-dialogue"></div>
+        </div>
+      </div>
+      <div class="apercu" aria-label="Aperçu A4">
+        <div class="apercu-tete">
+          <span class="statut" id="statut-cv" aria-live="polite"></span>
+          <div class="rang">
+            <button class="lien vue-mobile" type="button" data-onglet="contenu">Revenir à l’édition</button>
+            <button class="btn" type="button" id="imprimer-cv">Imprimer en PDF</button>
+          </div>
+        </div>
+        <p class="aide" id="aide-impression-cv" hidden></p>
+        <div class="table" id="table-cv"><div class="feuille" id="feuille-cv"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LETTRES ===================== -->
+  <section id="vue-lettres" aria-labelledby="t-lettres" hidden>
+    <h1 class="vue" id="t-lettres">Atelier lettres</h1>
+    <p class="sous">Une page, trois temps : le poste et ta raison, deux preuves tirées de ton CV, la suite. Chaque fait doit se retrouver dans ton CV.</p>
+    <div class="atelier" id="atelier-lettre" data-mobile="edition">
+      <div class="edition">
+        <div class="onglets" role="group" aria-label="Partie de l’atelier lettres">
+          <button type="button" data-longlet="ecrire" aria-pressed="true">Écrire</button>
+          <button type="button" data-longlet="verifier">Vérifier <span id="n-porte"></span></button>
+          <button type="button" class="vue-mobile" data-longlet="apercu">Aperçu</button>
+        </div>
+        <div id="l-ecrire">
+          <div class="deux">
+            <div class="champ"><label for="l-entreprise">Entreprise</label><input id="l-entreprise" type="text" autocomplete="organization"></div>
+            <div class="champ"><label for="l-poste">Poste visé</label><input id="l-poste" type="text"></div>
+          </div>
+          <div class="deux">
+            <div class="champ"><label for="l-destinataire">Destinataire (nom)</label><input id="l-destinataire" type="text" placeholder="Mme Claire Dumas"></div>
+            <div class="champ"><label for="l-fonction">Sa fonction</label><input id="l-fonction" type="text" placeholder="Responsable marketing"></div>
+          </div>
+          <div class="champ"><label for="l-offre">Le texte de l’offre</label><textarea id="l-offre" rows="5" placeholder="Colle ici l’annonce."></textarea></div>
+          <div class="deux">
+            <div class="champ"><label for="l-lieu">Ville de la lettre</label><input id="l-lieu" type="text"></div>
+            <div class="champ"><label for="l-dispo">Disponibilité</label><input id="l-dispo" type="text" placeholder="Disponible à partir de septembre 2026"></div>
+          </div>
+          <div class="champ"><label for="l-objet">Objet</label><input id="l-objet" type="text"></div>
+          <div class="champ"><label for="l-salutation">Formule d’appel</label><input id="l-salutation" type="text"></div>
+          <div class="rang" style="margin:4px 0 10px">
+            <button class="btn" type="button" id="premier-jet">Écrire un premier jet</button>
+            <button class="lien" type="button" id="ajouter-candidature">Ajouter à mes candidatures</button>
+            <span class="aide" id="jet-aide" style="margin:0"></span>
+          </div>
+          <div class="champ"><label for="l-corps">La lettre (un paragraphe par bloc, ligne vide entre deux)</label><textarea id="l-corps" rows="16"></textarea></div>
+          <div class="champ"><label for="l-formule">Formule de fin</label><input id="l-formule" type="text"></div>
+        </div>
+        <div id="l-verifier" hidden></div>
+      </div>
+      <div class="apercu" aria-label="Aperçu de la lettre">
+        <div class="apercu-tete">
+          <span class="statut" id="statut-lettre" aria-live="polite"></span>
+          <div class="rang">
+            <button class="lien vue-mobile" type="button" data-longlet="ecrire">Revenir à l’édition</button>
+            <button class="btn" type="button" id="imprimer-lettre" aria-describedby="bloque-lettre">Imprimer en PDF</button>
+          </div>
+        </div>
+        <p class="bloque" id="bloque-lettre"></p>
+        <p class="aide" id="aide-impression-lettre" hidden></p>
+        <div class="table" id="table-lettre"><div class="feuille" id="feuille-lettre"></div></div>
+      </div>
+    </div>
+  </section>
+  <!-- ===================== CANDIDATURES ===================== -->
+  <section id="vue-candidatures" aria-labelledby="t-candidatures" hidden>
+    <h1 class="vue" id="t-candidatures">Candidatures</h1>
+    <p class="sous">Où en est chaque candidature. Tu changes le statut toi-même : la page n’envoie rien à ta place.</p>
+    <p class="cache" id="c-annonce" aria-live="polite"></p>
+    <div id="c-rappels" class="c-bloc"></div>
+    <div id="c-outils" class="rang c-outils">
+      <div class="onglets" role="group" aria-label="Affichage" style="margin:0;border:0">
+        <button type="button" data-cmode="liste" aria-pressed="true">Liste</button>
+        <button type="button" data-cmode="statut" aria-pressed="false">Par statut</button>
+      </div>
+      <div class="c-tri"><label for="c-tri">Trier par</label><select id="c-tri"><option value="maj">Dernier changement</option><option value="offre">Date de l’offre</option><option value="statut">Statut</option><option value="entreprise">Entreprise</option></select></div>
+      <button class="btn" type="button" id="c-ajouter">Ajouter une candidature</button>
+    </div>
+    <div id="c-liste"></div>
+    <div id="c-fiche" class="c-fiche" hidden></div>
+  </section>
+</main>
+
+<div id="impression"></div>
+
+<script src="regles.js"></script>
+<script src="exemple.js"></script>
+<script src="candidatures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
